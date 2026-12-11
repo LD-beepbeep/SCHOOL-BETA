@@ -1,0 +1,3419 @@
+/* ================================================================
+   StudentOS — worksheet-whiteboard.css
+   1.  Worksheet — Table block
+   2.  Worksheet — Callout block
+   3.  Worksheet — Flashcard block
+   4.  Worksheet — Quick Calculator block
+   5.  Worksheet — Countdown Timer block
+   6.  Attendance — 30-day heat strip & streak badge
+   ================================================================ */
+
+/* ================================================================
+   1.  TABLE BLOCK
+   ================================================================ */
+
+.p27-table-block {}
+
+.p27-table-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+}
+
+.p27-table-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 11px;
+    border-radius: 8px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-hover);
+    color: var(--text-muted);
+    font-size: .72rem;
+    font-family: inherit;
+    cursor: pointer;
+    transition: border-color .12s, color .12s, background .12s;
+}
+.p27-table-btn:hover { border-color: var(--accent); color: var(--text-main); }
+.p27-table-btn.active { background: color-mix(in srgb, var(--accent) 18%, transparent); border-color: var(--accent); color: var(--accent); }
+
+.p27-table-wrap {
+    overflow-x: auto;
+    border-radius: 9px;
+    border: 1px solid var(--glass-border);
+}
+.p27-table-wrap::-webkit-scrollbar { height: 4px; }
+.p27-table-wrap::-webkit-scrollbar-track { background: transparent; }
+.p27-table-wrap::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 99px; }
+
+.p27-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 200px;
+    table-layout: fixed;
+}
+
+.p27-table-th,
+.p27-table-td {
+    border: 1px solid var(--glass-border);
+    padding: 0;
+    min-width: 80px;
+}
+.p27-table-th {
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.p27-table-td {
+    background: var(--glass-panel);
+}
+.p27-table-th:hover, .p27-table-td:hover { background: var(--glass-hover); }
+
+.p27-table-cell-inp {
+    width: 100%;
+    padding: 6px 8px;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: .78rem;
+    display: block;
+}
+.p27-table-th .p27-table-cell-inp {
+    font-weight: 700;
+    color: var(--accent);
+}
+
+.p27-table-del-cell {
+    width: 24px;
+    min-width: 24px;
+    border: none !important;
+    padding: 0;
+    background: transparent !important;
+    text-align: center;
+}
+.p27-table-del-row-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-muted);
+    font-size: .65rem;
+    opacity: 0;
+    transition: opacity .12s, color .12s;
+    padding: 4px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.p27-table tr:hover .p27-table-del-row-btn { opacity: .55; }
+.p27-table-del-row-btn:hover { opacity: 1 !important; color: #f87171; }
+
+.p27-table-del-col-strip {
+    display: flex;
+}
+.p27-table-del-col-btn {
+    flex: 1;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-muted);
+    font-size: .6rem;
+    opacity: 0;
+    transition: opacity .12s, color .12s;
+    padding: 3px;
+    text-align: center;
+}
+.p27-table-wrap:hover .p27-table-del-col-btn { opacity: .45; }
+.p27-table-del-col-btn:hover { opacity: 1 !important; color: #f87171; }
+
+/* ================================================================
+   2.  CALLOUT BLOCK
+   ================================================================ */
+
+.p27-callout-block {
+    border-left: 3px solid var(--p27c, var(--accent));
+    background: color-mix(in srgb, var(--p27c, var(--accent)) 8%, var(--glass-panel));
+    border-radius: 10px;
+}
+.p27-callout-hdr {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+.p27-callout-icon {
+    color: var(--p27c, var(--accent));
+    font-size: .9rem;
+    flex-shrink: 0;
+}
+.p27-callout-label {
+    font-size: .72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--p27c, var(--accent));
+    flex: 1;
+}
+.p27-callout-variant-sel {
+    padding: 3px 7px;
+    border-radius: 7px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-hover);
+    color: var(--text-muted);
+    font-size: .68rem;
+    cursor: pointer;
+    font-family: inherit;
+    outline: none;
+}
+.p27-callout-textarea {
+    width: 100%;
+    min-height: 52px;
+    resize: vertical;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: .83rem;
+    line-height: 1.6;
+    padding: 0;
+    display: block;
+}
+.p27-callout-textarea::placeholder { color: var(--text-muted); opacity: .6; }
+
+/* ================================================================
+   3.  FLASHCARD BLOCK
+   ================================================================ */
+
+.p27-fc-block {}
+
+.p27-fc-card-area {
+    perspective: 900px;
+    cursor: pointer;
+    margin-bottom: 10px;
+    user-select: none;
+}
+.p27-fc-card-inner {
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform .42s cubic-bezier(.4, 0, .2, 1);
+    border-radius: 12px;
+    min-height: 130px;
+}
+.p27-fc-card-inner.flipped { transform: rotateY(180deg); }
+
+.p27-fc-card-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 12px;
+    padding: 14px 16px 12px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-panel);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 130px;
+}
+.p27-fc-back {
+    transform: rotateY(180deg);
+    background: color-mix(in srgb, var(--accent) 10%, var(--glass-panel));
+    border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+/* Static (not flipped) fallback — absolute positioning can cause zero height */
+.p27-fc-card-area:not(.has-card) .p27-fc-card-inner { position: static; }
+
+.p27-fc-side-label {
+    font-size: .58rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--text-muted);
+    flex-shrink: 0;
+}
+.p27-fc-side-label.back { color: var(--accent); }
+
+.p27-fc-textarea {
+    flex: 1;
+    width: 100%;
+    min-height: 60px;
+    resize: none;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: .85rem;
+    line-height: 1.55;
+    padding: 0;
+    cursor: text;
+}
+.p27-fc-textarea::placeholder { color: var(--text-muted); opacity: .55; }
+
+.p27-fc-empty {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--text-muted);
+    font-size: .8rem;
+    justify-content: center;
+    padding: 20px;
+}
+
+.p27-fc-nav {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+}
+.p27-fc-counter {
+    font-size: .7rem;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    min-width: 48px;
+    text-align: center;
+}
+.p27-fc-nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-hover);
+    color: var(--text-muted);
+    font-size: .72rem;
+    font-family: inherit;
+    cursor: pointer;
+    transition: border-color .12s, color .12s, background .12s;
+}
+.p27-fc-nav-btn:hover { border-color: var(--accent); color: var(--text-main); }
+.p27-fc-nav-btn.flip {
+    background: color-mix(in srgb, var(--accent) 15%, transparent);
+    border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+    color: var(--accent);
+}
+.p27-fc-nav-btn.flip:hover { background: color-mix(in srgb, var(--accent) 25%, transparent); }
+.p27-fc-nav-btn.add {
+    margin-left: auto;
+    color: var(--accent);
+    border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.p27-fc-nav-btn.add:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.p27-fc-nav-btn.del { color: var(--text-muted); }
+.p27-fc-nav-btn.del:hover { color: #f87171; border-color: #f87171; background: rgba(239,68,68,.1); }
+
+/* ================================================================
+   4.  QUICK CALCULATOR BLOCK
+   ================================================================ */
+
+.p27-calc-block {}
+
+.p27-calc-hdr {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: .72rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    margin-bottom: 10px;
+}
+.p27-calc-hdr i { color: var(--accent); font-size: .85rem; }
+
+.p27-calc-lines { display: flex; flex-direction: column; gap: 4px; }
+
+.p27-calc-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 34px;
+}
+.p27-calc-inp {
+    flex: 1;
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-hover);
+    color: var(--text-main);
+    font-size: .8rem;
+    font-family: 'JetBrains Mono', monospace;
+    outline: none;
+    transition: border-color .12s;
+    min-width: 0;
+}
+.p27-calc-inp:focus { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+.p27-calc-inp::placeholder { color: var(--text-muted); font-family: inherit; opacity: .6; }
+
+.p27-calc-eq {
+    font-size: .78rem;
+    color: var(--text-muted);
+    font-weight: 600;
+    flex-shrink: 0;
+    min-width: 12px;
+    text-align: center;
+}
+.p27-calc-result {
+    min-width: 90px;
+    max-width: 160px;
+    font-size: .82rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-align: right;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 5px 8px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    transition: color .1s, background .1s, border-color .1s;
+}
+.p27-calc-result.has-val {
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    border-color: color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+.p27-calc-del-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-muted);
+    font-size: .65rem;
+    opacity: .4;
+    padding: 4px 6px;
+    border-radius: 5px;
+    transition: opacity .1s, color .1s;
+    flex-shrink: 0;
+}
+.p27-calc-row:hover .p27-calc-del-btn { opacity: .7; }
+.p27-calc-del-btn:hover { opacity: 1 !important; color: #f87171; }
+
+.p27-calc-add-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 8px;
+    padding: 4px 11px;
+    border-radius: 8px;
+    border: 1px dashed var(--glass-border);
+    background: transparent;
+    color: var(--text-muted);
+    font-size: .72rem;
+    font-family: inherit;
+    cursor: pointer;
+    transition: border-color .12s, color .12s;
+}
+.p27-calc-add-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ================================================================
+   5.  COUNTDOWN TIMER BLOCK
+   ================================================================ */
+
+.p27-timer-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 20px 18px 16px;
+}
+
+.p27-timer-label-inp {
+    width: 100%;
+    text-align: center;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--glass-border);
+    outline: none;
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: .88rem;
+    font-weight: 600;
+    padding: 2px 6px 6px;
+    letter-spacing: .02em;
+    transition: border-color .12s;
+}
+.p27-timer-label-inp:focus { border-bottom-color: var(--accent); }
+.p27-timer-label-inp::placeholder { color: var(--text-muted); font-weight: 400; }
+
+.p27-timer-ring-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.p27-timer-ring {
+    display: block;
+    transform: rotate(-90deg);
+    overflow: visible;
+}
+.p27-timer-ring-time {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text-main);
+    letter-spacing: -.02em;
+    pointer-events: none;
+}
+
+.p27-timer-controls {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+.p27-timer-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 18px;
+    border-radius: 10px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-hover);
+    color: var(--text-main);
+    font-size: .8rem;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .12s, border-color .12s;
+}
+.p27-timer-btn.start {
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+    color: var(--accent);
+}
+.p27-timer-btn.start:hover { background: color-mix(in srgb, var(--accent) 28%, transparent); }
+.p27-timer-btn.start.active {
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
+    border-color: var(--accent);
+}
+.p27-timer-btn.reset:hover { border-color: var(--accent); }
+
+.p27-timer-presets {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+.p27-timer-preset-btn {
+    padding: 3px 10px;
+    border-radius: 99px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-hover);
+    color: var(--text-muted);
+    font-size: .68rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color .12s, color .12s, background .12s;
+}
+.p27-timer-preset-btn:hover { border-color: var(--accent); color: var(--text-main); }
+.p27-timer-preset-btn.active {
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+/* ================================================================
+   6.  ATTENDANCE — 30-DAY HEAT STRIP & STREAK BADGE
+   ================================================================ */
+
+.p27-heat-strip {
+    display: flex;
+    gap: 2px;
+    padding: 8px 0 2px;
+    flex-wrap: nowrap;
+    overflow: hidden;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.p27-heat-dot {
+    flex: 1;
+    min-width: 0;
+    aspect-ratio: 1;
+    border-radius: 3px;
+    background: var(--glass-border);
+    opacity: .5;
+    max-width: 14px;
+    transition: transform .1s;
+    cursor: default;
+}
+.p27-heat-dot:hover { transform: scaleY(1.5); opacity: 1; z-index: 1; }
+.p27-heat-dot.att { background: rgba(34, 197, 94, .75); opacity: 1; }
+.p27-heat-dot.miss { background: rgba(239, 68, 68, .65); opacity: 1; }
+
+.p27-streak-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: .68rem;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 99px;
+    border: 1px solid rgba(34, 197, 94, .35);
+    background: rgba(34, 197, 94, .1);
+    color: #22c55e;
+    margin-left: 6px;
+    flex-shrink: 0;
+}
+.p27-streak-badge.cold {
+    border-color: var(--glass-border);
+    background: var(--glass-hover);
+    color: var(--text-muted);
+}
+
+.p27-today-btn {
+    opacity: .7;
+}
+.p27-today-btn:hover {
+    opacity: 1 !important;
+    color: var(--accent) !important;
+}
+
+/* ================================================================
+   RESPONSIVE
+   ================================================================ */
+@media (max-width: 600px) {
+    .p27-fc-nav { gap: 4px; }
+    .p27-fc-nav-btn { padding: 4px 8px; font-size: .68rem; }
+    .p27-timer-block { padding: 14px 12px 12px; }
+    .p27-calc-result { min-width: 64px; }
+}
+
+/* ================================================================
+   StudentOS — worksheet-whiteboard.css
+   1.  Attendance: hide patches27 additions (heat strip, streak badge,
+       today button) so the calendar reverts to its patches26 state.
+   2.  Worksheet: resize handles for every block.
+   3.  Worksheet: unified Formula browser modal.
+   4.  Worksheet: Checklist block.
+   5.  Worksheet: Code block.
+   6.  Worksheet: UX polish (empty state, picker additions).
+   ================================================================ */
+
+/* ================================================================
+   1.  ATTENDANCE — UNDO PATCHES27
+   ================================================================ */
+.p27-heat-strip,
+.p27-streak-badge,
+.p27-today-btn {
+    display: none !important;
+}
+
+/* ================================================================
+   2.  WORKSHEET RESIZE HANDLES
+   ================================================================ */
+.p19-ws-block {
+    position: relative;
+}
+
+.p28-resize-handle {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 8px;
+    cursor: ns-resize;
+    border-radius: 0 0 12px 12px;
+    opacity: 0;
+    transition: opacity .15s;
+    background: linear-gradient(transparent, color-mix(in srgb, var(--accent) 22%, transparent));
+    z-index: 5;
+}
+.p19-ws-block:hover .p28-resize-handle {
+    opacity: 1;
+}
+.p28-resize-handle:hover,
+.p28-resize-handle.dragging {
+    opacity: 1;
+    background: linear-gradient(transparent, color-mix(in srgb, var(--accent) 40%, transparent));
+}
+/* Grip dots on the handle */
+.p28-resize-handle::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 28px;
+    height: 3px;
+    border-radius: 99px;
+    background: var(--accent);
+    opacity: 0.5;
+}
+
+/* ================================================================
+   3.  FORMULA BROWSER MODAL
+   ================================================================ */
+#p28-formula-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .18s;
+}
+#p28-formula-modal.open {
+    opacity: 1;
+    pointer-events: all;
+}
+
+.p28-modal-box {
+    display: flex;
+    flex-direction: column;
+    width: min(820px, 95vw);
+    max-height: min(680px, 90vh);
+    border-radius: 18px;
+    background: var(--glass-panel);
+    border: var(--glass-border);
+    backdrop-filter: blur(40px);
+    -webkit-backdrop-filter: blur(40px);
+    box-shadow: 0 16px 64px rgba(0,0,0,.38);
+    overflow: hidden;
+}
+
+.p28-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 20px 14px;
+    border-bottom: 1px solid var(--glass-border);
+    flex-shrink: 0;
+}
+.p28-modal-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: .95rem;
+    font-weight: 700;
+    color: var(--text-main);
+}
+.p28-modal-title i {
+    color: var(--accent);
+    font-size: 1rem;
+}
+.p28-modal-close-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-muted);
+    font-size: .9rem;
+    padding: 4px 6px;
+    border-radius: 7px;
+    transition: background .12s, color .12s;
+    line-height: 1;
+}
+.p28-modal-close-btn:hover {
+    background: var(--glass-hover);
+    color: var(--text-main);
+}
+
+.p28-modal-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--glass-border);
+    flex-shrink: 0;
+    flex-wrap: wrap;
+}
+
+.p28-modal-search-wrap {
+    flex: 1;
+    min-width: 160px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-hover);
+    transition: border-color .12s;
+}
+.p28-modal-search-wrap:focus-within {
+    border-color: var(--accent);
+}
+.p28-modal-search-wrap i {
+    color: var(--text-muted);
+    font-size: .78rem;
+    flex-shrink: 0;
+}
+.p28-modal-search-inp {
+    flex: 1;
+    background: none;
+    border: none;
+    outline: none;
+    color: var(--text-main);
+    font-size: .82rem;
+    font-family: inherit;
+}
+.p28-modal-search-inp::placeholder {
+    color: var(--text-muted);
+    opacity: .7;
+}
+
+.p28-modal-subject-sel {
+    padding: 7px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-hover);
+    color: var(--text-main);
+    font-size: .8rem;
+    font-family: inherit;
+    cursor: pointer;
+    outline: none;
+}
+.p28-modal-subject-sel:focus {
+    border-color: var(--accent);
+}
+
+/* Tabs: Built-in / My formulas */
+.p28-modal-tabs {
+    display: flex;
+    gap: 2px;
+    padding: 0 20px;
+    border-bottom: 1px solid var(--glass-border);
+    flex-shrink: 0;
+}
+.p28-modal-tab {
+    padding: 8px 14px;
+    font-size: .78rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: none;
+    border: none;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: color .12s, border-color .12s;
+    font-family: inherit;
+}
+.p28-modal-tab:hover {
+    color: var(--text-main);
+}
+.p28-modal-tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+}
+
+/* Formula grid */
+.p28-formula-grid {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 20px 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px;
+    align-content: start;
+}
+.p28-formula-grid::-webkit-scrollbar { width: 5px; }
+.p28-formula-grid::-webkit-scrollbar-track { background: transparent; }
+.p28-formula-grid::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 99px; }
+
+.p28-fml-card {
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-panel);
+    cursor: pointer;
+    transition: border-color .12s, background .12s, transform .1s;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.p28-fml-card:hover {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 8%, var(--glass-panel));
+    transform: translateY(-1px);
+}
+.p28-fml-card:active { transform: translateY(0); }
+
+.p28-fml-card-badges {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+}
+.p28-fml-subj-badge {
+    font-size: .62rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    padding: 2px 7px;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    color: var(--accent);
+    border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+}
+.p28-fml-mine-badge {
+    font-size: .62rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    padding: 2px 7px;
+    border-radius: 99px;
+    background: color-mix(in srgb, #22c55e 14%, transparent);
+    color: #22c55e;
+    border: 1px solid color-mix(in srgb, #22c55e 25%, transparent);
+}
+.p28-fml-card-title {
+    font-size: .82rem;
+    font-weight: 600;
+    color: var(--text-main);
+    line-height: 1.3;
+}
+.p28-fml-card-expr {
+    font-size: .72rem;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.p28-fml-card-add-row {
+    margin-top: 4px;
+    display: flex;
+    justify-content: flex-end;
+}
+.p28-fml-card-add-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: .7rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-hover);
+    color: var(--text-muted);
+    cursor: pointer;
+    font-family: inherit;
+    transition: border-color .12s, color .12s, background .12s;
+}
+.p28-fml-card:hover .p28-fml-card-add-btn {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.p28-formula-grid-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 40px 20px;
+    font-size: .82rem;
+    color: var(--text-muted);
+}
+
+/* "Formulas" button in picker */
+.p28-picker-formula-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 12px 8px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--glass-border);
+    background: color-mix(in srgb, var(--accent) 7%, var(--glass-hover));
+    color: var(--text-main);
+    font-size: .72rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: border-color .12s, background .12s;
+    text-align: center;
+}
+.p28-picker-formula-btn:hover {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    color: var(--accent);
+}
+.p28-picker-formula-btn i {
+    font-size: .9rem;
+}
+
+/* ================================================================
+   4.  CHECKLIST BLOCK
+   ================================================================ */
+.p28-checklist-block {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow: hidden;
+}
+
+.p28-checklist-title-inp {
+    width: 100%;
+    background: none;
+    border: none;
+    outline: none;
+    border-bottom: 1px solid var(--glass-border);
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: .88rem;
+    font-weight: 600;
+    padding: 4px 2px 6px;
+    margin-bottom: 4px;
+    transition: border-color .12s;
+}
+.p28-checklist-title-inp:focus { border-bottom-color: var(--accent); }
+.p28-checklist-title-inp::placeholder { color: var(--text-muted); opacity: .6; }
+
+.p28-checklist-items {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.p28-checklist-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+.p28-checklist-item-cb {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    border: 2px solid var(--glass-border);
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent;
+    cursor: pointer;
+    position: relative;
+    transition: background .12s, border-color .12s;
+}
+.p28-checklist-item-cb:checked {
+    background: var(--accent);
+    border-color: var(--accent);
+}
+.p28-checklist-item-cb:checked::after {
+    content: '\f00c';
+    font-family: 'Font Awesome 6 Free';
+    font-weight: 900;
+    position: absolute;
+    font-size: .6rem;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #fff;
+}
+.p28-checklist-item-text {
+    flex: 1;
+    background: none;
+    border: none;
+    outline: none;
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: .82rem;
+    padding: 4px 0;
+    border-bottom: 1px solid transparent;
+    transition: border-color .12s;
+}
+.p28-checklist-item-text:focus { border-bottom-color: var(--glass-border); }
+.p28-checklist-item-text.done {
+    text-decoration: line-through;
+    opacity: .55;
+}
+.p28-checklist-item-del {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-muted);
+    font-size: .72rem;
+    padding: 3px 5px;
+    border-radius: 5px;
+    opacity: 0;
+    transition: opacity .12s, color .12s, background .12s;
+    flex-shrink: 0;
+}
+.p28-checklist-item:hover .p28-checklist-item-del { opacity: 1; }
+.p28-checklist-item-del:hover {
+    color: #ef4444;
+    background: color-mix(in srgb, #ef4444 14%, transparent);
+}
+
+.p28-checklist-add-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: 8px;
+    border: 1px dashed var(--glass-border);
+    background: none;
+    color: var(--text-muted);
+    font-size: .75rem;
+    font-family: inherit;
+    cursor: pointer;
+    transition: border-color .12s, color .12s;
+    align-self: flex-start;
+    margin-top: 2px;
+}
+.p28-checklist-add-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.p28-checklist-stats {
+    font-size: .7rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+
+/* ================================================================
+   5.  CODE BLOCK
+   ================================================================ */
+.p28-code-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    overflow: hidden;
+}
+
+.p28-code-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 12px;
+    border-bottom: 1px solid var(--glass-border);
+    background: color-mix(in srgb, var(--glass-border) 40%, transparent);
+    border-radius: 8px 8px 0 0;
+}
+.p28-code-lang-sel {
+    background: none;
+    border: none;
+    outline: none;
+    color: var(--text-muted);
+    font-size: .72rem;
+    font-family: 'JetBrains Mono', monospace;
+    cursor: pointer;
+}
+.p28-code-copy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: .7rem;
+    font-family: inherit;
+    padding: 3px 9px;
+    border-radius: 6px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-hover);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: border-color .12s, color .12s;
+}
+.p28-code-copy-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.p28-code-textarea {
+    width: 100%;
+    min-height: 100px;
+    padding: 14px 16px;
+    background: color-mix(in srgb, var(--bg-color) 70%, transparent);
+    border: none;
+    outline: none;
+    resize: none;
+    color: var(--text-main);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .8rem;
+    line-height: 1.6;
+    tab-size: 2;
+    border-radius: 0 0 8px 8px;
+    box-sizing: border-box;
+}
+.p28-code-textarea::placeholder { color: var(--text-muted); opacity: .5; }
+
+/* ================================================================
+   6.  UX POLISH
+   ================================================================ */
+/* Keyboard shortcut hint below the add button */
+#p28-ws-shortcut-hint {
+    text-align: center;
+    font-size: .68rem;
+    color: var(--text-muted);
+    opacity: .5;
+    margin-top: -4px;
+    pointer-events: none;
+    user-select: none;
+}
+/* Empty state */
+#p28-ws-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 48px 24px;
+    color: var(--text-muted);
+    text-align: center;
+    pointer-events: none;
+    user-select: none;
+}
+#p28-ws-empty-state i {
+    font-size: 2rem;
+    opacity: .3;
+}
+#p28-ws-empty-state p {
+    font-size: .82rem;
+    opacity: .55;
+    max-width: 260px;
+    line-height: 1.5;
+    margin: 0;
+}
+
+/* ================================================================
+   StudentOS — worksheet-whiteboard.css
+   1.  Formula modal  — inline "Create formula" panel (My formulas tab)
+   2.  Formula block  — improved variable rows, auto-compute indicator,
+                        cleaner result panel, error display
+   3.  Formula block  — "Solve for" chip strip below variable grid
+   4.  Formula block  — @ref autocomplete dropdown
+   ================================================================ */
+
+/* ================================================================
+   1.  FORMULA MODAL — CREATE FORMULA INLINE PANEL
+   ================================================================ */
+
+/* Toolbar row inside the My Formulas tab */
+#p29-mine-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 20px 0;
+    flex-shrink: 0;
+}
+
+#p29-create-formula-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--glass-border);
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    color: var(--accent);
+    font-size: .78rem;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background .14s, border-color .14s;
+}
+#p29-create-formula-btn:hover {
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+    border-color: var(--accent);
+}
+#p29-create-formula-btn i {
+    font-size: .78rem;
+}
+
+/* Create-formula form panel */
+#p29-create-formula-form {
+    margin: 10px 20px 0;
+    padding: 16px 18px 18px;
+    border-radius: 14px;
+    border: 1.5px solid var(--accent);
+    background: color-mix(in srgb, var(--accent) 5%, var(--glass-panel));
+    flex-shrink: 0;
+}
+#p29-create-formula-form.hidden {
+    display: none;
+}
+
+.p29-cf-form-title {
+    font-size: .8rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+.p29-cf-form-title i {
+    color: var(--accent);
+}
+
+.p29-cf-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+.p29-cf-row:last-of-type {
+    margin-bottom: 0;
+}
+.p29-cf-field {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+.p29-cf-label {
+    font-size: .67rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: var(--text-muted);
+}
+.p29-cf-input,
+.p29-cf-textarea {
+    background: var(--glass-hover);
+    border: 1px solid var(--glass-border);
+    border-radius: 8px;
+    padding: 7px 10px;
+    color: var(--text-main);
+    font-size: .8rem;
+    font-family: inherit;
+    outline: none;
+    transition: border-color .12s;
+    width: 100%;
+    box-sizing: border-box;
+}
+.p29-cf-input:focus,
+.p29-cf-textarea:focus {
+    border-color: var(--accent);
+}
+.p29-cf-input::placeholder,
+.p29-cf-textarea::placeholder {
+    color: var(--text-muted);
+    opacity: .6;
+}
+.p29-cf-textarea {
+    resize: none;
+    min-height: 52px;
+    font-size: .78rem;
+}
+.p29-cf-input.mono {
+    font-family: 'JetBrains Mono', monospace;
+}
+
+/* Detected variables preview */
+.p29-cf-vars-preview {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 4px;
+    min-height: 18px;
+}
+.p29-cf-var-chip {
+    font-size: .64rem;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
+    color: var(--accent);
+}
+.p29-cf-vars-label {
+    font-size: .64rem;
+    color: var(--text-muted);
+    align-self: center;
+}
+
+/* Form action row */
+.p29-cf-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+}
+.p29-cf-save-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 16px;
+    border-radius: 9px;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-size: .78rem;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: opacity .12s;
+}
+.p29-cf-save-btn:hover { opacity: .88; }
+.p29-cf-cancel-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 12px;
+    border-radius: 9px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-hover);
+    color: var(--text-muted);
+    font-size: .78rem;
+    font-family: inherit;
+    cursor: pointer;
+    transition: color .12s, border-color .12s;
+}
+.p29-cf-cancel-btn:hover { border-color: var(--accent); color: var(--accent); }
+.p29-cf-err {
+    font-size: .72rem;
+    color: #f87171;
+    min-height: 16px;
+}
+
+/* Edit-formula overlay inside the modal (reuses same form structure) */
+#p29-edit-formula-form {
+    margin: 10px 20px 0;
+    padding: 16px 18px 18px;
+    border-radius: 14px;
+    border: 1.5px solid color-mix(in srgb, #f59e0b 70%, transparent);
+    background: color-mix(in srgb, #f59e0b 5%, var(--glass-panel));
+    flex-shrink: 0;
+}
+#p29-edit-formula-form.hidden {
+    display: none;
+}
+
+/* ================================================================
+   2.  FORMULA BLOCK — IMPROVED VARIABLE ROWS
+   ================================================================ */
+
+/* Replace the current grid with a stacked-label style */
+.p29-vars-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+/* "Solve for:" label + chip strip */
+.p29-solve-for-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 2px;
+}
+.p29-solve-for-label {
+    font-size: .67rem;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    font-weight: 700;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+.p29-solve-for-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px 3px 8px;
+    border-radius: 99px;
+    font-size: .7rem;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    cursor: pointer;
+    border: 1.5px solid var(--glass-border);
+    background: var(--glass-hover);
+    color: var(--text-muted);
+    transition: all .12s;
+    white-space: nowrap;
+}
+.p29-solve-for-chip.active {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    color: var(--accent);
+}
+.p29-solve-for-chip:hover:not(.active) {
+    border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+    color: var(--text-main);
+}
+
+/* Two-column variable input grid */
+.p29-var-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 6px;
+}
+.p29-var-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.p29-var-sym-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2px;
+}
+.p29-var-sym {
+    font-size: .67rem;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--accent);
+    letter-spacing: .02em;
+}
+.p29-var-sym.solve-for-sym {
+    color: color-mix(in srgb, var(--accent) 70%, var(--text-muted));
+    font-style: italic;
+}
+.p29-var-name-hint {
+    font-size: .6rem;
+    color: var(--text-muted);
+    opacity: .7;
+    max-width: 90px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.p29-var-inp-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    border-radius: 9px;
+    border: 1.5px solid var(--glass-border);
+    background: var(--glass-hover);
+    overflow: hidden;
+    transition: border-color .12s;
+}
+.p29-var-inp-wrap:focus-within {
+    border-color: var(--accent);
+}
+.p29-var-inp-wrap.is-solve-for {
+    border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+    background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+.p29-var-input {
+    flex: 1;
+    min-width: 0;
+    background: none;
+    border: none;
+    outline: none;
+    font-size: .82rem;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text-main);
+    padding: 6px 8px;
+}
+.p29-var-input.solve-for-inp {
+    color: var(--accent);
+    font-weight: 700;
+}
+.p29-var-input::placeholder {
+    color: var(--text-muted);
+    opacity: .5;
+    font-size: .72rem;
+}
+
+/* ref-use button: small @ trigger on each variable input */
+.p29-var-ref-btn {
+    flex-shrink: 0;
+    background: none;
+    border: none;
+    border-left: 1px solid var(--glass-border);
+    padding: 0 7px;
+    height: 100%;
+    font-size: .64rem;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: color .12s, background .12s;
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+}
+.p29-var-ref-btn:hover {
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+/* ================================================================
+   3.  @REF AUTOCOMPLETE DROPDOWN
+   ================================================================ */
+.p29-ref-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 9999;
+    background: var(--glass-panel);
+    border: 1px solid var(--glass-border);
+    border-radius: 9px;
+    box-shadow: 0 8px 28px rgba(0,0,0,.28);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    overflow: hidden;
+    margin-top: 2px;
+}
+.p29-ref-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 12px;
+    cursor: pointer;
+    transition: background .1s;
+}
+.p29-ref-item:hover {
+    background: var(--glass-hover);
+}
+.p29-ref-item-name {
+    font-size: .74rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    color: var(--accent);
+}
+.p29-ref-item-val {
+    font-size: .7rem;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text-muted);
+}
+.p29-ref-empty {
+    padding: 8px 12px;
+    font-size: .74rem;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+/* ================================================================
+   4.  FORMULA BLOCK — IMPROVED RESULT PANEL
+   ================================================================ */
+
+/* Auto-compute badge: shown when all inputs are filled */
+.p29-autocompute-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: .62rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: color-mix(in srgb, #22c55e 12%, transparent);
+    border: 1px solid color-mix(in srgb, #22c55e 25%, transparent);
+    color: #22c55e;
+    margin-left: auto;
+}
+
+/* Compute button row */
+.p29-formula-btn-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+/* Error banner inside the block */
+.p29-formula-error {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 9px;
+    background: color-mix(in srgb, #ef4444 10%, transparent);
+    border: 1px solid color-mix(in srgb, #ef4444 25%, transparent);
+    font-size: .74rem;
+    color: #f87171;
+}
+.p29-formula-error i {
+    flex-shrink: 0;
+    font-size: .8rem;
+}
+
+/* Improved result panel */
+.p29-result-panel {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 16px;
+    border-radius: 13px;
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
+    border: 1.5px solid color-mix(in srgb, var(--accent) 24%, transparent);
+}
+.p29-result-sym {
+    font-size: .75rem;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+.p29-result-val {
+    font-size: 1.4rem;
+    font-weight: 800;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--accent);
+    line-height: 1;
+    word-break: break-all;
+}
+.p29-result-copy-btn {
+    flex-shrink: 0;
+    background: none;
+    border: 1px solid var(--glass-border);
+    border-radius: 7px;
+    padding: 4px 9px;
+    font-size: .7rem;
+    font-family: inherit;
+    color: var(--text-muted);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: border-color .12s, color .12s;
+}
+.p29-result-copy-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+/* Save-as row inside result panel */
+.p29-saveas-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-basis: 100%;
+    margin-top: 2px;
+}
+.p29-saveas-inp {
+    flex: 1;
+    max-width: 160px;
+    padding: 5px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-hover);
+    font-size: .74rem;
+    color: var(--text-main);
+    font-family: 'JetBrains Mono', monospace;
+    outline: none;
+    transition: border-color .12s;
+}
+.p29-saveas-inp:focus { border-color: var(--accent); }
+.p29-saveas-inp::placeholder { color: var(--text-muted); opacity: .55; font-size: .68rem; }
+.p29-saveas-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 11px;
+    border-radius: 8px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-hover);
+    font-size: .72rem;
+    font-family: inherit;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: border-color .12s, color .12s;
+}
+.p29-saveas-btn:hover { border-color: var(--accent); color: var(--accent); }
+.p29-saveas-saved-name {
+    font-size: .68rem;
+    font-family: 'JetBrains Mono', monospace;
+    color: #22c55e;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* ================================================================
+   StudentOS — worksheet-whiteboard.css
+   1.  Undo bar notification (block deleted / undo)
+   2.  Formula modal tab badge (custom formula count)
+   3.  Worksheet title input (editable, above board)
+   4.  Block type left-border colour coding
+   5.  Duplicate button — subtle style in action strip
+   6.  Print styles (@media print)
+   7.  Minor layout polish — sticky toolbar, wider board
+   ================================================================ */
+
+/* ================================================================
+   1.  UNDO BAR
+   ================================================================ */
+#p30-undo-bar {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9950;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 11px 18px;
+    border-radius: 13px;
+    background: var(--glass-panel);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(28px);
+    -webkit-backdrop-filter: blur(28px);
+    box-shadow: 0 8px 32px rgba(0,0,0,.30);
+    font-size: .82rem;
+    color: var(--text-main);
+    white-space: nowrap;
+    animation: p30-bar-in .22s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes p30-bar-in {
+    from { opacity: 0; transform: translateX(-50%) translateY(14px) scale(.96); }
+    to   { opacity: 1; transform: translateX(-50%) translateY(0)    scale(1);   }
+}
+#p30-undo-bar.p30-undo-hide {
+    opacity: 0;
+    transform: translateX(-50%) translateY(8px);
+    transition: opacity .28s, transform .28s;
+}
+
+#p30-undo-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 12px;
+    border-radius: 8px;
+    border: 1.5px solid var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    color: var(--accent);
+    font-size: .78rem;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background .12s;
+}
+#p30-undo-btn:hover {
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+/* ================================================================
+   2.  FORMULA MODAL — TAB BADGE
+   ================================================================ */
+.p30-tab-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 5px;
+    margin-left: 6px;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+    font-size: .6rem;
+    font-weight: 800;
+    color: var(--accent);
+    vertical-align: middle;
+}
+.p28-modal-tab.active .p30-tab-badge {
+    background: var(--accent);
+    border-color: transparent;
+    color: #fff;
+}
+
+/* ================================================================
+   3.  WORKSHEET TITLE INPUT
+   ================================================================ */
+#p30-ws-title {
+    display: block;
+    width: 100%;
+    background: none;
+    border: none;
+    border-bottom: 1.5px solid transparent;
+    outline: none;
+    font-size: 1.55rem;
+    font-weight: 300;
+    color: var(--text-main);
+    font-family: inherit;
+    padding: 2px 0 6px;
+    margin-bottom: 10px;
+    transition: border-color .15s;
+    flex-shrink: 0;
+}
+#p30-ws-title:hover {
+    border-bottom-color: var(--glass-border);
+}
+#p30-ws-title:focus {
+    border-bottom-color: var(--accent);
+}
+#p30-ws-title::placeholder {
+    color: var(--text-muted);
+    opacity: .35;
+    font-weight: 300;
+}
+
+/* ================================================================
+   4.  BLOCK TYPE — LEFT-BORDER COLOUR CODING
+       Each block type gets a subtle 3-px left accent so users
+       can scan block types at a glance without heavy chrome.
+   ================================================================ */
+
+/* Heading — accent colour (already has border-left from patches19) */
+.p19-ws-block.heading-block {
+    border-left-width: 4px;
+    border-left-color: var(--accent);
+}
+
+/* Text / note — muted teal */
+.p19-ws-block.note-block {
+    border-left: 3px solid rgba(20, 184, 166, .5);
+}
+
+/* Formula — accent (blue by default) */
+.p19-ws-block.formula-block {
+    border-left: 3px solid color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+/* Checklist — green */
+.p28-checklist-block.p19-ws-block,
+.p19-ws-block:has(.p28-checklist-block) {
+    border-left: 3px solid rgba(34, 197, 94, .55);
+}
+
+/* Code block — amber */
+.p28-code-block.p19-ws-block,
+.p19-ws-block:has(.p28-code-block) {
+    border-left: 3px solid rgba(245, 158, 11, .55);
+}
+
+/* Table block (patches27) — purple */
+.p27-table-block.p19-ws-block,
+.p19-ws-block:has(.p27-table-block) {
+    border-left: 3px solid rgba(139, 92, 246, .55);
+}
+
+/* Callout block (patches27) — inherit from callout variant */
+.p27-callout-block.p19-ws-block {
+    border-left-width: 3px;
+}
+
+/* ================================================================
+   5.  DUPLICATE BUTTON — ACTION STRIP
+       The duplicate button reuses .p19-ws-block-btn already defined
+       in features-forum.css.  This only overrides the hover colour so it
+       is visually distinct from the drag-handle and delete button.
+   ================================================================ */
+.p19-ws-block-btn[title="Duplicate block"]:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+/* ================================================================
+   6.  TOOLBAR — PRINT BUTTON SPACING
+   ================================================================ */
+#p19-ws-toolbar .p19-ws-tb-btn[title="Print worksheet"] {
+    /* Same style as the existing toolbar buttons; no extra rules needed.
+       Gap is handled by flexbox.  This selector is here as a hook for
+       future customisation. */
+}
+
+/* ================================================================
+   7.  LAYOUT POLISH
+   ================================================================ */
+
+/* Give the board a small horizontal scroll boundary on narrow
+   screens so long formula expressions don't clip */
+#p19-ws-board {
+    overflow-x: hidden;
+}
+
+/* Formula block result value — slightly larger on wide screens */
+@media (min-width: 900px) {
+    .p29-result-val {
+        font-size: 1.55rem;
+    }
+}
+
+/* Block insertion animation */
+.p19-ws-block {
+    animation: p30-block-in .18s ease both;
+}
+@keyframes p30-block-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0);   }
+}
+/* Only animate newly-added blocks, not re-renders.
+   We can't reliably distinguish, so keep the duration very short to avoid
+   jarring full-board re-render flash. */
+
+/* ================================================================
+   8.  PRINT STYLES
+   ================================================================ */
+@media print {
+    /* Hide navigation, sidebar, modals, overlays */
+    #sidebar, #modal-overlay, #p30-undo-bar,
+    #p19-ws-toolbar, #p19-ws-sv-bar,
+    .p19-ws-block-actions, .p28-resize-handle,
+    #p19-ws-add-btn-fixed, #p28-ws-shortcut-hint,
+    #p28-ws-empty-state {
+        display: none !important;
+    }
+
+    /* Make the board fill the page */
+    #p19-ws-board {
+        overflow: visible !important;
+        padding: 0 !important;
+    }
+
+    .p19-ws-block {
+        border: 1px solid #e2e8f0 !important;
+        border-left-width: 3px !important;
+        break-inside: avoid;
+        box-shadow: none !important;
+        animation: none !important;
+    }
+
+    /* Reset glass backgrounds to white for print */
+    .p19-ws-block,
+    .p29-result-panel,
+    .p28-code-textarea {
+        background: #fff !important;
+    }
+}
+
+/* ================================================================
+   StudentOS — worksheet-whiteboard.css
+   Worksheet block resize & overflow fixes
+
+   1.  Overflow fix — checklist & code inner containers use
+       overflow:hidden from patches28, which clips content when a
+       block is manually resized.  Reset to visible here so the
+       block border grows instead of hiding text.
+
+   2.  Block action-button clearance — formula blocks and other
+       blocks with long titles can have the drag / delete action
+       buttons overlap the first line of content.  Ensure every
+       block type reserves space for those absolute-positioned
+       buttons.
+
+   3.  Resize handle z-index — keep the handle above all block
+       content so it is always clickable.
+
+   4.  Block min-height floor — CSS-level minimum so the block
+       container always has enough room for padding + at least one
+       line of content even if JS hasn't run yet.
+   ================================================================ */
+
+/* ================================================================
+   1.  OVERFLOW FIX
+   ================================================================ */
+
+/*
+ * patches28 sets overflow:hidden on the inner content wrappers of
+ * checklist and code blocks.  That causes content to be invisible
+ * when the block's minHeight is less than the content.
+ * Switching to overflow:visible lets the block element itself
+ * expand to contain all content.
+ */
+.p28-checklist-block,
+.p28-code-block {
+    overflow: visible;
+}
+
+/*
+ * The code textarea should scroll its own content when needed
+ * rather than clipping it at the block boundary.
+ */
+.p28-code-textarea {
+    overflow-y: auto;
+    resize: none; /* already set in p28; keep it */
+}
+
+/* ================================================================
+   2.  ACTION-BUTTON CLEARANCE
+   ================================================================ */
+
+/*
+ * .p19-ws-block-actions sits at position:absolute top:10px right:12px.
+ * The three buttons are 26px wide each with 4px gap ≈ 86px total.
+ * Give the first child element of every block enough right padding
+ * so nothing slides under those buttons.
+ *
+ * For formula blocks the header already uses flex justify-content:
+ * space-between, but the title text can still run under the buttons
+ * when the block is narrow.  A right padding of 92px on the header
+ * creates a reliable safe zone.
+ */
+.p19-ws-block .p19-ws-formula-header {
+    padding-right: 92px;
+}
+
+/*
+ * Heading blocks already set padding-right on their input via JS
+ * (64px).  Increase it slightly so three-button action strip never
+ * overlaps the heading text.
+ */
+.p19-ws-heading-input {
+    padding-right: 92px !important;
+}
+
+/*
+ * Checklist title and code toolbar also need clearance.
+ */
+.p28-checklist-title-inp {
+    padding-right: 92px;
+}
+.p28-code-toolbar {
+    padding-right: 92px;
+}
+
+/* ================================================================
+   3.  RESIZE HANDLE Z-INDEX
+   ================================================================ */
+
+/*
+ * patches28 sets z-index:5 on the handle.  Increase it so it sits
+ * above formula result panels and code textareas, which can
+ * otherwise eat pointer events on the bottom edge.
+ */
+.p28-resize-handle {
+    z-index: 8;
+}
+
+/* ================================================================
+   4.  CSS-LEVEL BLOCK MINIMUM HEIGHT
+   ================================================================ */
+
+/*
+ * Provide sensible per-type minimum heights so blocks never collapse
+ * to an unreadable sliver even before JS runs.
+ *
+ * These values were chosen based on the smallest readable state for
+ * each block type at the default font size.
+ */
+.p19-ws-block.heading-block  { min-height: 52px;  }
+.p19-ws-block.note-block      { min-height: 80px;  }
+.p19-ws-block.divider-block   { min-height: 30px;  }
+.p19-ws-block.formula-block   { min-height: 120px; }
+
+/* Checklist: title + at least one item + add-button row */
+.p19-ws-block:has(.p28-checklist-block) { min-height: 100px; }
+
+/* Code: toolbar + textarea minimum */
+.p19-ws-block:has(.p28-code-block)      { min-height: 120px; }
+
+/* ================================================================
+   StudentOS — worksheet-whiteboard.css
+   1.  Whiteboard grid CSS overlay
+   2.  Whiteboard: resizable image overlay
+   3.  Notes: color-dot picker popup
+   4.  Mind-map: context menu
+   5.  Whiteboard: fullscreen helper
+   ================================================================ */
+
+/* ================================================================
+   1.  GRID OVERLAY
+   ================================================================ */
+
+#wb-grid-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    display: none;
+    z-index: 1;
+    background-image:
+        linear-gradient(rgba(128,128,128,.18) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(128,128,128,.18) 1px, transparent 1px);
+    background-size: 30px 30px;
+}
+
+#wb-grid-overlay.active {
+    display: block;
+}
+
+/* ================================================================
+   2.  RESIZABLE IMAGE OVERLAY
+   ================================================================ */
+
+#p32-img-overlay {
+    position: absolute;
+    display: none;
+    z-index: 10;
+    cursor: move;
+    user-select: none;
+    touch-action: none;
+    border: 2px dashed var(--accent, #6366f1);
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+
+#p32-img-overlay.active {
+    display: block;
+}
+
+#p32-img-preview {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: fill;
+    pointer-events: none;
+    border-radius: 2px;
+}
+
+.p32-img-handle {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    background: var(--accent, #6366f1);
+    border: 2px solid #fff;
+    border-radius: 50%;
+    z-index: 11;
+    touch-action: none;
+}
+
+.p32-img-nw { top: -6px;    left: -6px;   cursor: nwse-resize; }
+.p32-img-ne { top: -6px;    right: -6px;  cursor: nesw-resize; }
+.p32-img-sw { bottom: -6px; left: -6px;   cursor: nesw-resize; }
+.p32-img-se { bottom: -6px; right: -6px;  cursor: nwse-resize; }
+
+.p32-img-toolbar {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 4px;
+    white-space: nowrap;
+    pointer-events: all;
+}
+
+.p32-img-place-btn,
+.p32-img-cancel-btn {
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--glass-border, rgba(255,255,255,.1));
+    font-size: .7rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity .15s;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.p32-img-place-btn {
+    background: var(--accent, #6366f1);
+    color: #fff;
+}
+
+.p32-img-cancel-btn {
+    background: var(--glass-panel, rgba(255,255,255,.06));
+    color: var(--text-muted, #94a3b8);
+}
+
+.p32-img-place-btn:hover  { opacity: .85; }
+.p32-img-cancel-btn:hover { opacity: .85; }
+
+/* ================================================================
+   3.  NOTE COLOR-DOT PICKER POPUP
+   ================================================================ */
+
+#p32-note-color-picker {
+    position: fixed;
+    z-index: 9999;
+    display: none;
+    background: var(--bg-color, #09090b);
+    border: 1px solid var(--glass-border, rgba(255,255,255,.1));
+    border-radius: 10px;
+    padding: 8px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.4);
+    gap: 6px;
+    flex-wrap: wrap;
+    width: 152px;
+}
+
+#p32-note-color-picker.visible {
+    display: flex;
+}
+
+.p32-note-color-dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: transform .12s, border-color .12s;
+    padding: 0;
+    flex-shrink: 0;
+}
+
+.p32-note-color-dot:hover {
+    transform: scale(1.25);
+    border-color: #fff;
+}
+
+/* The small dot shown inside each note sidebar item */
+.p32-note-dot {
+    flex-shrink: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    margin-left: 6px;
+    margin-right: 2px;
+    transition: transform .15s;
+    outline: none;
+}
+
+.p32-note-dot:hover {
+    transform: scale(1.5);
+}
+
+/* ================================================================
+   4.  MIND-MAP CONTEXT MENU
+   ================================================================ */
+
+.p32-mm-ctx {
+    position: fixed;
+    z-index: 9999;
+    display: none;
+    background: var(--bg-color, #09090b);
+    border: 1px solid var(--glass-border, rgba(255,255,255,.1));
+    border-radius: 10px;
+    padding: 4px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.45);
+    min-width: 160px;
+}
+
+.p32-mm-ctx.visible {
+    display: block;
+}
+
+.p32-mm-ctx-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 7px 12px;
+    border: none;
+    background: transparent;
+    color: var(--text-main, #f8fafc);
+    font-size: .8rem;
+    cursor: pointer;
+    border-radius: 7px;
+    text-align: left;
+    transition: background .12s;
+}
+
+.p32-mm-ctx-item:hover {
+    background: var(--glass-hover, rgba(255,255,255,.08));
+}
+
+.p32-mm-ctx-danger {
+    color: #f87171;
+}
+
+.p32-mm-ctx-danger:hover {
+    background: rgba(239,68,68,.12);
+}
+
+.p32-mm-ctx-divider {
+    height: 1px;
+    background: var(--glass-border, rgba(255,255,255,.08));
+    margin: 3px 0;
+}
+
+/* ================================================================
+   5.  WHITEBOARD FULLSCREEN
+   ================================================================ */
+
+#view-whiteboard:fullscreen,
+#view-whiteboard:-webkit-full-screen,
+#view-whiteboard:-moz-full-screen {
+    padding: 12px;
+    background: var(--bg-color, #09090b);
+    max-width: 100%;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    z-index: 9999;
+}
+
+/* Make sure the canvas fills properly in fullscreen */
+#view-whiteboard:fullscreen #wb-container,
+#view-whiteboard:-webkit-full-screen #wb-container,
+#view-whiteboard:-moz-full-screen #wb-container {
+    flex: 1;
+    min-height: 0;
+}
+
+/* The mind-map edit modal header reflects "Edit" not "Add" */
+#modal-mm-edit h3 {
+    color: var(--text-main, #f8fafc);
+}
+
+/* ================================================================
+   StudentOS — worksheet-whiteboard.css
+   1.  Overlay fixes   — padding corrections so action buttons never
+                         overlap block content in any block type.
+   2.  Minimum heights — tighter CSS floor per block variant so
+                         no block collapses to an unreadable sliver.
+   3.  Formula block   — inline "Edit formula" panel styles.
+   4.  General polish  — focus rings, smoother hover states.
+   ================================================================ */
+
+/* ================================================================
+   1.  OVERLAY / PADDING FIXES
+   ================================================================ */
+
+/*
+ * Note (text) blocks: the textarea carries inline paddingRight:'64px'
+ * set by patches19. Increase it to the action-strip width so text
+ * never slides under the drag / duplicate / delete buttons.
+ */
+.p19-ws-note-textarea {
+    padding-right: 96px !important;
+    padding-top:   8px;
+}
+
+/*
+ * Callout blocks (patches27): the textarea has no padding-right at all.
+ * The callout header already spans the full width so only the
+ * textarea body needs protection.
+ */
+.p27-callout-textarea {
+    padding-right: 96px !important;
+}
+
+/*
+ * Table blocks (patches27): the toolbar row sits flush with the
+ * top-right corner where the action buttons live.
+ */
+.p27-table-toolbar {
+    padding-right: 96px;
+}
+
+/*
+ * Flashcard blocks (patches27): protect the card-area navigation row.
+ */
+.p27-fc-nav {
+    padding-right: 96px;
+}
+
+/*
+ * Timer & calc blocks (patches27): protect the first visible row.
+ */
+.p27-timer-display,
+.p27-calc-output {
+    padding-right: 96px;
+}
+
+/*
+ * Divider block: add a bit of right padding so the label / line
+ * doesn't visually merge with the action buttons.
+ */
+.p19-ws-block.divider-block {
+    padding-right: 100px;
+}
+
+/* ================================================================
+   2.  BLOCK MINIMUM HEIGHTS
+   ================================================================ */
+
+/*
+ * These values are CSS-level floors.  JS (patches31) applies a
+ * content-aware minimum when dragging, so the actual minimum during
+ * resize is always ≥ the block's scrollHeight.  The CSS values just
+ * ensure blocks are never invisible on first paint before JS runs.
+ *
+ * All values override (with higher specificity) the values set in
+ * worksheet-whiteboard.css.
+ */
+.p19-ws-block.heading-block  { min-height: 54px;  }
+.p19-ws-block.note-block      { min-height: 90px;  }
+.p19-ws-block.divider-block   { min-height: 36px;  }
+.p19-ws-block.formula-block   { min-height: 140px; }
+
+/* Checklist: title + at least two item rows + add-button */
+.p19-ws-block:has(.p28-checklist-block),
+.p19-ws-block.p28-checklist-block { min-height: 120px; }
+
+/* Code: toolbar + three lines of code + resize handle */
+.p19-ws-block:has(.p28-code-block),
+.p19-ws-block.p28-code-block      { min-height: 140px; }
+
+/* Table: toolbar + header row + one data row */
+.p19-ws-block:has(.p27-table-block),
+.p19-ws-block.p27-table-block     { min-height: 130px; }
+
+/* Callout: header + at least two text lines */
+.p27-callout-block.p19-ws-block   { min-height: 110px; }
+
+/* Flashcard: card area + navigation row */
+.p19-ws-block:has(.p27-fc-block),
+.p19-ws-block.p27-fc-block        { min-height: 180px; }
+
+/* ================================================================
+   3.  FORMULA BLOCK — INLINE EDIT PANEL
+   ================================================================ */
+
+/*
+ * "Edit formula" toggle button — shown below the formula expression
+ * inside the formula header area.
+ */
+.p33-formula-edit-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 6px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--glass-border, rgba(255,255,255,.1));
+    background: transparent;
+    color: var(--text-muted, #94a3b8);
+    font-size: .68rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background .14s, border-color .14s, color .14s;
+}
+.p33-formula-edit-toggle:hover {
+    border-color: var(--accent, #6366f1);
+    color: var(--accent, #6366f1);
+    background: color-mix(in srgb, var(--accent, #6366f1) 8%, transparent);
+}
+.p33-formula-edit-toggle.active {
+    border-color: color-mix(in srgb, var(--accent, #6366f1) 50%, transparent);
+    color: var(--text-muted, #94a3b8);
+}
+
+/*
+ * Inline edit panel — sits between the header and the variable grid.
+ */
+.p33-formula-edit-panel {
+    margin: 8px 0;
+    padding: 14px 16px 16px;
+    border-radius: 12px;
+    border: 1.5px solid var(--accent, #6366f1);
+    background: color-mix(in srgb, var(--accent, #6366f1) 5%, var(--glass-panel, rgba(255,255,255,.06)));
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.p33-fep-title-row {
+    font-size: .72rem;
+    font-weight: 700;
+    color: var(--text-main, #f8fafc);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+.p33-fep-title-row i {
+    color: var(--accent, #6366f1);
+    font-size: .78rem;
+}
+
+.p33-fep-field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.p33-fep-label {
+    font-size: .62rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: var(--text-muted, #94a3b8);
+}
+
+.p33-fep-input {
+    background: var(--glass-hover, rgba(255,255,255,.06));
+    border: 1px solid var(--glass-border, rgba(255,255,255,.1));
+    border-radius: 8px;
+    padding: 7px 10px;
+    color: var(--text-main, #f8fafc);
+    font-size: .8rem;
+    font-family: inherit;
+    outline: none;
+    transition: border-color .12s;
+    width: 100%;
+    box-sizing: border-box;
+}
+.p33-fep-input:focus {
+    border-color: var(--accent, #6366f1);
+}
+.p33-fep-input::placeholder {
+    color: var(--text-muted, #94a3b8);
+    opacity: .55;
+}
+.p33-fep-input.mono {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .78rem;
+}
+
+/* Detected-variable chips row */
+.p33-fep-vars {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    min-height: 22px;
+}
+.p33-fep-vars-label {
+    font-size: .62rem;
+    color: var(--text-muted, #94a3b8);
+    font-style: italic;
+}
+.p33-fep-var-chip {
+    font-size: .64rem;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--accent, #6366f1) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent, #6366f1) 28%, transparent);
+    color: var(--accent, #6366f1);
+}
+
+/* Action buttons row */
+.p33-fep-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.p33-fep-save-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 16px;
+    border-radius: 9px;
+    border: none;
+    background: var(--accent, #6366f1);
+    color: #fff;
+    font-size: .76rem;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: opacity .12s;
+}
+.p33-fep-save-btn:hover { opacity: .88; }
+
+.p33-fep-cancel-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 12px;
+    border-radius: 9px;
+    border: 1px solid var(--glass-border, rgba(255,255,255,.1));
+    background: var(--glass-hover, rgba(255,255,255,.06));
+    color: var(--text-muted, #94a3b8);
+    font-size: .76rem;
+    font-family: inherit;
+    cursor: pointer;
+    transition: border-color .12s, color .12s;
+}
+.p33-fep-cancel-btn:hover {
+    border-color: var(--accent, #6366f1);
+    color: var(--accent, #6366f1);
+}
+
+/* Error text */
+.p33-fep-err {
+    font-size: .7rem;
+    color: #f87171;
+    min-height: 14px;
+}
+
+/* ================================================================
+   4.  GENERAL POLISH
+   ================================================================ */
+
+/*
+ * Ensure all blocks use position:relative so the action-button strip
+ * and resize handle are always positioned relative to the block, not
+ * some ancestor.
+ */
+.p19-ws-block {
+    position: relative;
+}
+
+/*
+ * Give the resize handle a taller hit-area on touch/mobile devices
+ * where pointer precision is lower.
+ */
+@media (pointer: coarse) {
+    .p28-resize-handle {
+        height: 14px;
+    }
+}
+
+/*
+ * Variable input grid — ensure a sensible minimum column width even
+ * on very narrow blocks so inputs don't become illegibly thin.
+ */
+.p29-var-grid {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+}
+
+/*
+ * Formula block header — cap maximum width of the expression so it
+ * doesn't push off-screen in wide views; use word-break so long
+ * expressions wrap instead of overflow.
+ */
+.p19-ws-formula-expr {
+    word-break: break-all;
+    max-width: 100%;
+}
+
+/*
+ * Code textarea: show a subtle scrollbar so users know they can
+ * scroll a large code block even without the resize handle.
+ */
+.p28-code-textarea::-webkit-scrollbar        { width: 4px; }
+.p28-code-textarea::-webkit-scrollbar-track  { background: transparent; }
+.p28-code-textarea::-webkit-scrollbar-thumb  {
+    background: var(--glass-border, rgba(255,255,255,.12));
+    border-radius: 99px;
+}
+
+/*
+ * Checklist items — give each item a comfortable touch target.
+ */
+.p28-checklist-item {
+    min-height: 32px;
+}
+
+/*
+ * Divider block HR — ensure it is always visible even at minimum height.
+ */
+.p19-ws-block.divider-block hr {
+    margin: 12px 0;
+    border-color: var(--glass-border, rgba(255,255,255,.1));
+}
+
+/* ================================================================
+   StudentOS — worksheet-whiteboard.css
+   Support styles for worksheet-whiteboard.js fixes.
+   ================================================================ */
+
+/* ================================================================
+   1.  STICKY-NOTE PICKER — ADD NOTE ON COLOUR CLICK
+       Visual cue that clicking a colour places a note.
+   ================================================================ */
+
+/* Give each colour dot a subtle "+" cursor hint */
+#wb-sticky-color-picker .wb-stk-color-dot {
+    cursor: cell;
+    position: relative;
+}
+
+#wb-sticky-color-picker .wb-stk-color-dot::after {
+    content: '+';
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    font-size: .55rem;
+    font-weight: 700;
+    line-height: 1;
+    background: var(--accent, #6366f1);
+    color: #fff;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+
+#wb-sticky-color-picker.open .wb-stk-color-dot::after {
+    display: flex;
+}
+
+/* ================================================================
+   2.  MIND-MAP SELECTED NODE — slightly more visible action hint
+   ================================================================ */
+
+/* Keep the selected-node stroke visible at all times */
+#wb-mindmap-svg rect[stroke="#fff"] {
+    filter: drop-shadow(0 0 4px rgba(255,255,255,.35));
+}
+
+/* ================================================================
+   StudentOS — worksheet-whiteboard.css
+   1.  Worksheet sv-bar — collapse when no saved values exist
+   2.  Worksheet UI polish — tighter blocks, better hierarchy
+   3.  Formula block polish — cleaner header, improved layout
+   4.  Print @media — full worksheet print via window.print()
+   ================================================================ */
+
+/* ================================================================
+   1.  SV-BAR — HIDE WHEN EMPTY
+   ================================================================ */
+#p19-ws-sv-bar:empty,
+#p19-ws-sv-bar.p35-sv-empty {
+    display: none !important;
+}
+
+/* ================================================================
+   2.  WORKSHEET BOARD — UI POLISH
+   ================================================================ */
+
+/* Slightly more breathing room between blocks */
+#p19-ws-board {
+    gap: 8px;
+    padding: 2px 0 80px;
+}
+
+/* Block base: rounder corners, softer shadow, stronger accent on hover */
+.p19-ws-block {
+    border-radius: 14px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.06);
+    transition: border-color .18s, box-shadow .18s;
+}
+.p19-ws-block:hover {
+    box-shadow: 0 2px 14px rgba(0,0,0,.10);
+    border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+/* Heading block: bolder left accent */
+.p19-ws-block.heading-block {
+    border-left-width: 3px;
+    padding-left: 18px;
+}
+
+/* ================================================================
+   3.  TOOLBAR — REMOVE PDF BUTTONS
+   ================================================================ */
+#p21-ws-print-btn,
+#p25-ws-pdf-btn {
+    display: none !important;
+}
+
+/* ================================================================
+   4.  FORMULA BLOCK — CLEANER HEADER
+   ================================================================ */
+
+/* Header: title on its own line, expression below */
+.p19-ws-formula-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+}
+
+/* Title: slightly larger */
+.p19-ws-formula-title {
+    font-size: .9rem;
+    letter-spacing: -.01em;
+}
+
+/* Expression pill: more compact */
+.p19-ws-formula-expr {
+    font-size: .76rem;
+    padding: 3px 9px;
+    border-radius: 7px;
+    max-width: 100%;
+}
+
+/* Solve-for chip row: slight breathing room */
+.p29-solve-for-row {
+    margin-top: 2px;
+    margin-bottom: 4px;
+}
+
+/* Variable grid: tighter gap */
+.p29-var-grid {
+    gap: 7px;
+}
+
+/* Variable input labels: bolder sym */
+.p29-var-sym {
+    font-size: .7rem;
+}
+
+/* Result panel: stronger background tint */
+.p29-result-panel {
+    border-radius: 11px;
+    padding: 11px 14px;
+    gap: 8px;
+}
+
+/* Result value: clean mono */
+.p29-result-val {
+    font-size: 1.3rem;
+}
+
+/* Edit-formula toggle: placed just under header */
+.p33-formula-edit-toggle {
+    margin-top: 2px;
+    margin-bottom: 0;
+    font-size: .7rem;
+}
+
+/* ================================================================
+   5.  ADD BLOCK BUTTON — CLEANER PILL
+   ================================================================ */
+#p19-ws-add-btn-fixed {
+    border-radius: 99px;
+    padding: 9px 20px;
+    font-size: .8rem;
+    box-shadow: 0 3px 18px rgba(59,130,246,.32);
+}
+
+/* ================================================================
+   6.  PRINT — FULL WORKSHEET
+       Overrides patches21 and patches30 print rules so that the
+       entire worksheet view prints cleanly via window.print().
+   ================================================================ */
+@media print {
+    /* Hide everything except the worksheet view */
+    body > * { display: none !important; }
+    #app      { display: block !important; }
+
+    /* Inside the app, hide non-worksheet panels */
+    #app > *:not([id="view-worksheet"]) { display: none !important; }
+
+    /* Override features-forum.css visibility:hidden rule */
+    body *,
+    #view-worksheet *,
+    #p19-ws-board * { visibility: visible !important; }
+
+    /* Make the worksheet view fill the page */
+    #view-worksheet {
+        display: flex !important;
+        flex-direction: column !important;
+        position: fixed !important;
+        inset: 0 !important;
+        overflow: visible !important;
+        background: #fff !important;
+        color: #111 !important;
+        padding: 24px 36px 24px !important;
+        box-shadow: none !important;
+        border: none !important;
+        z-index: 99999 !important;
+    }
+
+    /* Show sv-bar chips if present, hide otherwise */
+    #p19-ws-sv-bar.p35-sv-empty { display: none !important; }
+
+    /* Hide all interactive chrome */
+    #p19-ws-toolbar,
+    #p21-ws-print-btn,
+    #p25-ws-pdf-btn,
+    #p19-ws-add-btn-fixed,
+    #p19-ws-picker,
+    .p19-ws-block-actions,
+    .p28-resize-handle,
+    .p25-block-resize,
+    .p29-var-ref-btn,
+    .p33-formula-edit-toggle,
+    .p33-formula-edit-panel,
+    #p30-undo-bar,
+    #p28-ws-shortcut-hint,
+    #p28-ws-empty-state,
+    .p29-formula-btn-row,
+    .p29-saveas-row,
+    .p29-result-copy-btn,
+    .p24-draw-toolbar button {
+        display: none !important;
+    }
+
+    /* Board */
+    #p19-ws-board {
+        overflow: visible !important;
+        max-height: none !important;
+        flex: 1 !important;
+        padding-bottom: 0 !important;
+    }
+
+    /* All blocks — ensure they are visible and print cleanly */
+    .p19-ws-block {
+        border: 1px solid #d1d5db !important;
+        box-shadow: none !important;
+        animation: none !important;
+        break-inside: avoid;
+        background: #fff !important;
+        display: block !important;
+        visibility: visible !important;
+    }
+    .p19-ws-block.heading-block { border-left: 3px solid #3b82f6 !important; }
+
+    /* Text inputs */
+    .p19-ws-heading-input,
+    .p19-ws-note-textarea {
+        color: #111 !important;
+        background: transparent !important;
+        padding-right: 0 !important;
+    }
+
+    /* Formula */
+    .p19-ws-formula-expr {
+        background: #eff6ff !important;
+        color: #1e40af !important;
+        border-color: #bfdbfe !important;
+    }
+    .p29-result-panel {
+        background: #f0fdf4 !important;
+        border-color: #86efac !important;
+    }
+    .p29-result-val { color: #166534 !important; }
+    .p29-var-inp-wrap { background: #f8fafc !important; border-color: #e2e8f0 !important; }
+    .p29-var-input { color: #111 !important; }
+    .p29-solve-for-chip.active { background: #eff6ff !important; color: #1e40af !important; border-color: #bfdbfe !important; }
+
+    /* Tables — ensure they print */
+    .p27-table-wrap,
+    .p27-table-wrap table {
+        color: #111 !important;
+        border-color: #d1d5db !important;
+    }
+    .p27-table-wrap th,
+    .p27-table-wrap td {
+        border: 1px solid #d1d5db !important;
+        background: #fff !important;
+        color: #111 !important;
+    }
+    .p27-table-wrap th { background: #f3f4f6 !important; }
+
+    /* Callout blocks */
+    .p27-callout-body {
+        background: #f0fdf4 !important;
+        border-left: 4px solid #22c55e !important;
+        color: #111 !important;
+    }
+
+    /* Flashcard blocks */
+    .p27-fc-card {
+        border: 1px solid #e5e7eb !important;
+        background: #fff !important;
+        color: #111 !important;
+    }
+
+    /* Calculator blocks */
+    .p27-calc-line {
+        color: #111 !important;
+    }
+
+    /* Timer blocks */
+    .p27-timer-block {
+        color: #111 !important;
+    }
+
+    /* Code blocks */
+    .p23-ws-code-body {
+        background: #f3f4f6 !important;
+        color: #111 !important;
+    }
+
+    /* Drawing blocks — canvas to visible */
+    .p24-draw-canvas {
+        border: 1px solid #e5e7eb !important;
+        display: block !important;
+    }
+
+    /* Checklist blocks */
+    .checklist-block .p22-checklist-item {
+        color: #111 !important;
+    }
+
+    /* Image blocks */
+    .p23-ws-img-display {
+        max-width: 100% !important;
+    }
+}
+
+/* ================================================================
+   StudentOS — worksheet-whiteboard.css
+   1.  Whiteboard grid — dark lines on light/white canvases
+   2.  Sticky note color picker — solid background
+   3.  Task list style — body-class based (higher specificity)
+   4.  Image overlay — improved resize handles
+   ================================================================ */
+
+/* ================================================================
+   1.  GRID — ADAPTIVE LINE COLOR
+   ================================================================ */
+
+/* Default (dark canvas): light/transparent lines — already set in worksheet-whiteboard.css */
+#wb-grid-overlay {
+    background-image:
+        linear-gradient(rgba(128,128,128,.20) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(128,128,128,.20) 1px, transparent 1px);
+    background-size: 30px 30px;
+}
+
+/* Light/white canvas: use dark lines so they remain visible */
+#wb-grid-overlay.wb-grid-light {
+    background-image:
+        linear-gradient(rgba(0,0,0,.18) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,0,0,.18) 1px, transparent 1px);
+}
+
+/* ================================================================
+   2.  STICKY NOTE COLOR PICKER — SOLID BACKGROUND
+       Overrides features-forum.css which used var(--glass-panel)
+       (effectively transparent in dark mode).
+   ================================================================ */
+
+#wb-sticky-color-picker {
+    background: var(--bg-color, #09090b) !important;
+    border: 1.5px solid var(--glass-border, rgba(255,255,255,.14)) !important;
+    box-shadow: 0 8px 28px rgba(0,0,0,.55) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+/* ================================================================
+   3.  TASK LIST STYLE — BODY-CLASS APPROACH
+       Provides higher specificity than Tailwind utility classes.
+       Classes toggled by worksheet-performance.js:
+         .p36-task-compact     — denser rows
+         .p36-task-comfortable — more spacious rows
+   ================================================================ */
+
+/* Compact: less vertical padding */
+body.p36-task-compact  .task-row,
+body.p36-task-compact  [id^="task-row-"] {
+    padding-top:    5px !important;
+    padding-bottom: 5px !important;
+}
+
+/* Compact: smaller font and reduced subtask indent */
+body.p36-task-compact .task-row .text-sm,
+body.p36-task-compact [id^="task-row-"] .text-sm {
+    font-size: .8rem !important;
+}
+
+/* Comfortable: more generous padding */
+body.p36-task-comfortable  .task-row,
+body.p36-task-comfortable  [id^="task-row-"] {
+    padding-top:    18px !important;
+    padding-bottom: 18px !important;
+}
+
+/* ================================================================
+   4.  IMAGE OVERLAY — CLEANER RESIZE HANDLES
+   ================================================================ */
+
+/* Larger hit-targets for handles (visual unchanged) */
+.p32-img-handle {
+    width: 14px !important;
+    height: 14px !important;
+}
+
+/* Ensure the image fills the overlay div exactly (what-you-see
+   is what gets stamped onto the canvas) */
+#p32-img-preview {
+    object-fit: fill !important;
+    user-select: none !important;
+    -webkit-user-drag: none !important;
+}
+
+/* Keep the overlay above grid and sticky layers */
+#p32-img-overlay {
+    z-index: 15 !important;
+}
+
+/* ================================================================
+   StudentOS — worksheet-whiteboard.css
+   1.  Forum post-card — image thumbnail in excerpt
+   2.  Worksheet — word-count badge on note blocks
+   3.  Worksheet — shortcut hint banner
+   ================================================================ */
+
+/* ================================================================
+   1.  FORUM — image thumbnail in post-card excerpt
+   ================================================================ */
+
+/* When the excerpt contains a thumbnail, make it flex so the image
+   and the text sit side by side instead of stacking as clamped text */
+.fpc-excerpt--media {
+    display: flex !important;
+    align-items: flex-start;
+    gap: 10px;
+    -webkit-line-clamp: unset !important;
+    overflow: visible !important;
+}
+
+/* Small thumbnail shown in the post-card overview */
+.fpc-thumb {
+    width: 60px;
+    height: 44px;
+    object-fit: cover;
+    border-radius: 7px;
+    flex-shrink: 0;
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.08);
+}
+
+/* Text next to the thumbnail — clamp to 2 lines */
+.fpc-excerpt--media span {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: .82rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+}
+
+/* ================================================================
+   2.  WORKSHEET — word-count badge
+   ================================================================ */
+.p37-wc-badge {
+    display: none;
+    font-size: .65rem;
+    color: var(--text-muted);
+    opacity: .7;
+    text-align: right;
+    padding: 0 2px 4px;
+    user-select: none;
+    pointer-events: none;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ================================================================
+   3.  WORKSHEET — shortcut hint banner
+   ================================================================ */
+.p37-shortcut-hint {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(59,130,246,.08);
+    border: 1px solid rgba(59,130,246,.18);
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: .74rem;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+}
+
+.p37-shortcut-hint kbd {
+    display: inline-block;
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-size: .7rem;
+    font-family: monospace;
+    color: var(--text-main);
+}
+
+.p37-shortcut-hint span { flex: 1; }
+
+.p37-hint-close {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-size: .75rem;
+    line-height: 1;
+    margin-left: auto;
+    transition: background .15s, color .15s;
+}
+.p37-hint-close:hover {
+    background: rgba(255,255,255,.08);
+    color: var(--text-main);
+}
+
+/* ================================================================
+   4.  WORKSHEET — misc polish (complement patches35)
+   ================================================================ */
+
+/* Ensure the note textarea has some bottom space for the word badge */
+.p19-ws-note-textarea {
+    padding-bottom: 4px;
+}
+
+/* Heading block: slightly larger font scale */
+.p19-ws-block.heading-block .p19-ws-heading-input {
+    letter-spacing: -.02em;
+}
+
+/* ================================================================
+   StudentOS — worksheet-whiteboard.css
+   1.  Phosphor icon placeholder — prevent layout shift while the
+       deferred @phosphor-icons/web script is loading.
+   2.  Minor polish applied alongside worksheet-performance.js fixes.
+   ================================================================ */
+
+/* ================================================================
+   1.  PHOSPHOR ICON PLACEHOLDER
+       While the deferred Phosphor script loads, <i class="ph-*">
+       elements would render as empty inline boxes and cause layout
+       shift.  Reserve the typical icon size so surrounding content
+       does not jump.
+   ================================================================ */
+
+i[class*="ph-"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    /* Reserve approximate icon footprint; Phosphor overrides this
+       once it renders the SVG. */
+    min-width: 1em;
+    min-height: 1em;
+    vertical-align: middle;
+}
+
+/* Login-overlay student logo icon — keep the container sized
+   correctly even before Phosphor renders. */
+#login-overlay i[class*="ph-"] {
+    font-size: inherit;
+}
+
+/* ================================================================
+   StudentOS — worksheet-whiteboard.css
+   1.  Cursor guarantee — browser UA stylesheet sets cursor:default
+       on <button> elements; Tailwind's cursor-pointer utility only
+       applies once the CDN runtime generates it.  If Tailwind loads
+       slowly or encounters its own class-scan delay, every button
+       shows the arrow cursor and feels broken.  This rule is a
+       zero-dependency fallback that applies immediately.
+
+   2.  Disabled state — keep not-allowed where expected.
+
+   3.  Minor interaction polish that matches the existing design.
+   ================================================================ */
+
+/* ================================================================
+   1.  CURSOR GUARANTEE
+       Applies regardless of Tailwind CDN state.
+       Uses low specificity so Tailwind and inline styles still win.
+   ================================================================ */
+
+button,
+a,
+[role="button"],
+label[for],
+select,
+input[type="button"],
+input[type="submit"],
+input[type="reset"],
+summary {
+    cursor: pointer;
+}
+
+/* Disabled / done state — keep not-allowed */
+button:disabled,
+button[disabled],
+[disabled],
+[aria-disabled="true"] {
+    cursor: not-allowed;
+}
+
+/* Inputs and textareas keep text cursor */
+input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+textarea {
+    cursor: text;
+}
+
+/* Range and color inputs keep pointer */
+input[type="range"],
+input[type="checkbox"],
+input[type="radio"],
+input[type="color"] {
+    cursor: pointer;
+}
+
+/* ================================================================
+   2.  TAILWIND CDN FREEZE GUARD
+       If the Tailwind CDN script takes more than a few hundred ms
+       to inject its generated stylesheet, the page renders without
+       flex, hidden, and rounded utilities.  Provide the most
+       critical layout utilities so the page is usable immediately.
+
+       These are intentionally LOW specificity (no !important) so
+       Tailwind overrides them once it is ready.  They use the same
+       class names Tailwind would generate.
+   ================================================================ */
+
+/* Core layout helpers used throughout index.html */
+.hidden    { display: none !important; }
+.flex      { display: flex; }
+.flex-col  { flex-direction: column; }
+.flex-1    { flex: 1 1 0%; }
+.items-center  { align-items: center; }
+.justify-center { justify-content: center; }
+.justify-between { justify-content: space-between; }
+.justify-end { justify-content: flex-end; }
+.gap-2     { gap: 0.5rem; }
+.gap-3     { gap: 0.75rem; }
+.gap-4     { gap: 1rem; }
+.gap-5     { gap: 1.25rem; }
+.w-full    { width: 100%; }
+.relative  { position: relative; }
+.absolute  { position: absolute; }
+.fixed     { position: fixed; }
+.inset-0   { inset: 0; }
+.z-50      { z-index: 50; }
+
+/* Rounded corners used on login card and buttons */
+.rounded-xl   { border-radius: 0.75rem; }
+.rounded-2xl  { border-radius: 1rem; }
+.rounded-3xl  { border-radius: 1.5rem; }
+
+/* Text utilities used on login overlay */
+.text-sm   { font-size: 0.875rem; line-height: 1.25rem; }
+.text-xs   { font-size: 0.75rem;  line-height: 1rem; }
+.font-medium  { font-weight: 500; }
+.font-semibold { font-weight: 600; }
+.font-bold    { font-weight: 700; }
+.text-white   { color: #fff; }
+.text-center  { text-align: center; }
+.uppercase    { text-transform: uppercase; }
+.tracking-wide { letter-spacing: 0.025em; }
+.tracking-widest { letter-spacing: 0.1em; }
+
+/* Overflow helpers */
+.overflow-hidden { overflow: hidden; }
+.overflow-y-auto { overflow-y: auto; }
+.overflow-x-hidden { overflow-x: hidden; }
+
+/* Grid */
+.grid { display: grid; }
+
+/* Transition */
+.transition    { transition-property: color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter; transition-timing-function: cubic-bezier(0.4,0,0.2,1); transition-duration: 150ms; }
+.transition-all { transition: all 150ms cubic-bezier(0.4,0,0.2,1); }
+
+/* Opacity/hover — these need the Tailwind variant compiler;
+   provide the base class as a fallback only */
+.opacity-40 { opacity: 0.4; }
+.opacity-70 { opacity: 0.7; }
+.opacity-80 { opacity: 0.8; }
+
+/* ================================================================
+   3.  INTERACTION POLISH
+       Restore visual affordances that depend on cursor: pointer.
+   ================================================================ */
+
+/* Nav buttons already have cursor in styles.css — ensure
+   the new rule doesn't fight the existing one */
+.nav-btn          { cursor: pointer; }
+.profile-btn      { cursor: pointer; }
+.calc-key         { cursor: pointer; }
+.pomo-mode-btn    { cursor: pointer; }
+
+/* Ensure modal close buttons show pointer */
+[onclick] { cursor: pointer; }
+
+/* ================================================================
+   4.  PERFORMANCE — reduce layout reflow from frequently mutated
+       elements.  Mark these as independent compositing layers so
+       the browser doesn't repaint the whole page when they change.
+   ================================================================ */
+
+/* Toast — fades in/out frequently */
+#sos-toast {
+    will-change: transform, opacity;
+    contain: layout style;
+}
+
+/* Ambient background — static gradient, never needs repaint */
+.ambient-light {
+    will-change: auto;
+    contain: strict;
+}
+
+/* Sidebar — stable, never scrolls */
+nav.w-20 {
+    contain: layout style;
+}

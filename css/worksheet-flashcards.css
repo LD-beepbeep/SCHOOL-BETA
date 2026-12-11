@@ -1,0 +1,656 @@
+/* ================================================================
+   StudentOS — worksheet-flashcards.css
+   1.  Formula block — remove the separate accent left-border so
+       the block has the same border colour as every other
+       .p19-ws-block instead of standing out in a different hue.
+   2.  Flashcard card-list — Starred badge colour (reuses the
+       existing .card-diff-badge styles already in styles.css).
+   ================================================================ */
+
+/* ================================================================
+   1.  FORMULA BLOCK — UNIFORM BORDER COLOUR
+       worksheet-whiteboard.css sets a special `border-left` on formula blocks.
+       Override it here so the left border matches the default
+       .p19-ws-block style (var(--glass-border), 1.5 px all-round).
+   ================================================================ */
+.p19-ws-block.formula-block {
+    border-left-width: 1.5px;
+    border-left-color: var(--glass-border);
+}
+
+/* ================================================================
+   StudentOS — worksheet-flashcards.css
+   1.  Whiteboard settings section — hide from settings modal.
+   2.  Profile modal — ensure it scrolls on small / short devices.
+   3.  Customization — Reduce Motion & Compact Mode class effects.
+   ================================================================ */
+
+/* ================================================================
+   1.  WHITEBOARD SETTINGS SECTION — HIDDEN
+       The Whiteboard section was split out of "Widgets & Whiteboard"
+       by patches48.  Remove it from the settings UI entirely.
+   ================================================================ */
+
+#p48-whiteboard-section {
+    display: none !important;
+}
+
+/* Also hide any Whiteboard section injected into the Appearance
+   tabbed settings page by patches53. */
+#p53-wb-appearance-section {
+    display: none !important;
+}
+
+/* ================================================================
+   2.  PROFILE MODAL — SCROLLABLE ON SMALL DEVICES
+       The modal HTML carries Tailwind's overflow-hidden which clips
+       content.  Override it here so the modal can scroll when its
+       content exceeds the available viewport height.
+   ================================================================ */
+
+#modal-profile {
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+}
+
+/* Ensure proper max-height on short/small screens so the modal
+   doesn't grow beyond the viewport. */
+@media (max-height: 750px) {
+    #modal-profile {
+        max-height: 90dvh !important;
+    }
+}
+
+@media (max-height: 600px) {
+    #modal-profile {
+        max-height: 95dvh !important;
+    }
+}
+
+/* ================================================================
+   3a. REDUCE MOTION
+       Applied when the user enables "Reduce Motion" in Quick
+       Preferences.  Collapses all CSS transitions and animations
+       to an imperceptible duration so the UI feels instantaneous
+       without breaking layout.
+   ================================================================ */
+
+html.reduce-motion *,
+html.reduce-motion *::before,
+html.reduce-motion *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+}
+
+/* ================================================================
+   3b. COMPACT MODE
+       Applied when the user enables "Compact Mode" in Quick
+       Preferences.  Reduces padding on cards and settings rows
+       to fit more content on screen at once.
+   ================================================================ */
+
+html.compact-mode .min-card {
+    padding: 10px 12px !important;
+}
+
+html.compact-mode .settings-section {
+    padding: 10px 14px !important;
+}
+
+html.compact-mode .settings-row {
+    padding: 6px 0 !important;
+}
+
+html.compact-mode .task-row {
+    padding: 8px 10px !important;
+}
+
+html.compact-mode .p51-pref-row {
+    padding: 4px 0 !important;
+}
+
+/* ================================================================
+   3c. STARTUP TAB SELECT — profile modal row
+   ================================================================ */
+
+.p55-startup-select {
+    font-size: 0.78rem;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: var(--glass-panel);
+    border: 1px solid var(--glass-border);
+    color: var(--text-main);
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.15s;
+    max-width: 130px;
+}
+
+.p55-startup-select:hover,
+.p55-startup-select:focus {
+    border-color: var(--accent);
+}
+
+.p55-startup-select option {
+    background: var(--bg-color, #1a1a1a);
+    color: var(--text-main);
+}
+
+/* ================================================================
+   StudentOS — worksheet-flashcards.css
+   1.  Profile modal — hide Text Size, Language, Reduce Motion,
+       Compact Mode, and Startup Tab rows (now live in Settings >
+       Appearance instead).
+   2.  Flashcard card list — star toggle button styles.
+   ================================================================ */
+
+/* ================================================================
+   1.  PROFILE MODAL — REMOVE DUPLICATE PREFERENCE ROWS
+       patches51 added Text Size, patches52 added Language,
+       patches55 added Reduce Motion / Compact Mode / Startup Tab.
+       All of these already exist in Settings > Appearance; remove
+       them from the profile modal to keep it clean.
+   ================================================================ */
+
+/* Language row (patches52) */
+#p52-lang-row {
+    display: none !important;
+}
+
+/* Reduce Motion + Compact Mode + Startup Tab rows (patches55) */
+#p55-extra-rows {
+    display: none !important;
+}
+
+/* Text Size (Font Scale) row (patches51)
+   Target via :has() — supported in all modern browsers. */
+#p51-profile-prefs .p51-pref-row:has(.p51-scale-group) {
+    display: none !important;
+}
+
+/* ================================================================
+   2.  FLASHCARD CARD LIST — STAR TOGGLE BUTTON
+   ================================================================ */
+
+.p56-star-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 0.7rem;
+    flex-shrink: 0;
+    transition: color 0.15s, background 0.15s;
+    padding: 0;
+    margin-right: 2px;
+}
+
+.p56-star-btn:hover {
+    color: #eab308;
+    background: rgba(234, 179, 8, 0.1);
+}
+
+.p56-star-btn.on {
+    color: #eab308;
+}
+
+.p56-star-btn.on:hover {
+    color: #ca8a04;
+    background: rgba(234, 179, 8, 0.15);
+}
+
+/* ================================================================
+   StudentOS — worksheet-flashcards.css
+   Definitive Whiteboard Mind-Map Overhaul — supplementary styles.
+
+   The visual node styles (colours, fonts, borders) are produced
+   entirely by the SVG renderer in whiteboard-flashcards-settings.js and need no
+   additional CSS.  This file holds only the guard rule that ensures
+   no other patch can accidentally re-introduce a bright coloured
+   left-border on formula worksheet blocks (originally in
+   worksheet-whiteboard.css, already overridden by worksheet-flashcards.css — duplicated
+   here for belt-and-braces certainty).
+   ================================================================ */
+
+/* ================================================================
+   FORMULA BLOCK — UNIFORM BORDER COLOUR (belt-and-braces)
+   worksheet-whiteboard.css sets `border-left: 3px solid color-mix(…accent…)`
+   on formula blocks.  worksheet-flashcards.css already overrides this, but we
+   reinforce it here to ensure the formula block always looks the
+   same as every other .p19-ws-block.
+   ================================================================ */
+.p19-ws-block.formula-block {
+    border-left-width:  1.5px !important;
+    border-left-color:  var(--glass-border) !important;
+    border-left-style:  solid !important;
+}
+
+/* ================================================================
+   StudentOS — worksheet-flashcards.css
+   1.  Formula block — neutralise ALL accent-coloured internal
+       elements so the block looks identical to every other
+       .p19-ws-block (border-left already fixed by worksheet-flashcards.css;
+       this covers the expression chip and the result panel).
+   2.  Flashcard star button — style for the injected star toggle
+       in the study header and card-list rows.
+   3.  Whiteboard section — belt-and-braces hide of every whiteboard-
+       related settings node that may have survived earlier patches.
+   ================================================================ */
+
+/* ================================================================
+   1.  FORMULA BLOCK — UNIFORM INTERNAL COLOURS
+       features-forum.css colours the expression chip and the result
+       panel with var(--accent), making formula blocks stand out.
+       Override all of them to use neutral glass colours.
+   ================================================================ */
+
+/* Expression chip (the monospace formula string) */
+.p19-ws-formula-expr {
+    color:        var(--text-muted)    !important;
+    background:   var(--glass-hover)   !important;
+    border-color: var(--glass-border)  !important;
+}
+
+/* Result panel container */
+.p19-ws-result {
+    background:   var(--glass-hover)   !important;
+    border-color: var(--glass-border)  !important;
+}
+
+/* Result value (the large computed number) */
+.p19-ws-result-val {
+    color: var(--text-main) !important;
+}
+
+/* Variable symbol labels */
+.p19-ws-var-sym {
+    color: var(--text-muted) !important;
+}
+
+/* Belt-and-braces border-left fix (also in worksheet-flashcards.css) */
+.p19-ws-block.formula-block {
+    border-left-width: 1.5px         !important;
+    border-left-color: var(--glass-border) !important;
+    border-left-style: solid         !important;
+}
+
+/* ================================================================
+   2.  FLASHCARD — STAR BUTTON (study header + card-list rows)
+   ================================================================ */
+
+/* Star button in the study-view top bar */
+#p58-study-star-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1.5px solid var(--glass-border);
+    background: var(--glass-panel);
+    color: var(--text-muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .9rem;
+    transition: color .15s, border-color .15s, background .15s;
+    flex-shrink: 0;
+}
+#p58-study-star-btn:hover {
+    border-color: #fbbf24;
+    color: #fbbf24;
+}
+#p58-study-star-btn.starred {
+    color: #fbbf24;
+    border-color: #fbbf24;
+    background: rgba(251,191,36,.12);
+}
+
+/* Star toggle button inside each card-list row */
+.p58-card-star-btn {
+    color: var(--text-muted);
+    background: none;
+    border: none;
+    padding: 4px;
+    cursor: pointer;
+    font-size: .75rem;
+    line-height: 1;
+    transition: color .15s;
+}
+.p58-card-star-btn:hover,
+.p58-card-star-btn.starred {
+    color: #fbbf24;
+}
+
+/* ================================================================
+   3.  WHITEBOARD SETTINGS SECTION — BELT-AND-BRACES HIDE
+       Hides every known container for whiteboard settings,
+       whether placed by patches46, patches48, or patches53.
+   ================================================================ */
+
+#p48-whiteboard-section,
+#p53-wb-appearance-section {
+    display: none !important;
+}
+
+/* Hide the "Whiteboard Defaults" sub-label and its following rows
+   if patches48 failed to extract them from #p46-widgets-section. */
+#p46-widgets-section .p46-sub-label,
+#p46-widgets-section .p46-sub-label ~ * {
+    display: none !important;
+}
+
+/* ================================================================
+   StudentOS — worksheet-flashcards.css
+   Belt-and-braces hide for any surviving whiteboard settings
+   sections, and removal of redundant p58 card star buttons.
+   ================================================================ */
+
+/* Hide any leftover whiteboard settings sections */
+#p48-whiteboard-section,
+#p53-wb-appearance-section {
+    display: none !important;
+}
+
+/* Hide whiteboard sub-label and its siblings inside the widgets section */
+#p46-widgets-section .p46-sub-label,
+#p46-widgets-section .p46-sub-label ~ * {
+    display: none !important;
+}
+
+/* Remove duplicate star buttons added by patches58 (patches56 handles this) */
+.p58-card-star-btn {
+    display: none !important;
+}
+
+/* ================================================================
+   StudentOS — worksheet-flashcards.css
+   1.  Formula block — strip ALL remaining accent colours from the
+       worksheet formula block so it looks identical to every other
+       block.  worksheet-flashcards.css covered the p19-ws-* elements; this
+       file covers the p29-* elements (patches29) and the remaining
+       p19-ws-* selectors not yet neutralised (solve-ring, focus
+       border, block outer background).
+   2.  Whiteboard settings — belt-and-braces CSS hide of every
+       possible whiteboard node inside #p46-widgets-section.
+   ================================================================ */
+
+/* ================================================================
+   1a. FORMULA BLOCK — p19-ws-* REMAINING ACCENT SELECTORS
+       (worksheet-flashcards.css missed: outer block tint, focus border,
+        solve-ring active state, solve-ring hover, solve-btn)
+   ================================================================ */
+
+/* Outer block: ensure no accent background leaks in */
+.p19-ws-block.formula-block {
+    background: var(--glass-panel) !important;
+}
+
+/* Variable row focus ring: neutral instead of accent */
+.p19-ws-var-row:focus-within {
+    border-color: var(--glass-border) !important;
+}
+
+/* "Solve for" ring — active state */
+.p19-ws-var-solve-ring.active {
+    background:   var(--glass-hover)  !important;
+    border-color: var(--glass-border) !important;
+    color:        var(--text-muted)   !important;
+}
+
+/* "Solve for" ring — hover state */
+.p19-ws-var-solve-ring:hover:not(.active) {
+    border-color: var(--glass-border) !important;
+}
+
+/* ================================================================
+   1b. FORMULA BLOCK — NEUTRAL COLOURS FOR ALL p29-* ELEMENTS
+   ================================================================ */
+
+/* Result panel: remove accent tint */
+.p29-result-panel {
+    background:   var(--glass-hover)   !important;
+    border-color: var(--glass-border)  !important;
+}
+
+/* Result value: use default text colour instead of accent */
+.p29-result-val {
+    color: var(--text-main) !important;
+}
+
+/* Variable symbol labels */
+.p29-var-sym,
+.p29-var-sym.solve-for-sym {
+    color: var(--text-muted) !important;
+}
+
+/* "Solve-for" input wrapper highlight */
+.p29-var-inp-wrap.is-solve-for {
+    border-color: var(--glass-border) !important;
+    background:   var(--glass-hover)  !important;
+}
+
+/* Solved-for variable value in the input */
+.p29-var-input.solve-for-inp {
+    color: var(--text-main) !important;
+}
+
+/* Active "Solve for" chip */
+.p29-solve-for-chip.active {
+    border-color: var(--glass-border)  !important;
+    background:   var(--glass-hover)   !important;
+    color:        var(--text-main)     !important;
+}
+.p29-solve-for-chip:hover:not(.active) {
+    border-color: var(--glass-border) !important;
+}
+
+/* Solve button: neutral instead of accent fill */
+.p19-ws-formula-solve-btn {
+    background: var(--glass-hover)  !important;
+    color:      var(--text-main)    !important;
+    border:     1px solid var(--glass-border) !important;
+}
+.p19-ws-formula-solve-btn:hover {
+    border-color: var(--glass-border) !important;
+    opacity: .88;
+}
+
+/* Light-mode overrides introduced by patches21 and patches35
+   also set bright blue / green; neutralise them here. */
+[data-theme="light"] .p29-result-panel {
+    background:   rgba(0,0,0,.03)    !important;
+    border-color: rgba(0,0,0,.07)    !important;
+}
+[data-theme="light"] .p29-result-val {
+    color: #16161a !important;
+}
+[data-theme="light"] .p19-ws-formula-expr {
+    background:   rgba(0,0,0,.03)    !important;
+    color:        #16161a            !important;
+    border-color: rgba(0,0,0,.07)    !important;
+}
+
+/* ================================================================
+   2.  WHITEBOARD SETTINGS SECTION — BELT-AND-BRACES CSS HIDE
+       Cover every known pattern by which whiteboard rows can end up
+       inside the widgets settings section (modal-settings or
+       modal-widgets).
+   ================================================================ */
+
+/* Known standalone whiteboard-section IDs */
+#p48-whiteboard-section,
+#p53-wb-appearance-section {
+    display: none !important;
+}
+
+/* Sub-label inside the widgets section and everything after it
+   (the whiteboard rows that patches46 appends) */
+#p46-widgets-section .p46-sub-label,
+#p46-widgets-section .p46-sub-label ~ * {
+    display: none !important;
+}
+
+/* ================================================================
+   StudentOS — worksheet-flashcards.css
+   1.  Export PDF button — hide #p24-ws-print-btn (patches24's button
+       was not covered by worksheet-whiteboard.css which only hid p21 and p25).
+   2.  Whiteboard settings in Widgets tab — hide #p36-wb-section which
+       patches36 injects into #p10-page-widgets.  Earlier patches only
+       targeted #p48-whiteboard-section and #p46-widgets-section rows.
+   3.  Formula block — neutralise ALL remaining accent-coloured elements
+       that patches54/57/58/59/60 did not yet cover:
+         • variable input focus border
+         • result copy-button hover
+         • @ref autocomplete item name
+         • solve-for chip hover border
+   ================================================================ */
+
+/* ================================================================
+   1.  WORKSHEET TOOLBAR — HIDE EXPORT PDF BUTTON (patches24)
+   ================================================================ */
+
+#p24-ws-print-btn {
+    display: none !important;
+}
+
+/* Belt-and-braces: also hide the p21 and p25 variants in case any
+   other mechanism un-hides them after worksheet-whiteboard.css applies. */
+#p21-ws-print-btn,
+#p25-ws-pdf-btn {
+    display: none !important;
+}
+
+/* ================================================================
+   2.  WHITEBOARD SETTINGS — HIDE #p36-wb-section
+       patches36 injects this into #p10-page-widgets (the tabbed
+       settings view).  No previous patch targeted it.
+   ================================================================ */
+
+#p36-wb-section {
+    display: none !important;
+}
+
+/* ================================================================
+   3.  FORMULA BLOCK — NEUTRALISE REMAINING ACCENT COLOURS
+   ================================================================ */
+
+/* Variable input wrapper: focus border stays neutral */
+.p29-var-inp-wrap:focus-within {
+    border-color: var(--glass-border) !important;
+}
+
+/* Result copy button: no accent on hover */
+.p29-result-copy-btn:hover {
+    border-color: var(--glass-border) !important;
+    color:        var(--text-muted)   !important;
+}
+
+/* @ref autocomplete dropdown: item names stay neutral */
+.p29-ref-item-name {
+    color: var(--text-muted) !important;
+}
+
+/* Solve-for chip: hover border stays neutral */
+.p29-solve-for-chip:hover:not(.active) {
+    border-color: var(--glass-border) !important;
+}
+
+/* p19-ws-var-input solve-for state (patches19 formula builder, sets
+   an inline style; CSS !important overrides inline styles) */
+.p19-ws-block.formula-block .p19-ws-var-input {
+    color: var(--text-main) !important;
+}
+
+/* Auto-compute green badge — neutralise to match the rest */
+.p29-autocompute-badge {
+    background:   var(--glass-hover)   !important;
+    border-color: var(--glass-border)  !important;
+    color:        var(--text-muted)    !important;
+}
+
+/* ================================================================
+   StudentOS — worksheet-flashcards.css
+   Styles for whiteboard colour swatches in the p10 Appearance page.
+   ================================================================ */
+
+.p62-wb-preset-btn {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, .2);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform .15s, border-color .15s;
+    padding: 0;
+}
+
+.p62-wb-preset-btn:hover {
+    transform: scale(1.2);
+    border-color: rgba(255, 255, 255, .6);
+}
+
+.p62-wb-color-swatch {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    padding: 0;
+    border: 2px solid rgba(255, 255, 255, .2);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+/* ================================================================
+   StudentOS — worksheet-flashcards.css
+   1.  Formula worksheet block — make the expression box and result
+       display use neutral (glass) colours instead of accent, so the
+       block looks the same as every other .p19-ws-block.
+   2.  Focus-mode nav hide — when body has .p63-focus-mode the
+       sidebar nav is dimmed to keep attention on the timer.
+   ================================================================ */
+
+/* ================================================================
+   1.  FORMULA BLOCK EXPRESSION BOX — NEUTRAL COLOURS
+       features-forum.css gives .p19-ws-formula-expr an accent background,
+       border, and text colour.  Override all three to glass/muted.
+   ================================================================ */
+.p19-ws-formula-expr {
+    color:      var(--text-main) !important;
+    background: var(--glass-hover) !important;
+    border:     1px solid var(--glass-border) !important;
+}
+
+/* The solve button may stay accent (it is a call-to-action), but
+   the result display panel should also be neutral so the block
+   does not glow accent when a calculation has been run. */
+.p19-ws-result {
+    background: var(--glass-hover) !important;
+    border-color: var(--glass-border) !important;
+}
+
+/* Result value text: switch from accent to main text */
+.p19-ws-result-val {
+    color: var(--text-main) !important;
+}
+
+/* ================================================================
+   2.  FOCUS MODE — dim nav during Pomodoro focus session
+   ================================================================ */
+body.p63-focus-mode .nav-sidebar,
+body.p63-focus-mode nav,
+body.p63-focus-mode #sidebar,
+body.p63-focus-mode .sidebar {
+    opacity: 0.25;
+    transition: opacity 0.3s;
+}
+body.p63-focus-mode .nav-sidebar:hover,
+body.p63-focus-mode nav:hover,
+body.p63-focus-mode #sidebar:hover,
+body.p63-focus-mode .sidebar:hover {
+    opacity: 1;
+}
