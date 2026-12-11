@@ -65,7 +65,7 @@ This document tracks all planned bug fixes, UI/UX enhancements, and new features
 
 ## Dashboard, Tasks & Navigation Utilities
 - [ ] **"Brain Dump" Inbox:**
-  - [ ] Add a raw, unstructured text area at the top of the dashboard with a single **"Sort Later"** button for quick thought capture.
+  - [ ] Add a raw, unstructured text area at the top of the dashboard with a single **"Sort Later"** button for quick thought capture. 
 - [ ] **Multiple Task Lists:**
   - [ ] Support multiple separate task lists inside Tasks (e.g., Schoolwork, Hobbies, Personal).
 - [ ] **Task Notification Scheduling:**
@@ -84,7 +84,7 @@ This document tracks all planned bug fixes, UI/UX enhancements, and new features
   - [ ] Give the "Formulas" block a clean, neutral color.
   - [ ] Eliminate all editing/rendering glitches and upgrade the worksheet so it handles complex university-level physics and math smoothly.
 - [ ] **Multi-Mode Calculator (GeoGebra-Style):**
-  - [ ] Expand the calculator with graphing and additional math modes alongside standard scientific calculations.
+  - [ ] The Geogebra implementation is vertical, it should nicely display. Make sure the other calculator elements also dislay perfectly on all standard screens.
 - [ ] **Unit-Aware Calculator:**
   - [ ] Support unit-aware expressions inside the worksheet (e.g., typing `9.8 m/s² * 5 kg` resolves accurately with units).
 - [ ] **Built-In Unit Converter:**
