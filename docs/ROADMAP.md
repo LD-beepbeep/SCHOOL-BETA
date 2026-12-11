@@ -142,3 +142,26 @@ This document tracks all planned bug fixes, UI/UX enhancements, and new features
 - [ ] **Grade Tracker Target Calculator & Trend Chart:**
   - [ ] Add a **Target Grade** field that dynamically calculates what scores are needed on remaining assignments based on the grading system selected in Settings.
   - [ ] Add a **Grade Trend Chart** showing score improvement or decline over time.
+
+---
+     
+## Additional Requested Features (Batch 2)
+- [ ] **Flashcard Drawing Input:**
+  - [ ] Allow freehand drawing directly on flashcards (e.g., for writing Greek characters, symbols, or quick sketches) + other symbols input catalog (like Greek letters,...).
+- [ ] **Rename Flashcard Decks:**
+  - [ ] Allow users to edit and rename existing flashcard decks.
+- [ ] **Move & Duplicate Selected Flashcards:**
+  - [ ] Allow selecting one or multiple flashcards and either moving or duplicating them into another deck.
+- [ ] **Flashcard Game Lives & Hints:**
+  - [ ] Add an optional **Lives** mode in flashcards where players can request a hint in exchange for losing a half-life. When something is wrong they lose a whole life.
+- [ ] **Notes Checkbox Continuation & Deletion:**
+  - [ ] Pressing `Enter` on a checkbox line in Notes automatically creates a new checkbox on the next line (instead of requiring manual formatting every time).
+  - [ ] Allow deleting/removing checkboxes and formatting blocks cleanly in Notes without having to start a brand-new note.
+- [ ] **Percentage Grading Option (`.../100`):**
+  - [ ] Add a setting to display and calculate grades as percentages (`.../100`) instead of out of `20`.
+- [ ] **Dictation Audio Recorder Tab ("Dictees"):**
+  - [ ] Add a dedicated tab/tool to record and play back voice dictations, synced via Firebase Storage: please convert to .webm or .ogg.
+- [ ] **Rain Sounds:**
+  - [ ] Add standalone rain sound audio playback for studying.
+- [ ] **Manual City Search in Weather:**
+  - [ ] Allow entering a city name manually in the Weather widget so it works without requiring browser location permissions.
