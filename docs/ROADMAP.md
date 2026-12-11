@@ -42,9 +42,9 @@ This document tracks all planned bug fixes, UI/UX enhancements, and new features
 - [ ] **Referral / Invite System:**
   - [ ] Allow users to invite classmates via a referral link and display an "Invited by" badge on their profile.
 - [ ] **About, Legal & Changelog:**
-  - [ ] Expand the **About** section with links to the main GitHub repo, the Beta GitHub repo, key README details, citation info, and the AGPL-3.0 license.
-  - [ ] Add a dedicated **Privacy Policy** page/modal.
-  - [ ] Add an in-app **Changelog** page so users can see what is new after updates.
+  - [ ] Expand the **About** section with links to the main GitHub repo, key README details, citation info, and the AGPL-3.0 license.
+  - [ ] Add a dedicated **Privacy Policy** button in the about page in settings that links to https://ld-beepbeep.github.io/SCHOOL/changelog.
+  - [ ] Add a dedicated **Changelog** button in the about page in settings that links to https://ld-beepbeep.github.io/SCHOOL/changelog
 - [ ] **Curated Feedback Board:**
   - [ ] Reuse the existing forum UI and logic to create a dedicated Feedback section curated for submitting and viewing user feedback.
 
