@@ -313,7 +313,6 @@ function _setTimeout(fn, ms) { setTimeout(fn, ms); }
     const go = () => {
         _fixSearch();
         setTimeout(_fixSearch, 800);
-        _watchWgtModal();
         _patchAvatarSync();
         _replaceForumSubmitPost();
         _replaceForumSubmitReply();

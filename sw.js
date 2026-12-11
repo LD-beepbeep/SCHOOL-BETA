@@ -3,7 +3,7 @@
    Handles: offline caching, push notifications, background sync
    ================================================================ */
 
-const CACHE     = 'studentos-v11';
+const CACHE     = 'studentos-v12';
 const ICON      = './icon.png';
 
 /* Trusted CDN origins whose CORS responses we cache */
@@ -19,11 +19,11 @@ const TRUSTED_CDN = [
 const PRECACHE = [
   './styles.css',
   './mobile.css',
-  './features.css',
-  './forum.css',
+  './patches/features.css',
+  './patches/forum.css',
   './script.js',
-  './features.js',
-  './forum.js',
+  './patches/features.js',
+  './patches/forum.js',
   './patches/patches49.css',
   './patches/patches49.js',
   './icon.png'
