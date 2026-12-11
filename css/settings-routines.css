@@ -1,0 +1,1301 @@
+/* ================================================================
+   StudentOS — settings-routines.css
+   1.  Routine — recurring block badge + recurring options in modal
+   2.  Worksheet — multi-worksheet tabs, cloud badge, layout fixes
+   3.  Worksheet — duplicate button overlay fixes, block margins
+   4.  Mindmap — SVG overlay z-index & event fixes
+   5.  Profile — emoji avatar grid restored alongside FA grid
+   6.  QoL polish
+   ================================================================ */
+
+/* === 1. Routine recurring badge === */
+.p16-rb-recur {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: .52rem;
+    font-weight: 700;
+    color: var(--accent);
+    opacity: .85;
+    margin-top: 2px;
+}
+.p16-rb-recur i { font-size: .5rem; }
+
+/* Recurring options in the routine modal */
+.p41-recur-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.p41-recur-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+}
+.p41-recur-toggle input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+.p41-recur-opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-left: 26px;
+}
+.p41-recur-day-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--glass-panel);
+    border: 1.5px solid var(--glass-border);
+    color: var(--text-muted);
+    font-size: .65rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.p41-recur-day-btn:hover { border-color: var(--accent); color: var(--accent); }
+.p41-recur-day-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+}
+.p41-recur-freq {
+    font-size: .72rem;
+    padding: 4px 8px;
+    border-radius: 7px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-hover);
+    color: var(--text-main);
+    outline: none;
+    cursor: pointer;
+    margin-left: 26px;
+    width: auto;
+}
+
+/* === 2. Worksheet multi-tab bar === */
+.p41-ws-tabs-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+}
+.p41-ws-tab {
+    padding: 5px 14px;
+    border-radius: 8px;
+    background: var(--glass-panel);
+    border: 1px solid var(--glass-border);
+    color: var(--text-muted);
+    font-size: .72rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .15s;
+    white-space: nowrap;
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.p41-ws-tab:hover { border-color: var(--accent); color: var(--text-main); }
+.p41-ws-tab.active {
+    background: color-mix(in srgb, var(--accent) 15%, transparent);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 700;
+}
+.p41-ws-tab-add {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--glass-panel);
+    border: 1px solid var(--glass-border);
+    color: var(--text-muted);
+    font-size: .68rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all .15s;
+    flex-shrink: 0;
+}
+.p41-ws-tab-add:hover { border-color: var(--accent); color: var(--accent); }
+
+.p41-ws-cloud-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: .62rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-left: auto;
+    opacity: .7;
+}
+.p41-ws-cloud-badge i { font-size: .58rem; }
+.p41-ws-cloud-badge.synced { color: #22c55e; }
+
+/* === 3. Worksheet duplicate button overlay fix === */
+/* Ensure action buttons don't overlap block content */
+.p19-ws-block-actions {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    z-index: 5;
+}
+.p19-ws-block {
+    position: relative;
+    padding-right: 42px !important;
+}
+/* Formula blocks need extra breathing room for the action strip */
+.p19-ws-block .formula-block,
+.p19-ws-block .text-block,
+.p19-ws-block .note-block {
+    padding-right: 40px;
+}
+
+/* Block margin consistency */
+.p19-ws-block + .p19-ws-block {
+    margin-top: 8px;
+}
+
+/* p16 worksheet step blocks */
+.p16-ws-step {
+    position: relative;
+    padding-right: 16px;
+    margin-bottom: 8px;
+}
+.p16-ws-step-hdr {
+    gap: 8px;
+}
+.p16-ws-step-hdr button {
+    flex-shrink: 0;
+}
+.p16-ws-result-row {
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* === 4. Mindmap overlay fixes === */
+#wb-mindmap-svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+    pointer-events: all;
+}
+#wb-mindmap-svg:not([style*="display: block"]):not([style*="display:block"]) {
+    pointer-events: none;
+}
+/* Mindmap nodes need consistent sizing */
+#wb-mindmap-svg g rect {
+    transition: stroke .15s, fill .15s;
+}
+#wb-mindmap-svg g text {
+    pointer-events: none;
+    user-select: none;
+}
+/* Mindmap status bar (no emoji) */
+#mm-status {
+    display: none;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: var(--glass-panel);
+    border: 1px solid var(--glass-border);
+}
+
+/* === 5. Profile emoji grid alongside FA grid === */
+.p41-avatar-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.p41-avatar-section-label {
+    font-size: .65rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    font-weight: 700;
+    color: var(--text-muted);
+}
+.p41-emoji-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 4px;
+}
+.p41-emoji-grid .emoji-opt {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 1.1rem;
+    background: var(--glass-panel);
+    border: 1.5px solid transparent;
+    transition: all .15s;
+}
+.p41-emoji-grid .emoji-opt:hover {
+    transform: scale(1.12);
+    background: var(--glass-hover);
+    border-color: var(--accent);
+}
+
+/* === 6. QoL polish === */
+/* Tooltip consistency */
+[title] {
+    position: relative;
+}
+/* Smooth modal transitions */
+.modal-panel {
+    transition: opacity .15s, transform .15s;
+}
+/* Better focus visibility */
+.bare-input:focus,
+select:focus {
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+/* Responsive fixes */
+@media (max-width: 780px) {
+    .p41-ws-tabs-bar {
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        -webkit-overflow-scrolling: touch;
+    }
+    .p41-recur-opts {
+        padding-left: 0;
+    }
+}
+
+/* ================================================================
+   StudentOS — settings-routines.css
+   1.  Settings — Grade system configuration section
+   2.  Profile — Collapsible dropdown sections for emojis & icons,
+       improved spacing, margin fixes
+   3.  Worksheet — Unified block picker (ensure all types visible)
+   4.  Mindmap — ResizeObserver + edge rendering improvements
+   5.  QoL polish
+   ================================================================ */
+
+/* === 1. Settings — Grade Configuration Section === */
+.p42-grade-section {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.p42-grade-system-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: var(--glass-panel);
+    border: 1.5px solid var(--glass-border);
+    cursor: pointer;
+    transition: all .15s;
+}
+.p42-grade-system-option:hover {
+    border-color: var(--accent);
+    background: var(--glass-hover);
+}
+.p42-grade-system-option.active {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.p42-grade-system-option input[type="radio"] {
+    accent-color: var(--accent);
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+.p42-grade-system-option .p42-gs-label {
+    font-size: .82rem;
+    font-weight: 600;
+    color: var(--text-main);
+}
+.p42-grade-system-option .p42-gs-desc {
+    font-size: .68rem;
+    color: var(--text-muted);
+    margin-top: 1px;
+}
+.p42-grade-system-option .p42-gs-example {
+    font-size: .65rem;
+    font-weight: 600;
+    color: var(--accent);
+    margin-left: auto;
+    white-space: nowrap;
+}
+
+/* === 2. Profile — Collapsible Dropdown Sections === */
+.p42-profile-section {
+    border-radius: 10px;
+    background: var(--glass-panel);
+    border: 1px solid var(--glass-border);
+    overflow: hidden;
+    margin-bottom: 6px;
+    transition: all .2s;
+}
+.p42-profile-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    cursor: pointer;
+    user-select: none;
+    transition: background .15s;
+}
+.p42-profile-section-header:hover {
+    background: var(--glass-hover);
+}
+.p42-profile-section-header .p42-section-title {
+    font-size: .7rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    font-weight: 700;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.p42-profile-section-header .p42-chevron {
+    font-size: .65rem;
+    color: var(--text-muted);
+    transition: transform .2s;
+}
+.p42-profile-section-header .p42-chevron.open {
+    transform: rotate(180deg);
+}
+.p42-profile-section-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height .25s ease, padding .2s ease;
+    padding: 0 12px;
+}
+.p42-profile-section-body.open {
+    max-height: 400px;
+    overflow-y: auto;
+    padding: 8px 12px 10px;
+}
+
+/* Improved emoji grid margins */
+.p42-emoji-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 6px;
+}
+.p42-emoji-grid .emoji-opt {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 1.1rem;
+    background: none;
+    border: 1.5px solid transparent;
+    transition: all .15s;
+    padding: 0;
+}
+.p42-emoji-grid .emoji-opt:hover {
+    transform: scale(1.15);
+    background: var(--glass-hover);
+    border-color: var(--accent);
+}
+.p42-emoji-grid .emoji-opt.selected {
+    background: color-mix(in srgb, var(--accent) 20%, transparent);
+    border-color: var(--accent);
+}
+
+/* Improved icon grid margins */
+.p42-icon-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 6px;
+}
+.p42-icon-grid .p42-icon-opt {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: .9rem;
+    color: var(--text-muted);
+    background: none;
+    border: 1.5px solid transparent;
+    transition: all .15s;
+    padding: 0;
+}
+.p42-icon-grid .p42-icon-opt:hover {
+    transform: scale(1.15);
+    background: var(--glass-hover);
+    border-color: var(--accent);
+    color: var(--text-main);
+}
+.p42-icon-grid .p42-icon-opt.selected {
+    background: color-mix(in srgb, var(--accent) 20%, transparent);
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+/* Profile modal spacing fix */
+#modal-profile .px-6.pt-4.pb-2 {
+    padding-top: 10px;
+    padding-bottom: 6px;
+}
+
+/* === 3. Mindmap — improved SVG rendering === */
+#wb-mindmap-svg g {
+    will-change: transform;
+}
+#wb-mindmap-svg line {
+    transition: x1 .05s, y1 .05s, x2 .05s, y2 .05s;
+}
+
+/* === 4. QoL === */
+/* Settings section spacing consistency */
+.settings-section + .settings-section {
+    padding-top: 16px;
+}
+
+/* Smooth toggle animation for settings */
+.settings-row {
+    transition: background .15s;
+    border-radius: 8px;
+    padding: 4px 0;
+}
+.settings-row:hover {
+    background: color-mix(in srgb, var(--glass-hover) 40%, transparent);
+}
+
+/* ================================================================
+   StudentOS — settings-routines.css
+   1.  Worksheet block overflow — prevent content from bleeding into
+       adjacent blocks when a block is manually resized smaller.
+   2.  Settings inline profile editor — style the profile section
+       embedded directly in the settings modal.
+   ================================================================ */
+
+/* ================================================================
+   1.  WORKSHEET BLOCK OVERFLOW FIX
+   ================================================================ */
+
+/*
+ * patches31 changed .p28-checklist-block and .p28-code-block from
+ * overflow:hidden (patches28) to overflow:visible so content would
+ * not be clipped.  However overflow:visible causes content to bleed
+ * into adjacent blocks in the flex column layout when a block has
+ * a user-set minHeight smaller than its content.
+ *
+ * Fix: use overflow-y:auto so the inner container scrolls when
+ * content exceeds the block boundary, without clipping or bleeding.
+ */
+.p28-checklist-block,
+.p28-code-block {
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+/*
+ * For the outer .p19-ws-block container: when it has a user-set
+ * height (JS adds .p43-has-height), ensure content doesn't
+ * overflow the block boundary.
+ */
+.p19-ws-block.p43-has-height {
+    overflow: hidden;
+}
+
+/*
+ * Note blocks can also overflow when resized.  Their textarea
+ * should scroll.
+ */
+.p19-ws-block.note-block.p43-has-height .p19-ws-note-textarea {
+    overflow-y: auto;
+}
+
+/* ================================================================
+   2.  SETTINGS INLINE PROFILE EDITOR
+   ================================================================ */
+
+.p43-settings-profile {
+    padding: 8px 0 4px;
+}
+
+.p43-settings-profile .avatar-preview {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.p43-settings-profile .emoji-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 4px;
+}
+
+.p43-settings-profile .emoji-opt {
+    width: 100%;
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all .12s;
+    border: 2px solid transparent;
+}
+
+.p43-settings-profile .emoji-opt:hover {
+    background: var(--glass-hover);
+    transform: scale(1.1);
+}
+
+.p43-settings-profile .emoji-opt.selected {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 15%, transparent);
+}
+
+/* ================================================================
+   settings-routines.css — supporting styles for settings-profile-routines.js
+   ================================================================ */
+
+/* Muted colour for zero hard/starred counts in deck overview */
+.p44-muted {
+    color: var(--text-muted);
+    opacity: .6;
+}
+
+/* ================================================================
+   StudentOS — settings-routines.css
+   1.  Settings profile — upload button style + section spacing.
+   2.  Mindmap status bar — minor layout tweak for longer text.
+   ================================================================ */
+
+/* ================================================================
+   1.  SETTINGS PROFILE UPLOAD BUTTON
+   ================================================================ */
+
+.p45-upload-btn {
+    margin-top: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    background: var(--glass-panel);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    font-size: .75rem;
+    color: var(--text-main);
+    cursor: pointer;
+    transition: background .12s;
+}
+
+.p45-upload-btn:hover {
+    background: var(--glass-hover);
+}
+
+/* Ensure collapsible sections in settings have comfortable padding */
+#p43-settings-profile-sections {
+    padding: 2px 0 4px;
+}
+
+#p43-settings-profile-sections .p42-profile-section {
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+#p43-settings-profile-sections .p42-profile-section-header {
+    padding: 8px 10px;
+    border-radius: 10px;
+}
+
+#p43-settings-profile-sections .p42-profile-section-body {
+    padding: 6px 4px 4px;
+}
+
+/* ================================================================
+   2.  MINDMAP STATUS BAR
+   ================================================================ */
+
+#mm-status {
+    gap: 8px;
+}
+
+/* ================================================================
+   StudentOS — settings-routines.css
+   Styles for the expanded / reorganised settings panel.
+   ================================================================ */
+
+/* ── General section ─────────────────────────────────────────── */
+.p46-select {
+    background: var(--glass-panel);
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    color: var(--text-main);
+    font-size: .8rem;
+    padding: 4px 8px;
+    cursor: pointer;
+    outline: none;
+    max-width: 160px;
+}
+.p46-select:hover { border-color: var(--accent); }
+
+/* ── Toggle (reuse existing toggle style, ensure uniform sizing) */
+.p46-toggle {
+    width: 3rem;
+    height: 1.5rem;
+    border-radius: 9999px;
+    background: var(--glass-hover);
+    border: 1px solid var(--glass-border);
+    position: relative;
+    transition: background .2s;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+.p46-toggle.on { background: var(--accent); border-color: var(--accent); }
+.p46-toggle-dot {
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    background: var(--text-main);
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    transition: transform .2s;
+    pointer-events: none;
+}
+.p46-toggle.on .p46-toggle-dot { transform: translateX(1.5rem); }
+
+/* ── Number input ─────────────────────────────────────────────── */
+.p46-num {
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--glass-border);
+    color: var(--text-main);
+    font-size: .85rem;
+    text-align: right;
+    width: 3.5rem;
+    outline: none;
+    padding: 2px 0;
+}
+.p46-num:focus { border-bottom-color: var(--accent); }
+
+/* ── Widget row inside settings ───────────────────────────────── */
+.p46-widget-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--glass-panel);
+    margin-bottom: 4px;
+}
+.p46-widget-row label { font-size: .82rem; cursor: pointer; }
+.p46-widget-row input[type="checkbox"] { width: 15px; height: 15px; cursor: pointer; accent-color: var(--accent); }
+.p46-widget-row input[type="color"] {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    padding: 0;
+    cursor: pointer;
+    border: 2px solid rgba(255,255,255,.2);
+}
+
+/* ── Whiteboard sub-section label ─────────────────────────────── */
+.p46-sub-label {
+    font-size: .68rem;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin: 10px 0 6px;
+}
+
+/* ================================================================
+   StudentOS — settings-routines.css
+   1.  In-app toast notification styles
+   2.  In-app notification toggle switch styles
+   3.  Settings profile parity — margin/padding fixes so the
+       Identity section in Settings looks identical to the
+       profile modal.
+   ================================================================ */
+
+/* ================================================================
+   1.  TOAST CONTAINER + INDIVIDUAL TOASTS
+   ================================================================ */
+
+#p47-toast-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+    max-width: 340px;
+    width: 100%;
+}
+
+.p47-toast {
+    position: relative;
+    background: var(--glass-panel);
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+    padding: 12px 40px 12px 16px;
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+    transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    pointer-events: all;
+}
+
+.p47-toast.show {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+.p47-toast.hide {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+    transition: opacity 0.28s ease, transform 0.22s ease;
+    pointer-events: none;
+}
+
+.p47-toast-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-main);
+    line-height: 1.3;
+}
+
+.p47-toast-body {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 3px;
+    line-height: 1.4;
+}
+
+.p47-toast-close {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 0.7rem;
+    padding: 3px 5px;
+    border-radius: 6px;
+    line-height: 1;
+    transition: color 0.15s, background 0.15s;
+}
+
+.p47-toast-close:hover {
+    color: var(--text-main);
+    background: var(--glass-hover);
+}
+
+/* ================================================================
+   2.  NOTIFICATION TOGGLE SWITCH (settings section)
+   ================================================================ */
+
+.p47-toggle {
+    width: 3rem;
+    height: 1.5rem;
+    border-radius: 9999px;
+    background: var(--glass-hover);
+    border: 1px solid var(--glass-border);
+    position: relative;
+    transition: background 0.2s, border-color 0.2s;
+    cursor: pointer;
+    flex-shrink: 0;
+    padding: 0;
+}
+
+.p47-toggle.on {
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+.p47-toggle-dot {
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    background: var(--text-main);
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    transition: transform 0.2s;
+    pointer-events: none;
+}
+
+.p47-toggle.on .p47-toggle-dot {
+    transform: translateX(1.5rem);
+}
+
+/* ================================================================
+   3.  SETTINGS IDENTITY SECTION — PROFILE MODAL PARITY
+       Adds the same comfortable padding and visual separation
+       that the profile modal uses, so both look identical.
+   ================================================================ */
+
+/* Give the avatar + name row the same spacing as the profile modal header */
+.p43-settings-profile .flex.items-center.gap-4 {
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--glass-border);
+    margin-bottom: 10px;
+}
+
+/* Background-color picker row — add top breathing room */
+.p43-settings-profile .flex.items-center.gap-2.flex-wrap {
+    padding: 2px 0 8px;
+}
+
+/* The collapsible profile sections inside settings get the same
+   horizontal padding as the profile modal's #p42-profile-sections */
+#p43-settings-profile-sections {
+    padding: 0 !important; /* reset p45 override */
+    margin-top: 4px;
+}
+
+/* Upload button inside settings — match profile modal footer button */
+.p45-upload-btn {
+    margin-top: 12px;
+    padding: 7px 16px;
+    font-size: 0.78rem;
+    border-radius: 12px;
+}
+
+/* ================================================================
+   StudentOS — settings-routines.css
+   1.  Toggle switch (p48-toggle) — identical visual to p46/p47
+   2.  Select dropdown (p48-select) — compact bare-style
+   3.  Overdue task highlight (p48-overdue)
+   4.  Settings section spacing tweaks
+   ================================================================ */
+
+/* ================================================================
+   1.  TOGGLE SWITCH
+   ================================================================ */
+
+.p48-toggle {
+    width: 3rem;
+    height: 1.5rem;
+    border-radius: 9999px;
+    background: var(--glass-hover);
+    border: 1px solid var(--glass-border);
+    position: relative;
+    transition: background 0.2s, border-color 0.2s;
+    cursor: pointer;
+    flex-shrink: 0;
+    padding: 0;
+}
+
+.p48-toggle.on {
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+.p48-toggle-dot {
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    background: var(--text-main);
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    transition: transform 0.2s;
+    pointer-events: none;
+}
+
+.p48-toggle.on .p48-toggle-dot {
+    transform: translateX(1.5rem);
+}
+
+/* ================================================================
+   2.  SELECT DROPDOWN
+   ================================================================ */
+
+.p48-select {
+    background: var(--glass-hover);
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    color: var(--text-main);
+    font-size: 0.78rem;
+    padding: 4px 8px;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.15s;
+    max-width: 160px;
+}
+
+.p48-select:focus {
+    border-color: var(--accent);
+}
+
+.p48-select option {
+    background: var(--bg-color, #1a1a1a);
+    color: var(--text-main);
+}
+
+/* ================================================================
+   3.  OVERDUE TASK HIGHLIGHT
+   ================================================================ */
+
+.task-row.p48-overdue {
+    background: rgba(239, 68, 68, 0.06);
+    border-radius: 10px;
+}
+
+.task-row.p48-overdue .text-\[10px\].text-\[var\(--text-muted\)\] {
+    color: #ef4444 !important;
+}
+
+/* ================================================================
+   4.  SETTINGS SECTION SPACING
+       Ensure injected sections have the same gap as existing ones.
+   ================================================================ */
+
+#p48-tasks-section,
+#p48-calendar-section,
+#p48-notes-section,
+#p48-whiteboard-section {
+    /* match .settings-section padding/margin from styles.css */
+    padding-bottom: 4px;
+}
+
+/* Settings rows containing a select should align right-side */
+#p48-tasks-section    .settings-row > *:last-child,
+#p48-calendar-section .settings-row > *:last-child,
+#p48-notes-section    .settings-row > *:last-child {
+    flex-shrink: 0;
+}
+
+/* ================================================================
+   StudentOS — settings-routines.css
+   1.  Edit Profile button in settings Identity section
+   2.  CSS fallback: hide p43 emoji/icon sections and stray
+       elements that would clutter the settings Identity section
+       (JS in settings-profile-routines.js also hides these, this is a belt-and-
+       braces guarantee).
+   ================================================================ */
+
+/* ================================================================
+   1.  EDIT PROFILE BUTTON
+   ================================================================ */
+
+.p49-edit-profile-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    padding: 6px 14px;
+    background: var(--glass-hover);
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    color: var(--text-main);
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+}
+
+.p49-edit-profile-btn:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+}
+
+/* ================================================================
+   2.  CSS FALLBACK — HIDE CLUTTER IN SETTINGS IDENTITY SECTION
+   ================================================================ */
+
+/* Emoji/Icon sections injected by patches43 */
+#p43-settings-profile-sections {
+    display: none !important;
+}
+
+/* Original emoji grid inside settings */
+#settings-emoji-grid {
+    display: none !important;
+}
+
+/* ================================================================
+   StudentOS — settings-routines.css
+   1.  Worksheet toolbar — "BETA" badge next to the title.
+   2.  Settings Identity — hide the redundant avatar-preview circle
+       (name input + Edit Profile button are sufficient).
+   ================================================================ */
+
+/* ================================================================
+   1.  WORKSHEET BETA BADGE
+   ================================================================ */
+
+.p50-beta-badge {
+    display: inline-block;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #f59e0b;
+    background: rgba(245, 158, 11, 0.15);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    border-radius: 5px;
+    padding: 1px 5px;
+    margin-left: 7px;
+    vertical-align: middle;
+    line-height: 1.6;
+    position: relative;
+    top: -1px;
+}
+
+/* ================================================================
+   2.  SETTINGS — HIDE REDUNDANT AVATAR-PREVIEW CIRCLE
+       The "Edit Profile" button (patches49) already provides full
+       access to avatar editing; the small preview circle is
+       unnecessary clutter in the settings panel.
+   ================================================================ */
+
+.p43-settings-profile .avatar-preview,
+#settings-avatar-preview {
+    display: none !important;
+}
+
+/* Adjust the flex row so name input fills the space left by the
+   removed avatar circle. */
+.p43-settings-profile .flex.items-center.gap-4.mb-3 {
+    display: block !important;
+}
+
+.p43-settings-profile .flex.items-center.gap-4.mb-3 .flex-1 {
+    width: 100%;
+}
+
+/* ================================================================
+   StudentOS — settings-routines.css
+   1.  Profile modal — "Quick Preferences" section styles.
+   2.  Settings Identity — ensure the simplified name + button
+       layout looks clean with no leftover spacing.
+   ================================================================ */
+
+/* ================================================================
+   1.  PROFILE MODAL — QUICK PREFERENCES SECTION
+   ================================================================ */
+
+#p51-profile-prefs {
+    border-top: 1px solid var(--glass-border);
+    padding: 14px 24px 10px;
+}
+
+.p51-prefs-label {
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+}
+
+.p51-pref-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 0;
+    gap: 8px;
+}
+
+.p51-pref-row + .p51-pref-row {
+    border-top: 1px solid rgba(255,255,255,0.05);
+}
+
+.p51-pref-left {
+    font-size: 0.8rem;
+    color: var(--text-main);
+    flex: 1;
+}
+
+.p51-pref-sub {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    display: block;
+    margin-top: 1px;
+}
+
+/* Accent swatches inside profile modal */
+.p51-accent-swatches {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.p51-accent-swatch {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: transform 0.15s, border-color 0.15s;
+    flex-shrink: 0;
+    padding: 0;
+}
+
+.p51-accent-swatch:hover,
+.p51-accent-swatch.active {
+    transform: scale(1.2);
+    border-color: rgba(255,255,255,0.5);
+}
+
+.p51-accent-custom {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    padding: 0;
+    cursor: pointer;
+    border: 2px solid rgba(255,255,255,0.2);
+    flex-shrink: 0;
+}
+
+/* Font scale buttons inside profile modal */
+.p51-scale-group {
+    display: flex;
+    gap: 4px;
+}
+
+.p51-scale-btn {
+    font-size: 0.72rem;
+    padding: 3px 9px;
+    border-radius: 8px;
+    background: var(--glass-hover);
+    border: 1px solid var(--glass-border);
+    color: var(--text-main);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+}
+
+.p51-scale-btn:hover,
+.p51-scale-btn.active {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+}
+
+/* Theme toggle inside profile modal — reuse p48 toggle visual */
+.p51-theme-toggle {
+    width: 3rem;
+    height: 1.5rem;
+    border-radius: 9999px;
+    background: var(--glass-hover);
+    border: 1px solid var(--glass-border);
+    position: relative;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+    flex-shrink: 0;
+    padding: 0;
+}
+
+.p51-theme-toggle.on {
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+.p51-theme-dot {
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    background: var(--text-main);
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    transition: transform 0.2s;
+    pointer-events: none;
+}
+
+.p51-theme-toggle.on .p51-theme-dot {
+    transform: translateX(1.5rem);
+}
+
+/* ================================================================
+   2.  SETTINGS IDENTITY — clean up leftover CSS targeting elements
+       that were removed from the HTML.  Belt-and-braces rules
+       from patches49 / patches50 are now harmless but we add this
+       to be explicit.
+   ================================================================ */
+
+/* Ensure no ghost spacing from elements that no longer exist */
+.p43-settings-profile {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.p43-settings-profile > input.bare-input {
+    margin-bottom: 6px;
+}
+
+/* ================================================================
+   StudentOS — settings-routines.css
+   1.  Settings — hide the Profile tab nav button and its page.
+   2.  Profile modal — Language select row styles.
+   ================================================================ */
+
+/* ================================================================
+   1.  SETTINGS — HIDE PROFILE TAB
+       Belt-and-braces CSS so the tab stays invisible even if JS
+       hasn't run yet (or runs late).
+   ================================================================ */
+
+.p10-stab-nav-btn[data-page="profile"] {
+    display: none !important;
+}
+
+#p10-page-profile {
+    display: none !important;
+}
+
+/* ================================================================
+   2.  PROFILE MODAL — LANGUAGE SELECT
+   ================================================================ */
+
+.p52-lang-select {
+    font-size: 0.78rem;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: var(--glass-panel);
+    border: 1px solid var(--glass-border);
+    color: var(--text-main);
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.15s;
+    max-width: 140px;
+}
+
+.p52-lang-select:hover,
+.p52-lang-select:focus {
+    border-color: var(--accent);
+}

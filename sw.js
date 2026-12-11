@@ -3,7 +3,7 @@
    Handles: offline caching, push notifications, background sync
    ================================================================ */
 
-const CACHE     = 'studentos-v12';
+const CACHE     = 'studentos-v13';
 const ICON      = './icon.png';
 
 /* Trusted CDN origins whose CORS responses we cache */
@@ -19,14 +19,25 @@ const TRUSTED_CDN = [
 const PRECACHE = [
   './styles.css',
   './mobile.css',
-  './patches/features.css',
-  './patches/forum.css',
+  './css/early-ui.css',
+  './css/features-forum.css',
+  './css/worksheet-whiteboard.css',
+  './css/settings-routines.css',
+  './css/worksheet-flashcards.css',
+  './css/ai-login-community.css',
   './script.js',
-  './patches/features.js',
-  './patches/forum.js',
-  './patches/patches49.css',
-  './patches/patches49.js',
-  './icon.png'
+  './js/grades-forum-core.js',
+  './js/settings-search-widgets.js',
+  './js/profile-tasks-attendance.js',
+  './js/worksheet-attendance.js',
+  './js/worksheet-whiteboard.js',
+  './js/worksheet-performance.js',
+  './js/settings-profile-routines.js',
+  './js/settings-flashcards.js',
+  './js/whiteboard-flashcards-settings.js',
+  './js/ai-login-community.js',
+  './js/legacy-forum-filter.js',
+  './icon.png',
 ];
 
 /* ── Install: pre-cache shell ── */
