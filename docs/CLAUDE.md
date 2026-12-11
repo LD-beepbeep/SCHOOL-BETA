@@ -5,3 +5,4 @@
 3. Keep changes targeted and preserve existing behavior, user data, and the CSS/JavaScript load order documented in `ARCHITECTURE.md`.
 4. For large files, make focused edits and provide a small diff or relevant snippet in explanations. Do not rewrite or reproduce an entire large file when a targeted change is sufficient.
 5. Run the smallest relevant validation, including a Node syntax check for changed JavaScript. Update `ARCHITECTURE.md` when files, loading order, persistence, or Firestore structure changes.
+6. If any CSS, JS, or HTML file is modified, bump the cache version in the service worker (sw.js) if needed so changes appear immediately without hard-refresh issues."
