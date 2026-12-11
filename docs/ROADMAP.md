@@ -52,7 +52,7 @@ This document tracks all planned bug fixes, UI/UX enhancements, and new features
 - [ ] **Reorganized Settings + Search Bar:**
   - [ ] Reorganize Settings into clear, logical sections with many more working personalization options, plus a live search bar so users can find any setting quickly.
 - [ ] **Custom Theme Profiles:**
-  - [ ] Upgrade the basic color picker into full **Theme Profiles** with deep customization options, saved presets, and JSON export/import for community sharing.
+  - [ ] Upgrade the basic color picker into full **Theme Profiles** with deep customization options, saved presets, and JSON export/import for community sharing. Maybe even add a new post option in the forum for themes.
 - [ ] **Typography & Accessibility:**
   - [ ] Add a field in Typography settings to enter any Google Font name or upload a custom `.ttf` / `.woff2` font file.
   - [ ] Add a **Dyslexia-Friendly Font** option (`OpenDyslexic`) in Typography settings.
