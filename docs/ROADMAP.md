@@ -165,3 +165,10 @@ This document tracks all planned bug fixes, UI/UX enhancements, and new features
   - [ ] Add standalone rain sound audio playback for studying.
 - [ ] **Manual City Search in Weather:**
   - [ ] Allow entering a city name manually in the Weather widget so it works without requiring browser location permissions.
+
+---
+
+## Codebase Architecture & AI Workflow Rules
+- [ ] **Modular File Structure:** Keep features separated into clean, descriptive files instead of generic numbered patch files.
+- [ ] **Targeted Edits Only:** When implementing a feature from this roadmap, only modify or create the specific files needed for that feature—do not rewrite unrelated modules.
+- [ ] **Safe Script & Style Loading:** Maintain proper script load order in `index.html` (Firebase & core state first, feature modules second) and avoid global variable collisions.
