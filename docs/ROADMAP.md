@@ -27,7 +27,9 @@ This document tracks all planned bug fixes, UI/UX enhancements, and new features
 - [ ] **Whiteboard Auto-Contrast Brush:**
   - [ ] Automatically switch the brush color to black when the whiteboard background is set to white, and switch the brush color to white when the background is set to black.
 - [ ] **Long loading:**
-  -  [ ] Loading takes very long now, I'd like you to optimize loading so it doesn't take this long. Or implement a splash screen so loading is less terrible.
+  - [ ] Loading takes very long now, I'd like you to optimize loading so it doesn't take this long. Or implement a splash screen so loading is less terrible.
+- [ ] **Login screen**
+  - [ ] When I try to login into the site, I do not see the login modal. Only devices where I'm already logged into work.
 
 ---
 
