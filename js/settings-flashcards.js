@@ -182,7 +182,7 @@
         return true;
     });
 
-    console.log('[patches50] loaded — checklist dedup hardened, worksheet BETA badge, settings avatar cleanup');
+
 }());
 })();
 
@@ -539,7 +539,7 @@
         return true;
     });
 
-    console.log('[patches51] loaded — profile quick-prefs, whiteboard reorder, identity cleanup');
+
 }());
 })();
 
@@ -713,7 +713,7 @@
         return true;
     });
 
-    console.log('[patches52] loaded — settings profile tab removed, language moved to profile modal');
+
 }());
 })();
 
@@ -1119,7 +1119,7 @@
         return true;
     });
 
-    console.log('[patches53] loaded — cloud sync, whiteboard → personalise, profile icon fix');
+
 }());
 })();
 
@@ -1457,7 +1457,7 @@
         return true;
     }, 150, 12000);
 
-    console.log('[patches54] loaded — mindmap overhaul, formula colour fix, flashcard indicators');
+
 }());
 })();
 
@@ -1729,7 +1729,7 @@
         return _buildExtraRows();
     }, 100, 14000);
 
-    console.log('[patches55] loaded — whiteboard section hidden, profile modal scrollable, extra customisation rows');
+
 }());
 })();
 
@@ -1918,6 +1918,6 @@
         return true;
     }, 300, 8000);
 
-    console.log('[patches56] loaded — profile modal cleaned up, flashcard star-toggle added');
+
 }());
 })();

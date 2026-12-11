@@ -1159,7 +1159,7 @@ function _p27_calendarEnhancements() {
         _p27_newBlockTypes();
         _p27_formulaImprovements();
         _p27_calendarEnhancements();
-        console.log('[patches27] loaded — new blocks (table/callout/flashcard/calc/timer), formula auto-compute, calendar enhancements');
+
     };
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', () => setTimeout(_go, 350));
@@ -2201,7 +2201,7 @@ function _p28_shortcutLabel() {
         _p28_resizableBlocks();
         _p28_newBlockTypes();
         _p28_keyboardShortcut();
-        console.log('[patches28] loaded — formula modal, resizable blocks, checklist/code blocks, p27 attendance undo');
+
     };
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', () => setTimeout(_go, 400));
@@ -3168,7 +3168,7 @@ function _p29fmt(v) {
     const _go = () => {
         _p29_formulaModalEnhance();
         _p29_formulaBlockOverhaul();
-        console.log('[patches29] loaded — formula modal create/edit, formula block UX overhaul, auto-compute, @ref dropdown');
+
     };
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', () => setTimeout(_go, 500));
@@ -3890,7 +3890,7 @@ function _p30_patchSwitchTab() {
         /* Hook into switchTab for future worksheet opens */
         _p30_patchSwitchTab();
 
-        console.log('[patches30] loaded — in-place compute, pre-render sync, undo, title, print, formula-modal badges');
+
     }
 
     if (document.readyState === 'loading') {
@@ -4091,7 +4091,7 @@ function _p31_hookRender() {
 (function _p31_init() {
     function _go() {
         _p31_hookRender();
-        console.log('[patches31] loaded — content-aware resize min, stored-height guard');
+
     }
 
     if (document.readyState === 'loading') {
@@ -4870,7 +4870,7 @@ function _p32waitFor(fn, interval) {
     });
 })();
 
-console.log('[patches32] loaded — fullscreen API, CSS grid, mindmap edit/ctx, image overlay, note colour, music audio fix');
+
 })();
 
 (() => {
@@ -5285,7 +5285,7 @@ function _p33_hookNotepadding() {
         _p33_hookRender();
         _p33_hookNotepadding();
         _p33_observeBoard();
-        console.log('[patches33] loaded — inline formula editor, overlay fixes');
+
     }
 
     if (document.readyState === 'loading') {
@@ -5782,5 +5782,5 @@ function _p34waitFor(fn, interval) {
     });
 })();
 
-console.log('[patches34] loaded — sticky-note fix, mm drag fix, grid fix, music fix');
+
 })();

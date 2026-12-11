@@ -1,0 +1,77 @@
+# Architecture guide
+
+## Asset loading
+
+`index.html` loads external UI assets in the head, then base styles and feature stylesheets in cascade order. Its module scripts execute in document order: `script.js` initializes Firebase and the shared `window.DB` store before the feature bundles; inline startup and service-worker registration scripts follow those modules.
+
+The head first preloads Font Awesome CSS and `script.js?v=3`, then loads the Tailwind CDN script, deferred Phosphor Icons script, Font Awesome stylesheet, Google Fonts stylesheet, and deferred PDF.js script, followed by local styles.
+
+### CSS order
+
+1. `styles.css`
+2. `mobile.css`
+3. `css/early-ui.css` — source order: `patches9.css` through `patches14.css`.
+4. `css/features-forum.css` — source order: `features.css`, `forum.css`, then `patches16.css` through `patches26.css`.
+5. `css/worksheet-whiteboard.css` — source order: `patches27.css` through `patches39.css`.
+6. `css/settings-routines.css` — source order: `patches41.css` through `patches52.css`.
+7. `css/worksheet-flashcards.css` — source order: `patches54.css` through `patches63.css`.
+8. `css/ai-login-community.css` — source order: `patches65.css` through `patches70.css`.
+
+The six feature stylesheets are deferred with `media="print"` and switched to `all` on load. The same six files are listed in the `<noscript>` fallback.
+
+### JavaScript order
+
+1. `script.js?v=3` — Firebase initialization, authentication, user-data migration, and shared database state.
+2. `js/grades-forum-core.js` — source order: `features.js`, `forum.js`, `patches.js`, `forum_fix.js`, `patches3.js`–`patches8.js`, `fix_banned.js`, `fix_localstorage.js`, `fix_subthreads.js`.
+3. `js/settings-search-widgets.js` — source order: `patches9.js`–`patches13.js`, `widgets_patch.js`.
+4. `js/profile-tasks-attendance.js` — source order: `patches14.js`–`patches20.js`.
+5. `js/worksheet-attendance.js` — source order: `patches21.js`–`patches26.js`.
+6. `js/worksheet-whiteboard.js` — source order: `patches27.js`–`patches34.js`.
+7. `js/worksheet-performance.js` — source order: `patches35.js`–`patches40.js`.
+8. `js/settings-profile-routines.js` — source order: `patches41.js`–`patches49.js`.
+9. `js/settings-flashcards.js` — source order: `patches50.js`–`patches56.js`.
+10. `js/whiteboard-flashcards-settings.js` — source order: `patches57.js`–`patches64.js`.
+11. `js/ai-login-community.js` — source order: `patches65.js`–`patches70.js`.
+
+The inline scripts at the end of `index.html` configure whiteboard defaults, mobile navigation, and service-worker registration after the feature modules. There are no other HTML entrypoints that load these feature bundles.
+The former `patches2.js` forum-filter copy was not loaded by any entrypoint and has been removed.
+
+## Feature files
+
+Names below are the principal functions/hooks and representative DOM targets, not an exhaustive API or selector inventory. Most application state goes through `window.DB`; `script.js` persists that state to `users/{uid}` in Firestore and keeps a localStorage cache/fallback.
+
+### CSS
+
+| File | Purpose | Main selectors | Functions / persistence |
+|---|---|---|---|
+| `css/early-ui.css` | Earlier theme, settings, forum-search, and widget refinements. | `#p11-search-box`, `#p11-search-input-row`, `#p12-nav-search`, `.p10-stab-nav-btn`, `.formula-pill`, `.widget-item` | CSS only; no storage. |
+| `css/features-forum.css` | Feature-pack, forum, routine, attendance, and early worksheet styles. | `#forum-fab`, `#full-task-list`, `#view-worksheet`, `#p19-ws-board`, `.music-card`, `.p19-ws-block`, `.task-drag-handle` | CSS only; no storage. |
+| `css/worksheet-whiteboard.css` | Worksheet blocks, whiteboard tools, resize handles, and related fixes. | `#view-whiteboard`, `#p19-ws-board`, `#wb-grid-overlay`, `#wb-sticky-color-picker`, `.p19-ws-block`, `.p28-resize-handle`, `.p28-checklist-block` | CSS only; no storage. |
+| `css/settings-routines.css` | Settings/profile layouts, routine and grade controls, and mind-map polish. | `#modal-profile`, `#p42-profile-sections`, `#p43-settings-profile-sections`, `#p48-tasks-section`, `#wb-mindmap-svg`, `.settings-row` | CSS only; no storage. |
+| `css/worksheet-flashcards.css` | Later worksheet formula styling, flashcard stars, focus mode, and settings visibility. | `#p46-widgets-section`, `#p48-whiteboard-section`, `#p24-ws-print-btn`, `#p58-study-star-btn`, `.p19-ws-block`, `.p63-focus-mode`, `.p56-star-btn` | CSS only; no storage. |
+| `css/ai-login-community.css` | AI sidebar, login/onboarding, calculator, Brain Dump, flashcard sharing, and study-mode styles. | `#login-overlay`, `#note-groq-chat-panel`, `#widget-brain-dump`, `#p68-ggb-close`, `.p67-login-wrap`, `.p70-mode-opt` | CSS only; no storage. |
+
+### JavaScript
+
+| File | Purpose | Main functions / hooks | Main DOM targets | Firestore and localStorage |
+|---|---|---|---|---|
+| `js/grades-forum-core.js` | Feature-pack, grades, music, formulas, notes, forum, and their compatibility/fix layers. | `initMusic`, `renderFormulas`, `renderGrades`, `forumInit`, `forumOpenPost`, `forumSubmitPost`, `forumSubmitReply`, `renderMathInFormulas` | `#forum-post-list`, `#forum-thread-content`, `#note-toolbar`, `#view-grades`, `#music-player-frame` | Collections: `forum_posts` and `forum_posts/{postId}/replies`, `shared_notes`, `config/moderation`. Keys include `os_tasks`, `os_notes`, `os_decks`, `os_formulas`, `os_exams`, `os_events`, `os_subjects`, `os_music_custom`, `os_theme`, `_sos_banned`. |
+| `js/settings-search-widgets.js` | Settings UI, weather/formula library, global search, personalization, and widget controls. | `_fetchWeather`, `_renderWeatherWidget`, `_p11openSearch`, `_p9FlSearch`, `_p9SwitchPage`, `_wpBuildModal`, `_wpToggle` | `#weather-inner`, `#p11-search-overlay`, `#view-settings`, `#view-dashboard`, `#widget-exams` | Collection: `feedback`. Keys include `os_widgets`, `os_tasks`, `os_notes`, `os_decks`, `os_formulas`, `os_exams`, `p9_*`, `p10_*`, `p11_*`, `p12_*`, `p13_*`. |
+| `js/profile-tasks-attendance.js` | Profile/task patches, attendance and routine tools, formula solver, and user preferences. | `renderTasks`, `forumSubmitPost`, `forumSubmitReply`, `p16_renderRoutine`, `p16_renderAttendance`, `_p20_renderRoutine` | `#profile-name-input`, `#widget-habits`, `#p16-fv-rows`, `#p19-ws-board` | Collections: `forum_posts` and `forum_posts/{postId}/replies`. Keys include `os_tasks`, `os_personalise`, `os_attend_courses`, `os_attend_log`, `os_habit_log`, `os_routine`, `os_worksheet`, `os_task_order`, `p12_*`, `p13_*`. |
+| `js/worksheet-attendance.js` | Attendance calendar, worksheet formula library, task drag-and-drop, and whiteboard shortcuts. | `_p21_taskDnD`, `_p21_attendanceCalendar`, `_p24_*`, `_p26_formulaLibrary`, `p19_wbOpenPicker` | `#full-task-list`, `#widget-habits`, `#p19-ws-add-btn-fixed`, `#p24-formula-search-inp`, `#wb-kbd-hint` | Uses `window.DB` keys `os_attend_courses`, `os_attend_log`, `os_habit_log`, `os_task_order`, `os_worksheet`, `os_wb_stickies_*`; no direct collection calls. |
+| `js/worksheet-whiteboard.js` | Worksheet block types/editor and whiteboard fullscreen, grid, sticky-note, image, and mind-map fixes. | `_p27_newBlockTypes`, `_p28_*`, `_p29_*`, `_p32_*`, `_p33_*`, `_p34_*`, `p19_wbRender` | `#p19-ws-board`, `#p28-formula-grid`, `#p29-create-formula-form`, `#wb-grid-overlay`, `#wb-sticky-color-picker`, `#view-whiteboard` | Uses `window.DB` keys `os_worksheet`, `os_worksheet_title`, `os_formulas`, `os_notes`, `os_wb_stickies_*`; no direct collection calls. |
+| `js/worksheet-performance.js` | Worksheet print/resize fixes and app performance, persistence, and interaction guards. | `_p35_hookSvBar`, `_p35_fixPrintBtn`, `_p36_gridColorSync`, `_p37_*`, `_p38_*`, `_p39_*`, `_p40_*` | `#p19-ws-board`, `#p36-nst-row`, `#p36-startup-section`, `#p36-wb-section` | Uses `window.DB` keys plus `os_notes_sidebar_hidden`, `os_wb_bg_*`, `p13_task_style`, `p36_*`, `p37_hint_dismissed`; no direct collection calls. |
+| `js/settings-profile-routines.js` | Recurring routines, multiple worksheets, grading settings, profile UI, and settings reorganization. | `_p41ws*`, `p16_saveRoutine`, `_p42getGradeSystem`, `_p42formatGrade`, `_p43_*`, `_p49_*` | `#modal-settings`, `#view-grades`, `#p42-picker-sec`, `#p42-profile-sections`, `#p16-re-colors` | Uses `window.DB` keys including `os_routine`, `os_grade_system`, `os_ws_list`, `os_ws_active`, `os_worksheet_*`, `os_profile`, `os_pomo_times`, and `os_task_*`; no direct collection calls. |
+| `js/settings-flashcards.js` | Settings/profile preference refinements and flashcard-list star controls. | `_p50_dedupeChecklist`, `_p51_*`, `_p52_*`, `_p53_*`, `_p56toggleCardStar`, `renderCardList` | `#modal-settings`, `#p42-picker-sec`, `#p53-wb-appearance-section`, `.p56-star-btn` | Uses `window.DB` keys including `os_profile`, `os_lang`, `os_font_scale`, `os_theme`, `os_reduce_motion`, `os_compact_mode`, `os_startup_tab`, `os_task_*`, `os_cal_*`, `os_wb_*`; no direct collection calls. |
+| `js/whiteboard-flashcards-settings.js` | Mind-map renderer, flashcard study/list stars, settings cleanup/sync, and focus mode. | `_p57_init`, `_p58toggleCardStar`, `_removeWbSettingsNodes`, `_p63_*`, `_p64_*`, `showStudyCard`, `renderCardList` | `#wb-mindmap-svg`, `#cards-study-view`, `#p58-study-star-btn`, `#p46-widgets-section`, `#widget-habits` | Uses `window.DB` keys including `os_decks`, `os_worksheet`, `os_timer_sound`, `os_pomo_times`, `os_wb_default_bg`, `os_wb_pen_color`, `p63_focus_mode`; no direct collection calls. |
+| `js/ai-login-community.js` | AI sidebar, authentication/login, onboarding, Brain Dump, calculator, and community flashcards. | `_p65_init`, `_p66_comprehensive_init`, `_p67_*`, `_p68_*`, `_p69_*`, `_p70_*`, `_p70openCommunity` | `#login-overlay`, `#notes-list`, `#p68-bd-toggle`, `#p68-calc-inner`, `#p68-ggb-close`, `#cards-study-view` | Collection: `publicDecks`. Keys include `os_notes_groq_cfg`, `os_task_lists`, `os_active_task_list`, `os_onboarding_complete`, `p67_bd_draft`, `p67_pomo_stats`, `p68_bd_draft`, `sos_last_version`, `studentos_guest`. |
+
+## Firestore data model
+
+- `users/{uid}` — one document per account; stores the user's application state as fields (including `os_*` data and settings), synced by `script.js`. The app imports/migrates localStorage values into this document.
+- `forum_posts/{postId}` — forum posts, votes, moderation/report fields, and reply counters.
+- `forum_posts/{postId}/replies/{replyId}` — replies and nested-reply metadata for a post.
+- `shared_notes/{shareId}` — note collaboration/share documents.
+- `config/moderation` — moderation configuration document, including banned words.
+- `feedback/{feedbackId}` — user feedback submissions.
+- `publicDecks/{deckId}` — community-shared flashcard decks and voting data.

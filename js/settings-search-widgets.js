@@ -1685,7 +1685,7 @@ function _p9Init() {
     };
     setTimeout(_retryLibBtn, 800);
     
-    console.log('[patches9] ✓ Loaded — Settings Fullscreen · Weather · Formula Library · New Widgets · Bug Fixes');
+
 }
 
 // Boot when DOM is ready
@@ -2850,7 +2850,7 @@ function _p10init(){
         if(typeof window.renderFormulaSubjectBar === 'function') window.renderFormulaSubjectBar();
     }, 1200);
 
-    console.log('[patches10] ✓ Loaded — Settings Tab · Location Modal · Formula Dropdown · Delete Modal · Light Mode · Quote Fix');
+
 }
 
 if(document.readyState === 'loading'){
@@ -3703,7 +3703,7 @@ function _p11init() {
     // Refresh priority dots every time tasks re-render
     setTimeout(_p11injectPriorityDots, 1500);
 
-    console.log('[patches11] ✓ FAB fix · Widget icons · Formula subjects · Confirm modals · Global search · Priority dots · Confetti · Today widget');
+
 }
 
 if (document.readyState === 'loading') {
@@ -4433,7 +4433,7 @@ function _p12init() {
 
 // 6. Sync personalise values when settings tab opens
     document.getElementById('btn-settings')?.addEventListener('click', () => setTimeout(_p12syncPersonaliseValues, 300));
-    console.log('[patches12] ✓ Light mode · Formula subjects fix · Drag fix · Sidebar search · More settings');
+
 }
 
 if (document.readyState === 'loading') {
@@ -5070,7 +5070,7 @@ function _p13init() {
         }
     });
 
-    console.log('[patches13] ✓ Search fix · Visual settings · Light mode sync');
+
 }
 
 if (document.readyState === 'loading') {

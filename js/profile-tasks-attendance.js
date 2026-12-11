@@ -721,7 +721,7 @@ function _patchRerenders() {
    ================================================================ */
 let _syncT=null;
 function _qSync(){clearTimeout(_syncT);_syncT=setTimeout(()=>{if(!window.DB?.set)return;const b={};['p12_confetti_task','p12_confirm_task','p12_greeting_name','p12_clock_fmt','p12_hide_clock','p12_hide_streak','p12_radius','p12_sidebar_pos','p12_nav_size','p12_widget_gap','p12_status_msg','p12_custom_css','p13_font','p13_line_height','p13_bg_image','p13_bg_opacity','p13_widget_border','p13_task_style','p13_blur','p13_shadow','p13_confetti_style'].forEach(k=>{try{const v=localStorage.getItem(k);if(v!==null)b[k]=JSON.parse(v);}catch{}});if(Object.keys(b).length)window.DB.set('os_personalise',b);},1500);}
-function _restorePersonalise(){function _t(){if(!window.DB?.get){setTimeout(_t,800);return;}const b=window.DB.get('os_personalise',null);if(!b)return;let n=0;Object.entries(b).forEach(([k,v])=>{if(localStorage.getItem(k)===null){try{localStorage.setItem(k,JSON.stringify(v));n++;}catch{}}});if(n)console.log('[p14] Restored',n,'personalise keys');}_setTimeout(_t,1800);}
+function _restorePersonalise(){function _t(){if(!window.DB?.get){setTimeout(_t,800);return;}const b=window.DB.get('os_personalise',null);if(!b)return;Object.entries(b).forEach(([k,v])=>{if(localStorage.getItem(k)===null){try{localStorage.setItem(k,JSON.stringify(v));}catch{}}});}_setTimeout(_t,1800);}
 function _wrapLS(){if(window._p14_lsw)return;window._p14_lsw=true;const o=localStorage.setItem.bind(localStorage);localStorage.setItem=function(k,v){o(k,v);if(typeof k==='string'&&(k.startsWith('p12_')||k.startsWith('p13_')||k.startsWith('wp_')))_qSync();};}
 
 /* ================================================================
@@ -758,7 +758,7 @@ function _setTimeout(fn, ms) { setTimeout(fn, ms); }
         // Migrate old habit log to Firebase
         setTimeout(()=>{ if(window.DB?.get&&!window.DB.get('os_habit_log',null)){const d=_lsG('p9_habits',[]); if(d.length)window.DB.set('os_habit_log',d);}},2500);
 
-        console.log('[patches14 v4] loaded');
+
     };
     document.readyState==='loading' ? document.addEventListener('DOMContentLoaded',()=>setTimeout(go,700)) : setTimeout(go,700);
 })();
@@ -2120,7 +2120,7 @@ function _p16_injectSettingsAvatar() {
         // Apply persisted nav visibility immediately
         _p16_applyNavHide();
 
-        console.log('[patches16] loaded — formula solver, routine, attendance, worksheet');
+
     };
     document.readyState === 'loading'
         ? document.addEventListener('DOMContentLoaded', () => setTimeout(go, 900))
@@ -2814,7 +2814,7 @@ function _p17_patchRerenders() {
             _p17_addHistButtons();
         }, 1800);
 
-        console.log('[patches17] loaded — collapsible vars, larger avatar, ws drag, history modal, routine++, task DnD++, re-render fixes');
+
     };
     document.readyState === 'loading'
         ? document.addEventListener('DOMContentLoaded', () => setTimeout(go, 1000))
@@ -3625,7 +3625,7 @@ function _p18_patchReRenders() {
             }
         }, 1500);
 
-        console.log('[patches18] loaded — sidebar FA icons, task DnD, attendance widget, routine done, worksheet+, avatar sync, re-renders');
+
     };
 
     document.readyState === 'loading'
@@ -4672,7 +4672,7 @@ function _p19_reRenderGuard() {
         _p19_avatarSync();
         _p19_routinePolish();
         _p19_reRenderGuard();
-        console.log('[patches19] loaded — bg tint fix, worksheet whiteboard, formula modal cleanup, task DnD touch, avatar sync');
+
     };
 
     document.readyState === 'loading'
@@ -5416,7 +5416,7 @@ function _p20_patchSwitchTab() {
         _p20_routineOverhaul();
         _p20_polishSidebarSettings();
         _p20_patchSwitchTab();
-        console.log('[patches20] loaded — attendance widget fix, routine overhaul, sidebar settings polish, re-render guard');
+
     };
 
     if (document.readyState === 'loading') {

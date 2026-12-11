@@ -189,7 +189,7 @@ function _p35_hookSwitchTab() {
         _p35_watchPdfBtn();
         _p35_fixPrintBtn();
         _p35_hookSwitchTab();
-        console.log('[patches35] loaded — sv-bar hint removed, PDF button removed, print via window.print()');
+
     }
 
     if (document.readyState === 'loading') {
@@ -666,7 +666,7 @@ window._p36setWbBgDefault = function(color) {
 /* ================================================================
    INIT
    ================================================================ */
-console.log('[patches36] loaded — grid color, image resize fix, sidebar under tools, more settings, task style fix');
+
 })();
 
 (() => {
@@ -841,7 +841,7 @@ _p37waitFor(function() {
 /* ================================================================
    INIT
    ================================================================ */
-console.log('[patches37] loaded — forum thumbnails, worksheet word-count, shortcut hint, board-pad fix');
+
 })();
 
 (() => {
@@ -1089,13 +1089,13 @@ setTimeout(function _p38_safetyFlush() {
         }
     });
 
-    console.log('[patches38] safety flush done — all waitFor guards set');
+
 }, 10000);
 
 /* ================================================================
    INIT
    ================================================================ */
-console.log('[patches38] loaded — offline fix, pdf lazy-load, phosphor retrigger, perf guards');
+
 })();
 
 (() => {
@@ -1199,7 +1199,7 @@ setTimeout(function _p39_earlyGuardFlush() {
     ].forEach(function(flag) {
         if (!window[flag]) window[flag] = true;
     });
-    console.log('[patches39] early guard flush complete');
+
 }, 3000);
 
 /* ================================================================
@@ -1246,7 +1246,7 @@ setTimeout(function _p39_earlyGuardFlush() {
            A future call to window._p39_startSnapshotWindow() will
            briefly allow DB.get to pass through unchanged. */
 
-        console.log('[patches39] DB.set write-time tracker installed');
+
     })();
 })();
 
@@ -1332,7 +1332,7 @@ setTimeout(function _p39_earlyGuardFlush() {
                 _orig.apply(window, args);
             }
         };
-        console.log('[patches39] renderDashboard first-run deferred for observer calm');
+
     })();
 })();
 
@@ -1602,7 +1602,7 @@ setTimeout(function _p39_earlyGuardFlush() {
 /* ================================================================
    INIT LOG
    ================================================================ */
-console.log('[patches39] loaded — perf guards, cursor fix, emoji→FA, Tailwind fallback');
+
 })();
 
 (() => {
@@ -1673,8 +1673,6 @@ console.log('[patches39] loaded — perf guards, cursor fix, emoji→FA, Tailwin
 'use strict';
 
 /* ── Tiny helpers ─────────────────────────────────────────────── */
-var _p40log = function(msg) { console.log('[patches40] ' + msg); };
-
 /* ================================================================
    1.  LOCALSTORAGE WRITE DEDUP
        Must run as early as possible — before the first interval
@@ -1726,7 +1724,7 @@ var _p40log = function(msg) { console.log('[patches40] ' + msg); };
                 _realSetItem.call(this, key, val);
             }
         });
-        _p40log('localStorage write dedup installed on Storage.prototype');
+
     } catch (e) {
         /* Strict environments may block prototype patching — fall
            back to the window.localStorage object directly */
@@ -1747,7 +1745,7 @@ var _p40log = function(msg) { console.log('[patches40] ' + msg); };
                 }
                 _origLS(key, val);
             };
-            _p40log('localStorage write dedup installed on window.localStorage (fallback)');
+
         } catch (e2) {
             console.warn('[patches40] localStorage dedup could not be installed:', e2);
         }
@@ -1810,7 +1808,7 @@ var _p40log = function(msg) { console.log('[patches40] ' + msg); };
                    document.querySelector('.forum-posts-list, #forum-posts');
         if (list) {
             _obs.observe(list, { childList: true, subtree: true });
-            _p40log('anonFix observer attached to forum list');
+
             return;
         }
         /* Forum list not rendered yet — watch body for it */
@@ -1820,7 +1818,7 @@ var _p40log = function(msg) { console.log('[patches40] ' + msg); };
             if (l) {
                 _bodyObs.disconnect();
                 _obs.observe(l, { childList: true, subtree: true });
-                _p40log('anonFix observer attached (deferred)');
+
             }
         });
         _bodyObs.observe(document.body, { childList: true, subtree: false });
@@ -1847,7 +1845,7 @@ setTimeout(function _p40_guardFlush() {
         /* patches39 */  '_p39rdWrapped', '_p39syncWrapped', '_p39snapshotWrapped',
     ];
     flags.forEach(function(f) { if (!window[f]) window[f] = true; });
-    _p40log('guard flush complete (' + flags.length + ' flags)');
+
 }, 4000);
 
 /* ================================================================
@@ -1883,12 +1881,12 @@ setTimeout(function _p40_guardFlush() {
     _ric(function() {
         /* Nothing heavy to do here — just forcing the browser to
            process the input event queue before we return */
-        _p40log('idle callback fired — input queue clear');
+
     });
 })();
 
 /* ================================================================
    INIT LOG
    ================================================================ */
-_p40log('loaded — localStorage dedup, sticker cleanup, anonFix observer, guard flush, interaction guard');
+
 })();

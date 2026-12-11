@@ -1626,7 +1626,7 @@ function _escapeForMath(str) {
 /* ================================================================
    END grades-forum-core.js
    ================================================================ */
-console.log('[StudentOS patches] Loaded ✓');
+
 })();
 
 (() => {
@@ -1898,7 +1898,7 @@ function _translateForumSelect() {
 /* Translate on load */
 setTimeout(_translateForumSelect, 500);
 
-console.log('[forum_fix v3] Loaded — English labels, client-side filter ✓');
+
 })();
 
 (() => {
@@ -2451,7 +2451,7 @@ document.addEventListener('keydown',e=>{
     view.querySelector('input[type="text"]')?.focus();
 });
 
-console.log('[StudentOS patches3 lean] ✓');
+
 })();
 })();
 
@@ -3617,7 +3617,7 @@ document.addEventListener('keydown', e => {
 })();
 
 
-console.log('[StudentOS patches4 final] ✓  All features active.');
+
 })();
 
 (() => {
@@ -4234,7 +4234,7 @@ _p5.css(`
    9. DUTCH → ENGLISH everywhere
    ================================================================ */
 (function dutchToEnglish() {
-    /* ── 9a. grades-forum-core.js / legacy-forum-filter.js SUBJECTS (in DOM, after render) ── */
+    /* ── 9a. Forum subjects (in DOM, after render) ── */
     /* The English SUBJECTS array is already in grades-forum-core.js.
        This covers any remaining Dutch strings in rendered HTML. */
     const DUTCH_MAP = {
@@ -4749,7 +4749,7 @@ _p5.css(`
 })();
 
 
-console.log('[StudentOS patches5] ✓  All fixes active.');
+
 })();
 
 (() => {
@@ -6392,7 +6392,7 @@ html[data-theme="light"] #note-editor table th {
     setTimeout(_show, 800);
 })();
 
-console.log('[StudentOS patches6 v1.0] Loaded ✓ — 13 fixes & features applied');
+
 })();
 
 (() => {
@@ -7095,10 +7095,7 @@ _p7.css(`
                 // Step 1: Try to hydrate real DB from localStorage
                 const saved = _loadFromLS();
                 if (saved) {
-                    const hydrated = _hydrateRealDB(saved);
-                    if (hydrated) {
-                        console.log('[p7] Offline: hydrated DB from localStorage');
-                    }
+                    _hydrateRealDB(saved);
                 }
             }
             // Step 2: Run original initApp (reads from DB.get — now populated if hydrated)
@@ -7534,7 +7531,7 @@ _p7.css(`
 
 })();
 
-console.log('[StudentOS patches7 v1.0] Loaded ✓ — 6 targeted fixes applied');
+
 })();
 
 (() => {
@@ -8042,7 +8039,7 @@ _css([
             origSet(key, val);
             _lsSet(key, val);   /* always mirror — works for both online and offline */
         };
-        console.log('[p8] DB.set patched for localStorage mirroring');
+
     }
     _wrapDB();
 
@@ -8078,7 +8075,7 @@ _css([
                     });
                     if (Object.keys(data).length > 0) {
                         window.DB._hydrate(data);
-                        console.log('[p8] Offline restored', Object.keys(data).length, 'keys from localStorage');
+
                     }
                 }
                 _showBadge();
@@ -8128,7 +8125,7 @@ _css([
                     .filter(Boolean);
                 _lsSet('_p8_banned', _banned);
                 _loaded = true;
-                console.log('[p8] Banned words loaded:', _banned.length);
+
             }
         } catch (e) {
             _banned = _lsGet('_p8_banned', []);
@@ -8235,7 +8232,7 @@ _css([
     setTimeout(_patchForumInit,  900);
 })();
 
-console.log('[StudentOS patches8 v2] Loaded \u2713');
+
 })();
 
 (() => {
@@ -8466,7 +8463,7 @@ if (forumView) {
     }, 1500);
 }
 
-console.log('[fix_banned] Loaded — capturing click interceptor active');
+
 })();
 
 (() => {
@@ -8530,7 +8527,7 @@ function restoreAll() {
     var count = Object.keys(data).length;
     if (count > 0) {
         window.DB._hydrate(data);
-        console.log('[fix_localstorage] Restored', count, 'keys from localStorage');
+
     }
     return count;
 }
@@ -8547,7 +8544,7 @@ function wrapDBset() {
         orig(key, val);
         lsSet(key, val);
     };
-    console.log('[fix_localstorage] DB.set wrapped — writes mirror to localStorage');
+
 }
 wrapDBset();
 
@@ -8623,7 +8620,7 @@ setTimeout(function() {
     }
 }, 2500);
 
-console.log('[fix_localstorage] Loaded — 500ms snapshot active');
+
 })();
 
 (() => {
@@ -9148,5 +9145,5 @@ function _startListener(postId) {
     });
 }
 
-console.log('[fix_subthreads] Loaded — Reddit-style subthreads active');
+
 })();
