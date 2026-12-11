@@ -2628,9 +2628,7 @@
  * and resize handle are always positioned relative to the block, not
  * some ancestor.
  */
-.p19-ws-block {
-    position: relative;
-}
+
 
 /*
  * Give the resize handle a taller hit-area on touch/mobile devices

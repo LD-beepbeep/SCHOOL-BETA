@@ -28,7 +28,7 @@ A minimalist, glassmorphism-inspired productivity dashboard built specifically f
 
 * **Frontend:** HTML5, Tailwind CSS for the glassmorphism UI, and Vanilla JavaScript.
 * **Backend:** Firebase (Authentication for secure login & Firestore for real-time database syncing).
-* **Patches:** Take a look at the **[patches](patches/)** files (if you dare ;) 
+* **Frontend modules:** Feature code is organized under [`js/`](js/) and [`css/`](css/); see [`ARCHITECTURE.md`](ARCHITECTURE.md) for loading order and module responsibilities.
 
 ---
 

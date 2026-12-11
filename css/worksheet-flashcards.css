@@ -274,13 +274,6 @@ html.compact-mode .p51-pref-row {
     color: var(--text-muted) !important;
 }
 
-/* Belt-and-braces border-left fix (also in worksheet-flashcards.css) */
-.p19-ws-block.formula-block {
-    border-left-width: 1.5px         !important;
-    border-left-color: var(--glass-border) !important;
-    border-left-style: solid         !important;
-}
-
 /* ================================================================
    2.  FLASHCARD — STAR BUTTON (study header + card-list rows)
    ================================================================ */
@@ -350,18 +343,6 @@ html.compact-mode .p51-pref-row {
    Belt-and-braces hide for any surviving whiteboard settings
    sections, and removal of redundant p58 card star buttons.
    ================================================================ */
-
-/* Hide any leftover whiteboard settings sections */
-#p48-whiteboard-section,
-#p53-wb-appearance-section {
-    display: none !important;
-}
-
-/* Hide whiteboard sub-label and its siblings inside the widgets section */
-#p46-widgets-section .p46-sub-label,
-#p46-widgets-section .p46-sub-label ~ * {
-    display: none !important;
-}
 
 /* Remove duplicate star buttons added by patches58 (patches56 handles this) */
 .p58-card-star-btn {
@@ -477,26 +458,6 @@ html.compact-mode .p51-pref-row {
 }
 
 /* ================================================================
-   2.  WHITEBOARD SETTINGS SECTION — BELT-AND-BRACES CSS HIDE
-       Cover every known pattern by which whiteboard rows can end up
-       inside the widgets settings section (modal-settings or
-       modal-widgets).
-   ================================================================ */
-
-/* Known standalone whiteboard-section IDs */
-#p48-whiteboard-section,
-#p53-wb-appearance-section {
-    display: none !important;
-}
-
-/* Sub-label inside the widgets section and everything after it
-   (the whiteboard rows that patches46 appends) */
-#p46-widgets-section .p46-sub-label,
-#p46-widgets-section .p46-sub-label ~ * {
-    display: none !important;
-}
-
-/* ================================================================
    StudentOS — worksheet-flashcards.css
    1.  Export PDF button — hide #p24-ws-print-btn (patches24's button
        was not covered by worksheet-whiteboard.css which only hid p21 and p25).
@@ -557,9 +518,7 @@ html.compact-mode .p51-pref-row {
 }
 
 /* Solve-for chip: hover border stays neutral */
-.p29-solve-for-chip:hover:not(.active) {
-    border-color: var(--glass-border) !important;
-}
+
 
 /* p19-ws-var-input solve-for state (patches19 formula builder, sets
    an inline style; CSS !important overrides inline styles) */
@@ -628,15 +587,10 @@ html.compact-mode .p51-pref-row {
 /* The solve button may stay accent (it is a call-to-action), but
    the result display panel should also be neutral so the block
    does not glow accent when a calculation has been run. */
-.p19-ws-result {
-    background: var(--glass-hover) !important;
-    border-color: var(--glass-border) !important;
-}
+
 
 /* Result value text: switch from accent to main text */
-.p19-ws-result-val {
-    color: var(--text-main) !important;
-}
+
 
 /* ================================================================
    2.  FOCUS MODE — dim nav during Pomodoro focus session

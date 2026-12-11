@@ -310,7 +310,7 @@
         return true;
     }, 120, 16000);
 
-    console.log('[patches57] loaded — definitive mindmap renderer installed');
+
 }());
 })();
 
@@ -596,7 +596,7 @@
         return true;
     }, 150, 15000);
 
-    console.log('[patches58] loaded — formula colour fix, flashcard star, whiteboard section removed');
+
 }());
 })();
 
@@ -699,7 +699,7 @@
         return true;
     });
 
-    console.log('[patches59] loaded — deduplicated card-star buttons, whiteboard section nuked');
+
 }());
 })();
 
@@ -795,7 +795,7 @@
         setTimeout(_nukeWb, 200);
     }
 
-    console.log('[patches60] loaded — formula colours neutralised, whiteboard section removed');
+
 }());
 })();
 
@@ -1051,7 +1051,7 @@
         return true;
     });
 
-    console.log('[patches61] loaded — PDF btn removed, wb settings removed, picker augmented, formula colours fixed');
+
 }());
 })();
 
@@ -1295,7 +1295,7 @@
     }
     _patchInitApp();
 
-    console.log('[patches62] loaded — whiteboard appearance settings, routine modal scroll, habit widget fix');
+
 }());
 })();
 
@@ -1722,7 +1722,7 @@
         return true;
     }, 300, 5000);
 
-    console.log('[patches63] loaded — settings sync fixes, new settings rows, formula block neutral colours, focus mode');
+
 }());
 })();
 
@@ -1821,6 +1821,6 @@
         return true;
     }, 100, 15000);
 
-    console.log('[patches64] loaded — settings sync fixes for short/long break and academic settings');
+
 }());
 })();

@@ -1255,15 +1255,9 @@ select {
     border-color: rgba(0,0,0,.14)      !important;
 }
 
-select option {
-    background: var(--bg-color,  #0f172a);
-    color:      var(--text-main, #e5e7eb);
-}
 
-[data-theme="light"] select option {
-    background: #fff    !important;
-    color:      #111827 !important;
-}
+
+
 
 /* Toggle switches — unified pill style across all patches */
 .p10-toggle,
@@ -2069,7 +2063,7 @@ body::before { display: none !important; }
     flex-direction: column !important;
 }
 
-#note-groq-chat-panel.hidden { display: none !important; }
+
 
 /* Header */
 #note-groq-chat-panel > div:first-child {
@@ -2150,9 +2144,7 @@ textarea:focus-visible {
 }
 
 /* Keep the old single-card invisible so there is no flash */
-#login-overlay > .relative.z-10:not(.p67-login-wrap):not(.p69-login-wrap) {
-    display: none !important;
-}
+
 
 /* ================================================================
    STUDY MODE SELECTOR

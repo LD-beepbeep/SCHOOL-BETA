@@ -812,7 +812,7 @@ function _p41safeColor(c) {
             });
         }
 
-        console.log('[patches41] mindmap render replaced with clean version');
+
         return true;
     });
 
@@ -983,7 +983,7 @@ function _p41safeColor(c) {
 /* ================================================================
    INIT
    ================================================================ */
-console.log('[patches41] loaded — routine recurring, multi-worksheet, mindmap fix, profile emoji restore, QoL');
+
 })();
 
 (() => {
@@ -1881,7 +1881,7 @@ function _p42safeIconClass(raw) {
 /* ================================================================
    INIT
    ================================================================ */
-console.log('[patches42] loaded — grade system config, unified block picker, profile dropdowns, mindmap resize, QoL');
+
 })();
 
 (() => {
@@ -2219,7 +2219,7 @@ console.log('[patches42] loaded — grade system config, unified block picker, p
         return true;
     });
 
-    console.log('[patches43] loaded — settings profile sync, FA brands preload');
+
 })();
 })();
 
@@ -2488,7 +2488,7 @@ console.log('[patches42] loaded — grade system config, unified block picker, p
         return true;
     });
 
-    console.log('[patches44] loaded — picker dedup, Custom Formula rename, deck stats, notes font fix');
+
 
 }());
 })();
@@ -2819,7 +2819,7 @@ console.log('[patches42] loaded — grade system config, unified block picker, p
             });
         }
 
-        console.log('[patches45] mindmap render replaced — dblclick edit fixed');
+
         return true;
     });
 
@@ -2875,7 +2875,7 @@ console.log('[patches42] loaded — grade system config, unified block picker, p
 
 })();
 
-console.log('[patches45] loaded — profile FA icon, mindmap dblclick, settings profile');
+
 })();
 
 (() => {
@@ -3387,7 +3387,7 @@ console.log('[patches45] loaded — profile FA icon, mindmap dblclick, settings 
         return true;
     });
 
-    console.log('[patches46] loaded — General, expanded Focus Timer, Widgets & Whiteboard settings');
+
 }());
 })();
 
@@ -3667,7 +3667,7 @@ console.log('[patches45] loaded — profile FA icon, mindmap dblclick, settings 
         return true;
     }, 100, 8000);
 
-    console.log('[patches47] loaded — in-app toasts, picker dedup, settings profile parity');
+
 })();
 })();
 
@@ -4469,7 +4469,7 @@ console.log('[patches45] loaded — profile FA icon, mindmap dblclick, settings 
         return true;
     });
 
-    console.log('[patches48] loaded — picker dedup, settings reorg, more settings, enhanced search');
+
 }());
 })();
 
@@ -4720,6 +4720,6 @@ console.log('[patches45] loaded — profile FA icon, mindmap dblclick, settings 
         return true;
     });
 
-    console.log('[patches49] loaded — icon colour row, settings edit button, unified picker, checklist dedup');
+
 }());
 })();

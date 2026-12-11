@@ -1760,7 +1760,7 @@ body.p11-tab-forum #forum-fab {
 /* ── Inputs ── */
 [data-theme="light"] .bare-input { color: #1c1c1e !important; border-bottom-color: rgba(60,60,67,.2) !important; background: transparent !important; }
 [data-theme="light"] .bare-input::placeholder { color: rgba(60,60,67,.36) !important; }
-[data-theme="light"] .bare-input:focus { border-bottom-color: var(--accent) !important; }
+
 [data-theme="light"] input[type="text"]:not(.bare-input):not(.p9-input):not(.p10-input),
 [data-theme="light"] input[type="email"],
 [data-theme="light"] input[type="number"],
@@ -1824,8 +1824,8 @@ body.p11-tab-forum #forum-fab {
 /* ── Focus timer ── */
 [data-theme="light"] #focus-display { color: #1c1c1e !important; }
 [data-theme="light"] #focus-label { color: rgba(60,60,67,.6) !important; }
-[data-theme="light"] .pomo-session-dot { background: rgba(0,0,0,.12) !important; }
-[data-theme="light"] .pomo-session-dot.done { background: var(--accent) !important; }
+
+
 
 /* ── Music ── */
 [data-theme="light"] .wmb-pick { background: rgba(255,255,255,.7) !important; border-color: rgba(0,0,0,.08) !important; }
@@ -1853,7 +1853,7 @@ body.p11-tab-forum #forum-fab {
 [data-theme="light"] .formula-body { background: rgba(0,0,0,.03) !important; border-color: rgba(0,0,0,.07) !important; color: #1c1c1e !important; }
 [data-theme="light"] .formula-note { color: rgba(60,60,67,.65) !important; }
 [data-theme="light"] .formula-pill { background: rgba(255,255,255,.82) !important; border-color: rgba(0,0,0,.08) !important; color: rgba(60,60,67,.65) !important; }
-[data-theme="light"] .formula-pill.active, [data-theme="light"] .formula-pill:hover { background: var(--accent) !important; color: #fff !important; border-color: transparent !important; }
+
 [data-theme="light"] .formula-search-bar { background: rgba(255,255,255,.9) !important; border-color: rgba(0,0,0,.09) !important; }
 [data-theme="light"] .formula-empty { color: rgba(60,60,67,.45) !important; }
 
@@ -1894,7 +1894,7 @@ body.p11-tab-forum #forum-fab {
 [data-theme="light"] .notif-btn { background: rgba(255,255,255,.72) !important; border-color: rgba(0,0,0,.09) !important; color: rgba(60,60,67,.6) !important; }
 [data-theme="light"] .sticker-panel, [data-theme="light"] .table-picker-popup { background: #fff !important; border: 1px solid rgba(0,0,0,.1) !important; box-shadow: 0 8px 28px rgba(0,0,0,.1) !important; }
 [data-theme="light"] ::-webkit-scrollbar { width: 5px; height: 5px; }
-[data-theme="light"] ::-webkit-scrollbar-track { background: rgba(0,0,0,.04); }
+
 [data-theme="light"] ::-webkit-scrollbar-thumb { background: rgba(0,0,0,.16); border-radius: 3px; }
 [data-theme="light"] ::-webkit-scrollbar-thumb:hover { background: rgba(0,0,0,.26); }
 
@@ -2144,7 +2144,7 @@ body.p11-tab-forum #forum-fab {
     border-right-color: rgba(0,0,0,.08) !important;
 }
 [data-theme="light"] .p10-stab-nav-btn { color: rgba(60,60,67,.65) !important; }
-[data-theme="light"] .p10-stab-nav-btn:hover { background: rgba(0,0,0,.05) !important; color: #1c1c1e !important; }
+
 [data-theme="light"] .p10-stab-nav-btn.active {
     background: color-mix(in srgb, var(--accent) 12%, transparent) !important;
     color: var(--accent) !important;
@@ -2153,7 +2153,7 @@ body.p11-tab-forum #forum-fab {
     background: rgba(255,255,255,.9) !important;
     border-color: rgba(0,0,0,.07) !important;
 }
-[data-theme="light"] .p10-row { border-bottom-color: rgba(0,0,0,.05) !important; }
+
 [data-theme="light"] .p10-toggle { background: rgba(0,0,0,.1) !important; border-color: rgba(0,0,0,.12) !important; }
 [data-theme="light"] .p10-toggle.on { background: var(--accent) !important; border-color: transparent !important; }
 [data-theme="light"] .p10-btn-ghost {
@@ -2200,13 +2200,13 @@ body.p11-tab-forum #forum-fab {
     border-color: rgba(0,0,0,.1) !important;
     box-shadow: 0 24px 80px rgba(0,0,0,.18) !important;
 }
-[data-theme="light"] #p11-search-input-row { border-bottom-color: rgba(0,0,0,.07) !important; }
+
 [data-theme="light"] .p11-result-group-lbl { color: rgba(60,60,67,.5) !important; }
 [data-theme="light"] .p11-result-item:hover,
 [data-theme="light"] .p11-result-item.selected {
     background: color-mix(in srgb, var(--accent) 8%, transparent) !important;
 }
-[data-theme="light"] .p11-search-footer { border-top-color: rgba(0,0,0,.06) !important; }
+
 [data-theme="light"] .p11-sf-key,
 [data-theme="light"] #p11-search-kbd { background: rgba(0,0,0,.06) !important; border-color: rgba(0,0,0,.1) !important; color: rgba(60,60,67,.7) !important; }
 
@@ -2235,7 +2235,7 @@ body.p11-tab-forum #forum-fab {
     font-size: .78rem; line-height: 1.7; outline: none;
     transition: border-color .15s; box-sizing: border-box;
 }
-.p12-custom-css-area:focus { border-color: var(--accent); }
+
 
 /* Accent preview dot */
 .p12-accent-live-dot {

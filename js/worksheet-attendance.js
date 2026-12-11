@@ -944,7 +944,7 @@ function _p21_formulaModalClean() {
     _p21_worksheetPDF();
     _p21_formulaModalClean();
 
-    console.log('[patches21] loaded — task DnD fix, ambient glow, attendance calendar, habit grid, sidebar tab, routine done, worksheet PDF, formula cleanup');
+
 })();
 })();
 
@@ -1650,7 +1650,7 @@ function _p22_formulaModalClean() {
     _p22_worksheetImprovements();
     _p22_formulaModalClean();
 
-    console.log('[patches22] loaded — task DnD bounding-rect fix, avatar preview, attendance past dates, worksheet checklist, PDF btn right, formula modal clean');
+
 })();
 })();
 
@@ -2522,7 +2522,7 @@ function _p23_qol() {
     _p23_worksheetImprovements();
     _p23_qol();
 
-    console.log('[patches23] loaded — tab-bleed fix, whiteboard stickies + kbd shortcuts + pan, worksheet image/code blocks + autosave, QoL');
+
 })();
 })();
 
@@ -3347,7 +3347,7 @@ function _p24_attendanceUI() {
         _p24_worksheetDraw();
         _p24_worksheetPDF();
         _p24_attendanceUI();
-        console.log('[patches24] loaded — task DnD capture-phase fix, formula modal clean, worksheet draw block + search + PDF, attendance summary');
+
     };
 
     if (document.readyState === 'loading') {
@@ -4208,7 +4208,7 @@ function _p25_attendanceFix() {
         /* _p25_worksheetPDF() — removed: PDF export replaced by
            window.print() (patches35) */
         _p25_attendanceFix();
-        console.log('[patches25] loaded — block resize, attendance UI overhaul');
+
     };
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', () => setTimeout(_go, 200));
@@ -4947,7 +4947,7 @@ function _p26_formulaLibrary() {
     const _go = () => {
         _p26_attendanceMonthCal();
         _p26_formulaLibrary();
-        console.log('[patches26] loaded — attendance month calendar, formula library picker');
+
     };
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', () => setTimeout(_go, 300));

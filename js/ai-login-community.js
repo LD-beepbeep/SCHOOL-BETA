@@ -172,7 +172,7 @@
         return true;
     }, 300, 15000);
 
-    console.log('[patches65] loaded — Marker behind-text fix & AI UI Overhaul');
+
 })();
 })();
 
@@ -1404,7 +1404,7 @@
         }, 600, 15000);
     }
 
-    console.log('[patches67] loaded — BUG-01,03,05,06,08 + FEATURE-05,07,08,10,15,19,25,32');
+
 }());
 })();
 
@@ -1890,7 +1890,7 @@
         _p68netObs.observe(document.body, { childList: true, subtree: false });
     }
 
-    console.log('[patches68] loaded — login flash, GitHub UX, Brain Dump widget, AI compact, GeoGebra split, UI uniformization');
+
 }());
 })();
 
@@ -2632,7 +2632,7 @@
         editor.dispatchEvent(new Event('input', { bubbles: true }));
     }
 
-    console.log('[patches69] loaded — splash, brain dump open, AI label, calc rebuild, login polish, Cornell notes');
+
 }());
 })();
 
@@ -3543,6 +3543,6 @@
         return true;
     }, 2000, 20000);
 
-    console.log('[patches70] loaded — Emergency login fix, splash fix, Flashcard sharing, Image URLs, Study modes');
+
 }());
 })();
