@@ -971,27 +971,28 @@
            Two cards: Sign In (with Google, GitHub, email) | Guest Mode
        ================================================================ */
 
-    /* GitHub OAuth using Firebase Auth modular v9+ */
+    /* GitHub OAuth: delegates to signInWithGitHub() in script.js (same Firebase instance as Google) */
     window.p67_signInWithGitHub = async function () {
+        var btns = document.querySelectorAll('.p67-btn-github, .p69-auth-github');
+        var saved = [];
+        btns.forEach(function (b) { saved.push(b.innerHTML); b.disabled = true; b.style.opacity = '.7'; });
         try {
-            /* Firebase compat (v8) path */
-            if (window.firebase && window.firebase.auth) {
-                var ghp = new window.firebase.auth.GithubAuthProvider();
-                await window.firebase.auth().signInWithPopup(ghp);
-                return;
-            }
-            /* Firebase v9+ modular — NOTE: version must match script.js.
-               The module cache shares the default app instance. */
-            var mod = await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js');
-            await mod.signInWithPopup(mod.getAuth(), new mod.GithubAuthProvider());
+            if (typeof window.signInWithGitHub !== 'function') throw new Error('Sign-in is still loading, try again in a moment.');
+            await window.signInWithGitHub();
         } catch (e) {
-            _toast('GitHub sign-in failed: ' + (e.message || 'unknown error'), 'error');
+            (window.p67_alert || _toast)('GitHub sign-in failed: ' + (e.message || 'unknown error'), 'error');
+        } finally {
+            btns.forEach(function (b, i) { b.disabled = false; b.style.opacity = ''; });
         }
     };
 
     /* Guest mode: same as "Continue offline" but clearly labelled */
     window.p67_guestMode = function () {
         try { localStorage.setItem('studentos_guest', 'true'); } catch (_) {}
+        /* First run: onboarding is the first thing seen. Its opaque backdrop covers the page, so the
+           app can finish starting up underneath without ever being visible. */
+        if (typeof window.sosOnboardingNeeded === 'function' && window.sosOnboardingNeeded() &&
+            typeof window.sosStartOnboarding === 'function') window.sosStartOnboarding();
         var lo = document.getElementById('login-overlay');
         if (lo) lo.classList.add('hidden');
         if (typeof window.initApp === 'function') window.initApp();
@@ -1094,134 +1095,160 @@
     /* ================================================================
        8.  USER ONBOARDING  (FEATURE-10)
        ================================================================ */
-    var OB_STEPS = [
-        {
-            icon:  'fa-solid fa-graduation-cap',
-            title: 'Welcome to Student OS',
-            body:  'Your all-in-one study workspace — notes, tasks, grades, flashcards, a whiteboard and more. This takes under a minute.',
-            btns:  [{ label: 'Skip', style: 'sec' }, { label: 'Get Started', style: 'pri' }],
-        },
-        {
-            icon:  'fa-solid fa-palette',
-            title: 'Choose Your Theme',
-            body:  'Pick the look that feels right. Change it any time in Settings.',
-            type:  'theme',
-            btns:  [{ label: 'Back', style: 'sec' }, { label: 'Next', style: 'pri' }],
-        },
-        {
-            icon:  'fa-solid fa-user-pen',
-            title: 'Your Display Name',
-            body:  'How should Student OS address you?',
-            type:  'name',
-            btns:  [{ label: 'Back', style: 'sec' }, { label: 'Next', style: 'pri' }],
-        },
-        {
-            icon:  'fa-solid fa-rocket',
-            title: 'You are all set',
-            body:  'Everything you need is a click away in the sidebar. Good luck with your studies.',
-            btns:  [{ label: 'Start Studying', style: 'pri' }],
-        },
+    /* Onboarding v2. First-run gating lives in script.js (_sosReveal / sosOnboardingNeeded) so this
+       appears BEFORE the app is shown. The "done" flag is stored in localStorage (guests) and in the
+       cloud document. Theme and accent go through the app's own setThemeMode()/setAccent(), so the
+       Settings toggles keep working afterwards. */
+    var OB_ACCENTS = ['#3b82f6', '#8b5cf6', '#ec4899', '#ef4444', '#f59e0b', '#22c55e', '#06b6d4'];
+    var OB_FEATURES = [
+        { i: 'fa-list-check',   t: 'Tasks',      d: 'Plan your day' },
+        { i: 'fa-note-sticky',  t: 'Notes',      d: 'Lectures and ideas' },
+        { i: 'fa-clone',        t: 'Flashcards', d: 'Active recall' },
+        { i: 'fa-pen-ruler',    t: 'Whiteboard', d: 'Sketch and map' },
+        { i: 'fa-stopwatch',    t: 'Focus',      d: 'Pomodoro timer' },
+        { i: 'fa-chart-line',   t: 'Grades',     d: 'Track progress' },
+        { i: 'fa-calendar-days',t: 'Calendar',   d: 'Exams and events' },
+        { i: 'fa-calculator',   t: 'Calculator', d: 'Graphing too' }
     ];
+    var _obStep = 0, _obReplay = false, _obKey = null;
 
-    var _obStep = 0;
+    function _obIsLight() { return document.documentElement.getAttribute('data-theme') === 'light'; }
+    function _obSteps() {
+        var signedIn = typeof window.sosIsSignedIn === 'function' && window.sosIsSignedIn();
+        return [
+            { icon: 'fa-graduation-cap', title: 'Welcome to Student OS',
+              body: 'Notes, tasks, flashcards, a whiteboard, grades and a focus timer in one calm workspace. This takes about a minute.',
+              back: false, next: 'Get started', skip: true },
+            { icon: 'fa-palette', title: 'Make it yours', type: 'look',
+              body: 'Pick a theme and an accent colour. You can change both any time in Settings.',
+              back: true, next: 'Next', skip: true },
+            { icon: 'fa-user-pen', title: 'What should we call you?', type: 'name',
+              body: 'Your name shows up in the dashboard greeting. Optional.',
+              back: true, next: 'Next', skip: true },
+            { icon: 'fa-table-cells-large', title: 'Everything in one place', type: 'tour',
+              body: 'Every tool is in the sidebar. Here is what is waiting for you.',
+              back: true, next: 'Next', skip: true },
+            { icon: signedIn ? 'fa-cloud' : 'fa-hard-drive', title: signedIn ? 'Your data syncs' : 'Guest mode',
+              body: signedIn
+                ? 'Notes, tasks, grades and flashcards sync to your account, so every device you sign in on stays up to date.'
+                : 'Your data stays on this device only. To back it up and use it on other devices, create an account from Settings.',
+              back: true, next: 'Next', skip: true },
+            { icon: 'fa-rocket', title: 'You are all set',
+              body: 'Replay this walkthrough any time from Settings, About.',
+              back: true, next: 'Start studying', skip: false }
+        ];
+    }
 
-    /* Exposed so inline onclick from injected HTML can reach it */
-    window.p67_setTheme = function (t) {
-        document.body.setAttribute('data-theme', t);
-        _dbSet('os_theme', t);
-        document.querySelectorAll('.p67-theme-pick').forEach(function (b) {
-            b.classList.toggle('p67-theme-pick-active', b.dataset.theme === t);
-        });
+    window.sosObPickTheme = function (mode) {
+        if (typeof window.setThemeMode === 'function') window.setThemeMode(mode);
+        _obRefreshPickers();
     };
-
-    function _renderOB() {
-        var step  = OB_STEPS[_obStep];
-        var bodyEl = document.getElementById('p67-ob-body');
-        var actsEl = document.getElementById('p67-ob-acts');
-        var progEl = document.getElementById('p67-ob-prog');
-        if (!bodyEl || !actsEl || !progEl) return;
-
-        progEl.innerHTML = OB_STEPS.map(function (_, i) {
-            return '<div class="p67-ob-dot' + (i === _obStep ? ' active' : '') + '"></div>';
-        }).join('');
-
-        var extra = '';
-        if (step.type === 'theme') {
-            var cur = document.body.getAttribute('data-theme') || 'dark';
-            extra = '<div style="display:flex;gap:10px;margin-top:16px;justify-content:center;">' +
-                '<button class="p67-theme-pick' + (cur === 'dark'  ? ' p67-theme-pick-active' : '') + '" data-theme="dark"  onclick="window.p67_setTheme(\'dark\')"><i class="fa-solid fa-moon"></i> Dark</button>' +
-                '<button class="p67-theme-pick' + (cur === 'light' ? ' p67-theme-pick-active' : '') + '" data-theme="light" onclick="window.p67_setTheme(\'light\')"><i class="fa-solid fa-sun"></i> Light</button>' +
-                '</div>';
-        } else if (step.type === 'name') {
-            extra = '<input id="p67-ob-name" type="text" class="bare-input" style="margin-top:16px;width:100%;box-sizing:border-box;" placeholder="Your first name...">';
-        }
-
-        bodyEl.innerHTML = [
-            '<i class="' + step.icon + '" style="font-size:2rem;color:var(--accent,#3b82f6);display:block;text-align:center;margin-bottom:12px;"></i>',
-            '<h2 style="font-size:1.1rem;font-weight:700;color:var(--text-main);text-align:center;margin:0 0 8px;">' + step.title + '</h2>',
-            '<p style="font-size:.85rem;color:var(--text-muted);text-align:center;line-height:1.55;margin:0;">' + step.body + '</p>',
-            extra,
-        ].join('');
-
-        actsEl.innerHTML = '';
-        step.btns.forEach(function (btn) {
-            var b = document.createElement('button');
-            b.textContent = btn.label;
-            b.className   = btn.style === 'pri' ? 'p67-ob-btn-pri' : 'p67-ob-btn-sec';
-            b.onclick = function () {
-                if (OB_STEPS[_obStep].type === 'name') {
-                    var inp = document.getElementById('p67-ob-name');
-                    if (inp && inp.value.trim()) _dbSet('os_display_name', inp.value.trim());
-                }
-                if (btn.label === 'Back')                           { _obStep = Math.max(0, _obStep - 1); _renderOB(); }
-                else if (btn.label === 'Skip' || btn.label === 'Start Studying') { _finishOB(); }
-                else                                                { _obStep = Math.min(OB_STEPS.length - 1, _obStep + 1); _renderOB(); }
-            };
-            actsEl.appendChild(b);
+    window.sosObPickAccent = function (c) {
+        if (typeof window.setAccent === 'function') window.setAccent(c);
+        _obRefreshPickers();
+    };
+    function _obRefreshPickers() {
+        var light = _obIsLight();
+        document.querySelectorAll('.sos-ob-theme').forEach(function (b) {
+            b.classList.toggle('active', (b.dataset.mode === 'light') === light);
+        });
+        var acc = (getComputedStyle(document.documentElement).getPropertyValue('--accent') || '').trim().toLowerCase();
+        document.querySelectorAll('.sos-ob-swatch').forEach(function (b) {
+            b.classList.toggle('active', b.dataset.color === acc);
         });
     }
 
-    function _finishOB() {
-        _dbSet('os_onboarding_complete', true);
-        var el = document.getElementById('p67-onboarding');
-        if (!el) return;
-        el.style.transition = 'opacity .3s';
-        el.style.opacity    = '0';
-        setTimeout(function () { el.remove(); }, 330);
+    function _obRender() {
+        var steps = _obSteps(), st = steps[_obStep];
+        var card = document.getElementById('sos-ob-card');
+        if (!card) return;
+        var extra = '';
+        if (st.type === 'look') {
+            extra = '<div class="sos-ob-row">' +
+                '<button type="button" class="sos-ob-theme" data-mode="dark" onclick="sosObPickTheme(\'dark\')"><i class="fa-solid fa-moon"></i> Dark</button>' +
+                '<button type="button" class="sos-ob-theme" data-mode="light" onclick="sosObPickTheme(\'light\')"><i class="fa-solid fa-sun"></i> Light</button>' +
+                '</div><div class="sos-ob-row sos-ob-swatches">' +
+                OB_ACCENTS.map(function (c) {
+                    return '<button type="button" class="sos-ob-swatch" data-color="' + c + '" style="background:' + c + '" aria-label="Accent ' + c + '" onclick="sosObPickAccent(\'' + c + '\')"></button>';
+                }).join('') + '</div>';
+        } else if (st.type === 'name') {
+            extra = '<input id="sos-ob-name" type="text" maxlength="40" autocomplete="given-name" class="sos-ob-input" placeholder="Your first name">';
+        } else if (st.type === 'tour') {
+            extra = '<div class="sos-ob-grid">' + OB_FEATURES.map(function (f) {
+                return '<div class="sos-ob-feat"><i class="fa-solid ' + f.i + '"></i><b>' + f.t + '</b><span>' + f.d + '</span></div>';
+            }).join('') + '</div>';
+        }
+        card.innerHTML =
+            '<div class="sos-ob-prog" aria-hidden="true">' + steps.map(function (_, i) {
+                return '<span class="' + (i === _obStep ? 'active' : (i < _obStep ? 'done' : '')) + '"></span>';
+            }).join('') + '</div>' +
+            '<div class="sos-ob-step">Step ' + (_obStep + 1) + ' of ' + steps.length + '</div>' +
+            '<div class="sos-ob-icon"><i class="fa-solid ' + st.icon + '"></i></div>' +
+            '<h2 id="sos-ob-title">' + st.title + '</h2>' +
+            '<p>' + st.body + '</p>' + extra +
+            '<div class="sos-ob-acts">' +
+                (st.back ? '<button type="button" class="sos-ob-sec" id="sos-ob-back">Back</button>' : '<span></span>') +
+                '<span class="sos-ob-acts-r">' +
+                    (st.skip ? '<button type="button" class="sos-ob-link" id="sos-ob-skip">Skip</button>' : '') +
+                    '<button type="button" class="sos-ob-pri" id="sos-ob-next">' + st.next + '</button>' +
+                '</span></div>';
+        card.classList.remove('sos-ob-in'); void card.offsetWidth; card.classList.add('sos-ob-in');
+
+        var nameEl = document.getElementById('sos-ob-name');
+        if (nameEl) {
+            var cur = ''; try { cur = _db('os_name', '') || ''; } catch (_) {}
+            nameEl.value = cur;
+            nameEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); _obNext(); } });
+        }
+        document.getElementById('sos-ob-next').onclick = _obNext;
+        var b = document.getElementById('sos-ob-back'); if (b) b.onclick = function () { _obSaveName(); _obStep = Math.max(0, _obStep - 1); _obRender(); };
+        var s = document.getElementById('sos-ob-skip'); if (s) s.onclick = _obFinish;
+        _obRefreshPickers();
+        (nameEl || document.getElementById('sos-ob-next')).focus({ preventScroll: true });
     }
 
-    function _startOB() {
-        if (document.getElementById('p67-onboarding')) return;
+    function _obSaveName() {
+        var el = document.getElementById('sos-ob-name');
+        var v = el && el.value.trim();
+        if (v && typeof window.setStudentName === 'function') window.setStudentName(v);   /* the real key is os_name */
+    }
+    function _obNext() {
+        _obSaveName();
+        if (_obStep >= _obSteps().length - 1) { _obFinish(); return; }
+        _obStep++; _obRender();
+    }
+    function _obFinish() {
+        _obSaveName();
+        try { localStorage.setItem('sos_onboarding_done', '1'); } catch (_) {}
+        _dbSet('os_onboarding_complete', true);
+        document.removeEventListener('keydown', _obKey, true);
+        var el = document.getElementById('sos-onboarding');
+        if (!el) return;
+        el.classList.add('sos-ob-out');
+        setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 320);
+        if (typeof window.switchTab === 'function' && !_obReplay) { try { window.switchTab('dashboard'); } catch (_) {} }
+    }
+
+    window.sosStartOnboarding = function (opts) {
+        if (document.getElementById('sos-onboarding')) return;
+        _obReplay = !!(opts && opts.replay);
         _obStep = 0;
         var el = document.createElement('div');
-        el.id        = 'p67-onboarding';
-        el.className = 'p67-ob-overlay';
-        el.innerHTML = [
-            '<div class="p67-ob-card">',
-            '  <div id="p67-ob-prog" class="p67-ob-prog"></div>',
-            '  <div id="p67-ob-body" class="p67-ob-body"></div>',
-            '  <div id="p67-ob-acts" class="p67-ob-acts"></div>',
-            '</div>',
-        ].join('');
+        el.id = 'sos-onboarding';
+        el.className = 'sos-ob-overlay';
+        el.setAttribute('role', 'dialog');
+        el.setAttribute('aria-modal', 'true');
+        el.setAttribute('aria-labelledby', 'sos-ob-title');
+        el.innerHTML = '<div id="sos-ob-card" class="sos-ob-card"></div>';
         document.body.appendChild(el);
-        _renderOB();
-    }
-
-    window.p67_startOnboarding = _startOB;
-
-    _wait(function () {
-        if (typeof window.initApp !== 'function') return false;
-        if (window._p67initHooked) return true;
-        window._p67initHooked = true;
-        var _origInit = window.initApp;
-        window.initApp = function () {
-            _origInit.apply(this, arguments);
-            setTimeout(function () {
-                if (!_db('os_onboarding_complete', false)) _startOB();
-            }, 2400);
+        _obKey = function (e) {
+            if (e.key === 'Escape') { e.preventDefault(); _obFinish(); }
+            else if (e.key === 'Enter' && e.target && e.target.tagName !== 'BUTTON' && e.target.tagName !== 'INPUT') { e.preventDefault(); _obNext(); }
         };
-        return true;
-    }, 300, 20000);
+        document.addEventListener('keydown', _obKey, true);
+        _obRender();
+    };
+    window.p67_startOnboarding = window.sosStartOnboarding;   /* kept for older callers */
 
     /* ================================================================
        9.  BRAIN DUMP INBOX  (FEATURE-15)
@@ -1548,51 +1575,7 @@
         if (!btn || btn.dataset.p68) return false;
         btn.dataset.p68 = '1';
 
-        btn.onclick = async function (e) {
-            e.preventDefault();
-            var originalHTML = btn.innerHTML;
-            btn.innerHTML    = '<i class="fa-solid fa-spinner fa-spin"></i> Connecting to GitHub…';
-            btn.disabled     = true;
-            btn.style.opacity = '.7';
-
-            var restore = function () {
-                btn.innerHTML = originalHTML;
-                btn.disabled  = false;
-                btn.style.opacity = '';
-            };
-
-            try {
-                /* Try Firebase compat (v8) */
-                if (window.firebase && window.firebase.auth) {
-                    var p = new window.firebase.auth.GithubAuthProvider();
-                    await window.firebase.auth().signInWithPopup(p);
-                    restore(); return;
-                }
-                /* Firebase v9+ modular */
-                var mod = await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js');
-                var auth = mod.getAuth();
-                try {
-                    await mod.signInWithPopup(auth, new mod.GithubAuthProvider());
-                    restore();
-                } catch (popupErr) {
-                    if (popupErr.code === 'auth/popup-blocked' || popupErr.code === 'auth/cancelled-popup-request') {
-                        /* Popup was blocked — fall back to redirect */
-                        btn.innerHTML = '<i class="fab fa-github"></i> Redirecting to GitHub…';
-                        await mod.signInWithRedirect(auth, new mod.GithubAuthProvider());
-                        /* Page will redirect; no need to restore */
-                    } else {
-                        throw popupErr;
-                    }
-                }
-            } catch (err) {
-                restore();
-                if (window.p67_alert) {
-                    window.p67_alert('GitHub sign-in failed: ' + (err.message || 'Please check your browser allows pop-ups for this site, and that GitHub is enabled as an auth provider in your Firebase Console.'));
-                } else {
-                    alert('GitHub sign-in error: ' + (err.message || 'unknown'));
-                }
-            }
-        };
+        btn.onclick = function (e) { e.preventDefault(); window.p67_signInWithGitHub(); };
         return true;
     }, 400, 20000);
 

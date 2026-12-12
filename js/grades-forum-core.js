@@ -5469,9 +5469,9 @@ html[data-theme="light"] #note-editor table th {
         const sel = document.createElement('select');
         sel.id = 'forum-new-visibility';
         sel.innerHTML = `
-            <option value="public">🌍 Public — everyone can see this</option>
-            <option value="school">🏫 School — only logged-in users</option>
-            <option value="private">🔒 Private — only me</option>
+            <option value="public">Public — everyone can see this</option>
+            <option value="school">School — only logged-in users</option>
+            <option value="private">Private — only me</option>
         `;
         subjectSel.insertAdjacentElement('afterend', sel);
     }
@@ -5520,10 +5520,10 @@ html[data-theme="light"] #note-editor table th {
         document.querySelectorAll('.forum-post-card[data-visibility]').forEach(card => {
             if (card.querySelector('.fpc-vis-badge')) return;
             const vis = card.dataset.visibility || 'public';
-            const labels = { public: '🌍', school: '🏫', private: '🔒' };
+            const labels = { public: 'Public', school: 'School', private: 'Private' };
             const badge = document.createElement('span');
             badge.className = `fpc-vis-badge fpc-vis-${vis}`;
-            badge.textContent = labels[vis] || '🌍';
+            badge.textContent = labels[vis] || '';
             badge.title = { public: 'Public', school: 'School only', private: 'Private' }[vis] || '';
             const meta = card.querySelector('.fpc-meta');
             if (meta) meta.appendChild(badge);
@@ -5575,7 +5575,7 @@ html[data-theme="light"] #note-editor table th {
         if (document.getElementById('p6-mod-btn')) return;
         const btn = document.createElement('button');
         btn.id = 'p6-mod-btn';
-        btn.innerHTML = '🛡️ Mod';
+        btn.innerHTML = 'Mod';
         btn.onclick = () => _toggleModPanel();
         document.body.appendChild(btn);
     }
@@ -5592,7 +5592,7 @@ html[data-theme="light"] #note-editor table th {
         panel.id = 'p6-mod-panel';
         panel.innerHTML = `
             <div style="display:flex;justify-content:space-between;align-items:center;">
-                <h3 style="font-size:.85rem;font-weight:800;margin:0;">🛡️ Mod Panel</h3>
+                <h3 style="font-size:.85rem;font-weight:800;margin:0;"><i class="fa-solid fa-shield-halved"></i> Mod Panel</h3>
                 <button onclick="document.getElementById('p6-mod-panel').classList.remove('open')" 
                         style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:1rem;">✕</button>
             </div>
@@ -5620,7 +5620,7 @@ html[data-theme="light"] #note-editor table th {
         const bl = panel.querySelector('#p6-banned-list');
         if (bl) {
             bl.innerHTML = _bannedWords.map(w =>
-                `<span class="p6-banned-tag" onclick="window.p6RemoveBannedWord('${_p6.esc(w)}')" title="Click to remove">${_p6.esc(w)} ✕</span>`
+                `<span class="p6-banned-tag" onclick="window.p6RemoveBannedWord('${_p6.esc(w)}')" title="Click to remove">${_p6.esc(w)} <i class="fa-solid fa-xmark"></i></span>`
             ).join('');
         }
         // Reported posts
@@ -5698,7 +5698,7 @@ html[data-theme="light"] #note-editor table th {
             const body  = document.getElementById('forum-new-body')?.value || '';
             if (_containsBannedWord(title + ' ' + body)) {
                 const errEl = document.getElementById('forum-new-error');
-                if (errEl) errEl.textContent = '⚠️ Your post contains prohibited content and cannot be posted.';
+                if (errEl) errEl.textContent = 'Your post contains prohibited content and cannot be posted.';
                 return;
             }
             await _orig.apply(this, arguments);
@@ -5798,21 +5798,21 @@ html[data-theme="light"] #note-editor table th {
    ================================================================ */
 (function patchStickerPanel() {
     const STICKERS = [
-        '⭐','🔥','✅','❌','💡','📌','🎯','🚀',
-        '💪','🧠','📚','✏️','📝','🔍','⚡','🎉',
-        '😊','😎','🤔','😅','😂','🥳','🙌','👍',
-        '❤️','💙','💚','💛','🧡','💜','🖤','🤍',
-        '🌟','🌈','☀️','🌙','⚡','❄️','🌊','🌺',
-        '🏆','🎖️','🥇','🥈','🥉','🏅','🎪','🎨',
-        '📊','📈','📉','📅','📆','⏰','🕐','🗓️',
-        '🔔','💬','📢','📣','🔊','🔇','🔕','💭',
-        '🍎','🍊','🍋','🍇','🍓','🍕','☕','🍵',
-        '🎵','🎶','🎸','🎹','🎺','🎻','🥁','🎤',
-        '🖥️','📱','💻','⌨️','🖱️','📡','🔋','💾',
-        '✈️','🚗','🚂','⛵','🚲','🏍️','🚕','🛸',
-        '🏠','🏫','🏢','🏛️','🗼','⛩️','🌉','🌃',
-        '🦁','🐯','🦊','🐺','🦝','🐻','🐼','🦄',
-        '🌸','🌻','🌹','🌷','🌿','🍀','🌱','🌴',
+        'fa-star','fa-fire','fa-circle-check','fa-circle-xmark','fa-lightbulb','fa-thumbtack','fa-bullseye','fa-rocket',
+        'fa-dumbbell','fa-brain','fa-book','fa-pencil','fa-pen-to-square','fa-magnifying-glass','fa-bolt','fa-champagne-glasses',
+        'fa-face-smile','fa-face-smile','fa-circle-question','fa-face-grin-beam-sweat','fa-face-laugh-beam','fa-face-grin-stars','fa-hands','fa-thumbs-up',
+        'fa-heart','fa-heart','fa-heart','fa-heart','fa-heart','fa-heart','fa-heart','fa-heart',
+        'fa-star','fa-rainbow','fa-sun','fa-moon','fa-bolt','fa-snowflake','fa-water','fa-spa',
+        'fa-trophy','fa-medal','fa-medal','fa-medal','fa-medal','fa-medal','fa-tent','fa-palette',
+        'fa-chart-simple','fa-chart-line','fa-arrow-trend-down','fa-calendar-days','fa-calendar-days','fa-clock','fa-clock','fa-calendar',
+        'fa-bell','fa-comment','fa-bullhorn','fa-bullhorn','fa-volume-high','fa-volume-xmark','fa-bell-slash','fa-comment-dots',
+        'fa-apple-whole','fa-lemon','fa-lemon','fa-apple-whole','fa-apple-whole','fa-pizza-slice','fa-mug-hot','fa-mug-saucer',
+        'fa-music','fa-music','fa-guitar','fa-keyboard','fa-music','fa-music','fa-drum','fa-microphone',
+        'fa-desktop','fa-mobile-screen','fa-laptop','⌨️','fa-computer-mouse','fa-satellite-dish','fa-battery-full','fa-floppy-disk',
+        'fa-plane','fa-car','fa-train','fa-sailboat','fa-bicycle','fa-motorcycle','fa-taxi','fa-rocket',
+        'fa-house','fa-school','fa-building','fa-landmark','fa-tower-observation','fa-torii-gate','fa-bridge','fa-city',
+        'fa-paw','fa-paw','fa-paw','fa-paw','fa-paw','fa-paw','fa-paw','fa-horse',
+        'fa-spa','fa-sun','fa-spa','fa-spa','fa-leaf','fa-clover','fa-seedling','fa-tree',
     ];
 
     window.toggleStickerPanel = function() {
@@ -6112,7 +6112,7 @@ html[data-theme="light"] #note-editor table th {
                                 <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${ev.color||'var(--accent)'};margin-right:6px;"></span>
                                 ${_p6.esc(ev.title)}
                             </div>
-                            ${ev.time ? `<div style="font-size:.68rem;color:var(--text-muted);margin-top:2px;">⏰ ${ev.time}</div>` : ''}
+                            ${ev.time ? `<div style="font-size:.68rem;color:var(--text-muted);margin-top:2px;"><i class="fa-solid fa-clock"></i> ${ev.time}</div>` : ''}
                             ${ev.description ? `<div style="font-size:.7rem;color:var(--text-muted);margin-top:2px;font-style:italic;">${_p6.esc(ev.description)}</div>` : ''}
                         </div>
                         <div style="display:flex;gap:4px;flex-shrink:0;">
@@ -6415,7 +6415,7 @@ html[data-theme="light"] #note-editor table th {
    Add AFTER grades-forum-core.js in index.html:
    <script type="module" src="grades-forum-core.js"></script>
 
-   ⚠️  For offline mode between page reloads, add this ONE LINE to
+    For offline mode between page reloads, add this ONE LINE to
    script.js right after the DB definition (around line 59):
        window.DB = DB;
    ================================================================ */
@@ -6713,7 +6713,7 @@ _p7.css(`
 
             if (hit) {
                 if (errEl) {
-                    errEl.textContent = `⚠️ Your post contains a prohibited word ("${hit}") and cannot be posted.`;
+                    errEl.textContent = `Your post contains a prohibited word ("${hit}") and cannot be posted.`;
                     errEl.className = 'p7-banned';          // triggers shake animation
                     // Auto-clear after 5 s
                     clearTimeout(errEl._p7t);
@@ -6778,7 +6778,7 @@ _p7.css(`
             if (hit) {
                 const errEl = document.getElementById('forum-reply-error');
                 if (errEl) {
-                    errEl.textContent = `⚠️ Reply contains a prohibited word ("${hit}").`;
+                    errEl.textContent = `Reply contains a prohibited word ("${hit}").`;
                     errEl.style.color = '#f87171';
                     setTimeout(() => { errEl.textContent = ''; errEl.style.color = ''; }, 4000);
                 }
@@ -6831,7 +6831,7 @@ _p7.css(`
         }
         ind.innerHTML = `<i class="fa-solid fa-reply fa-flip-horizontal"></i>
             Replying to <b>${_p7.esc(name)}</b>
-            <button onclick="p7CancelReplyTo()">✕ Cancel</button>`;
+            <button onclick="p7CancelReplyTo()"><i class="fa-solid fa-xmark"></i> Cancel</button>`;
     }
 
     /* ── Patch forumOpenPost to capture post ID and start observer ── */
@@ -7171,10 +7171,10 @@ _p7.css(`
 (function fixStickerPanel() {
 
     const STICKER_CATS = {
-        'Study':   ['⭐','🔥','💡','📌','🎯','🚀','📚','✅'],
-        'Faces':   ['😊','😎','🤔','🥳','😂','🙌','👍','❤️'],
-        'Nature':  ['🌸','🌻','🌿','🍀','☀️','🌙','⚡','🌊'],
-        'Objects': ['📝','⏰','🔔','💬','📊','🏆','🎵','🎨'],
+        'Study':   ['fa-star','fa-fire','fa-lightbulb','fa-thumbtack','fa-bullseye','fa-rocket','fa-book','fa-circle-check'],
+        'Faces':   ['fa-face-smile','fa-face-smile','fa-circle-question','fa-face-grin-stars','fa-face-laugh-beam','fa-hands','fa-thumbs-up','fa-heart'],
+        'Nature':  ['fa-spa','fa-sun','fa-leaf','fa-clover','fa-sun','fa-moon','fa-bolt','fa-water'],
+        'Objects': ['fa-pen-to-square','fa-clock','fa-bell','fa-comment','fa-chart-simple','fa-trophy','fa-music','fa-palette'],
     };
 
     // Override toggleStickerPanel from patches6 with a better version
@@ -7451,7 +7451,7 @@ _p7.css(`
         modal.id = 'p7-preset-modal';
         modal.innerHTML = `
             <div class="p7-preset-modal-box">
-                <h3>✏️ Edit Station</h3>
+                <h3><i class="fa-solid fa-pencil"></i> Edit Station</h3>
                 <div class="p7-pfield">
                     <label>Station Name</label>
                     <input id="p7-pe-name" type="text" value="${_p7.esc(currentLabel)}" placeholder="Station name…">
@@ -7893,7 +7893,7 @@ _css([
 
     var CATS = {
         'Study':   ['star','fire','bulb','pin','target','rocket','books','check','brain','muscle','pencil','search'],
-        '_emoji_Study':   ['\u2B50','\uD83D\uDD25','\uD83D\uDCA1','\uD83D\uDCCC','\uD83C\uDFAF','\uD83D\uDE80','\uD83D\uDCDA','\u2705','\uD83E\uDDE0','\uD83D\uDCAA','\uD83D\uDCDD','\uD83D\uDD0D'],
+        '_emoji_Study':   ['fa-star', 'fa-fire', 'fa-lightbulb', 'fa-thumbtack', 'fa-bullseye', 'fa-rocket', 'fa-book', 'fa-circle-check', 'fa-brain', 'fa-dumbbell', 'fa-pencil', 'fa-magnifying-glass'],
         'Faces':   ['\uD83D\uDE0A','\uD83D\uDE0E','\uD83E\uDD14','\uD83E\uDD73','\uD83D\uDE02','\uD83D\uDE4C','\uD83D\uDC4D','\u2764\uFE0F','\uD83D\uDCAF','\uD83E\uDD29','\uD83D\uDE05','\uD83E\uDEB6'],
         'Nature':  ['\uD83C\uDF38','\uD83C\uDF3B','\uD83C\uDF3F','\uD83C\uDF40','\u2600\uFE0F','\uD83C\uDF19','\u26A1','\uD83C\uDF0A','\uD83C\uDF08','\u2744\uFE0F','\uD83C\uDF3A','\uD83E\uDD8B'],
         'Things':  ['\u23F0','\uD83D\uDD14','\uD83D\uDCCA','\uD83C\uDFC6','\uD83C\uDFB5','\uD83C\uDFA8','\uD83D\uDCF1','\uD83D\uDCBB','\uD83C\uDFAF','\uD83D\uDCC5','\uD83D\uDCAC','\uD83C\uDF89'],
@@ -7945,7 +7945,7 @@ _css([
                     ' onmouseenter="this.style.background=\'var(--glass-hover)\'"' +
                     ' onmouseleave="this.style.background=\'none\'"' +
                     ' onmousedown="event.stopPropagation();event.preventDefault();' +
-                    'window.insertSticker(\'' + safe + '\')">' + s + '</button>';
+                    'window.insertSticker(\'' + safe + '\')">' + (window.sosIconHtml ? window.sosIconHtml(s) : s) + '</button>';
             }).join('');
 
             panel.innerHTML =
@@ -7998,9 +7998,10 @@ _css([
         var sel = window.getSelection();
         if (sel && sel.rangeCount > 0 &&
             editor.contains(sel.getRangeAt(0).commonAncestorContainer)) {
-            document.execCommand('insertText', false, emoji + '\u00A0');
+            if (/^fa-[a-z0-9-]+$/.test(emoji) && window.sosIconHtml) document.execCommand('insertHTML', false, window.sosIconHtml(emoji) + '&nbsp;');
+            else document.execCommand('insertText', false, emoji + '\u00A0');
         } else {
-            editor.innerHTML += emoji + '\u00A0';
+            editor.innerHTML += ((/^fa-[a-z0-9-]+$/.test(emoji) && window.sosIconHtml) ? window.sosIconHtml(emoji) : emoji) + '\u00A0';
         }
         setTimeout(function() { if (window.saveNote) window.saveNote(); }, 60);
     };

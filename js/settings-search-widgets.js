@@ -425,33 +425,33 @@ function _flMeta(subj) {
    SECTION 2 — WEATHER WIDGET
    ================================================================ */
 const WMO_CODES = {
-    0:  { label:'Clear Sky',       icon:'☀️' },
-    1:  { label:'Mainly Clear',    icon:'🌤️' },
-    2:  { label:'Partly Cloudy',   icon:'⛅' },
-    3:  { label:'Overcast',        icon:'☁️' },
-    45: { label:'Foggy',           icon:'🌫️' },
-    48: { label:'Icy Fog',         icon:'🌫️' },
-    51: { label:'Light Drizzle',   icon:'🌦️' },
-    53: { label:'Drizzle',         icon:'🌦️' },
-    55: { label:'Heavy Drizzle',   icon:'🌧️' },
-    61: { label:'Light Rain',      icon:'🌧️' },
-    63: { label:'Rain',            icon:'🌧️' },
-    65: { label:'Heavy Rain',      icon:'🌧️' },
-    71: { label:'Light Snow',      icon:'🌨️' },
-    73: { label:'Snow',            icon:'❄️' },
-    75: { label:'Heavy Snow',      icon:'❄️' },
-    77: { label:'Snow Grains',     icon:'🌨️' },
-    80: { label:'Showers',         icon:'🌦️' },
-    81: { label:'Rain Showers',    icon:'🌧️' },
-    82: { label:'Heavy Showers',   icon:'⛈️' },
-    85: { label:'Snow Showers',    icon:'🌨️' },
-    86: { label:'Heavy Snow Showers', icon:'❄️' },
-    95: { label:'Thunderstorm',    icon:'⛈️' },
-    96: { label:'Storm + Hail',    icon:'⛈️' },
-    99: { label:'Storm + Hail',    icon:'⛈️' },
+    0:  { label:'Clear Sky',       icon:'<i class="fa-solid fa-sun"></i>' },
+    1:  { label:'Mainly Clear',    icon:'<i class="fa-solid fa-cloud-sun"></i>' },
+    2:  { label:'Partly Cloudy',   icon:'<i class="fa-solid fa-cloud-sun"></i>' },
+    3:  { label:'Overcast',        icon:'<i class="fa-solid fa-cloud"></i>' },
+    45: { label:'Foggy',           icon:'<i class="fa-solid fa-smog"></i>' },
+    48: { label:'Icy Fog',         icon:'<i class="fa-solid fa-smog"></i>' },
+    51: { label:'Light Drizzle',   icon:'<i class="fa-solid fa-cloud-sun-rain"></i>' },
+    53: { label:'Drizzle',         icon:'<i class="fa-solid fa-cloud-sun-rain"></i>' },
+    55: { label:'Heavy Drizzle',   icon:'<i class="fa-solid fa-cloud-rain"></i>' },
+    61: { label:'Light Rain',      icon:'<i class="fa-solid fa-cloud-rain"></i>' },
+    63: { label:'Rain',            icon:'<i class="fa-solid fa-cloud-rain"></i>' },
+    65: { label:'Heavy Rain',      icon:'<i class="fa-solid fa-cloud-rain"></i>' },
+    71: { label:'Light Snow',      icon:'<i class="fa-solid fa-snowflake"></i>' },
+    73: { label:'Snow',            icon:'<i class="fa-solid fa-snowflake"></i>' },
+    75: { label:'Heavy Snow',      icon:'<i class="fa-solid fa-snowflake"></i>' },
+    77: { label:'Snow Grains',     icon:'<i class="fa-solid fa-snowflake"></i>' },
+    80: { label:'Showers',         icon:'<i class="fa-solid fa-cloud-sun-rain"></i>' },
+    81: { label:'Rain Showers',    icon:'<i class="fa-solid fa-cloud-rain"></i>' },
+    82: { label:'Heavy Showers',   icon:'<i class="fa-solid fa-cloud-bolt"></i>' },
+    85: { label:'Snow Showers',    icon:'<i class="fa-solid fa-snowflake"></i>' },
+    86: { label:'Heavy Snow Showers', icon:'<i class="fa-solid fa-snowflake"></i>' },
+    95: { label:'Thunderstorm',    icon:'<i class="fa-solid fa-cloud-bolt"></i>' },
+    96: { label:'Storm + Hail',    icon:'<i class="fa-solid fa-cloud-bolt"></i>' },
+    99: { label:'Storm + Hail',    icon:'<i class="fa-solid fa-cloud-bolt"></i>' },
 };
 function _wmoInfo(code) {
-    return WMO_CODES[code] || WMO_CODES[Math.floor(code/10)*10] || { label:'Unknown', icon:'🌡️' };
+    return WMO_CODES[code] || WMO_CODES[Math.floor(code/10)*10] || { label:'Unknown', icon:'<i class="fa-solid fa-temperature-half"></i>' };
 }
 
 let _weatherCache = null;
@@ -636,7 +636,7 @@ function _updateHabitWidget(container) {
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
             <div>
                 <div class="habit-streak-big">${streak}</div>
-                <div class="habit-streak-lbl">day streak 🔥</div>
+                <div class="habit-streak-lbl">day streak <i class="fa-solid fa-fire"></i></div>
             </div>
             <div style="text-align:right;">
                 <div style="font-size:.78rem;font-weight:700;">${data.length}</div>
@@ -674,7 +674,7 @@ window._p9HabitCheck = function(btn) {
         _lsSet('p9_habits', data);
         const container = btn.closest('#widget-habits').querySelector('.habit-inner');
         if (container) _updateHabitWidget(container);
-        _toast('🔥 Great work! Day ' + _calcStreak(data) + ' streak!');
+        _toast('Great work! Day ' + _calcStreak(data) + ' streak!');
     }
 };
 
@@ -768,9 +768,9 @@ function _patchWidgetManager() {
     if (!list) return;
     const p9Widgets = _lsGet('p9_widget_vis', { weather: true, quote: true, habits: true });
     const newWidgets = [
-        { id: 'weather', label: 'Weather',          icon: '🌤️' },
-        { id: 'quote',   label: 'Quote of the Day', icon: '💬' },
-        { id: 'habits',  label: 'Study Habits',     icon: '🔥' },
+        { id: 'weather', label: 'Weather',          icon:'<i class="fa-solid fa-cloud-sun"></i>' },
+        { id: 'quote',   label: 'Quote of the Day', icon:'<i class="fa-solid fa-comment"></i>' },
+        { id: 'habits',  label: 'Study Habits',     icon:'<i class="fa-solid fa-fire"></i>' },
     ];
     newWidgets.forEach(w => {
         if (document.getElementById('wv-' + w.id)) return;
@@ -1241,15 +1241,15 @@ function _buildSettingsUI() {
                     <div class="p9-row" style="flex-direction:column;align-items:flex-start;gap:8px;">
                         <div class="p9-row-lbl">Feedback Type</div>
                         <select class="p9-select" id="p9-fb-type" style="width:100%;">
-                            <option value="general">💬 General Feedback</option>
-                            <option value="bug">🐛 Bug Report</option>
-                            <option value="feature">✨ Feature Request</option>
-                            <option value="praise">❤️ Compliment / Praise</option>
+                            <option value="general">General Feedback</option>
+                            <option value="bug">Bug Report</option>
+                            <option value="feature">Feature Request</option>
+                            <option value="praise">Compliment / Praise</option>
                         </select>
                     </div>
                     <div class="p9-row" style="flex-direction:column;align-items:flex-start;gap:8px;">
                         <div class="p9-row-lbl">Your Message</div>
-                        <textarea class="p9-textarea" id="p9-fb-text" placeholder="Tell us anything — bugs, ideas, compliments… we read every message! 💌"></textarea>
+                        <textarea class="p9-textarea" id="p9-fb-text" placeholder="Tell us anything — bugs, ideas, compliments… we read every message!"></textarea>
                     </div>
                     <div style="display:flex;gap:10px;padding:12px 0 4px;align-items:center;flex-wrap:wrap;">
                         <button class="p9-btn p9-btn-primary" onclick="_p9SubmitFeedback()">
@@ -1260,7 +1260,7 @@ function _buildSettingsUI() {
                 </div>
                 <div style="font-size:.75rem;color:var(--text-muted);line-height:1.6;padding:0 2px;">
                     Your feedback is sent to <strong style="color:var(--accent);">lars.dehairs@gmail.com</strong> and logged securely.
-                    We aim to respond within a few days. Thank you for helping improve StudentOS! 🙏
+                    We aim to respond within a few days. Thank you for helping improve StudentOS!
                 </div>
             </div>
 
@@ -1272,7 +1272,7 @@ function _buildSettingsUI() {
                     <div>
                         <div class="p9-about-appname">StudentOS</div>
                         <div class="p9-about-version">Version 9.0 · settings-search-widgets.js</div>
-                        <div class="p9-about-desc">Your all-in-one student workspace 🎓</div>
+                        <div class="p9-about-desc">Your all-in-one student workspace <i class="fa-solid fa-graduation-cap"></i></div>
                     </div>
                 </div>
                 <div class="p9-stat-grid">
@@ -1287,7 +1287,7 @@ function _buildSettingsUI() {
                         <a href="mailto:lars.dehairs@gmail.com" style="color:var(--accent);font-size:.85rem;">lars.dehairs@gmail.com</a>
                     </div>
                     <div class="p9-row">
-                        <div class="p9-row-lbl">Made with ❤️ for students</div>
+                        <div class="p9-row-lbl">Made with <i class="fa-solid fa-heart"></i> for students</div>
                         <span style="font-size:.8rem;color:var(--text-muted);">Happy studying!</span>
                     </div>
                 </div>
@@ -1505,7 +1505,7 @@ window._p9SubmitFeedback = async function() {
     const text    = document.getElementById('p9-fb-text')?.value?.trim() || '';
     const status  = document.getElementById('p9-feedback-status');
     if (!text) {
-        if (status) { status.textContent = '⚠️ Please write something first!'; status.className = 'err'; }
+        if (status) { status.textContent = 'Please write something first!'; status.className = 'err'; }
         return;
     }
     if (status) { status.textContent = 'Sending…'; status.className = ''; }
@@ -1530,7 +1530,7 @@ window._p9SubmitFeedback = async function() {
         } catch {}
     }
 
-    if (status) { status.textContent = '✓ Feedback sent! Thank you 💌'; status.className = 'ok'; }
+    if (status) { status.textContent = '✓ Feedback sent! Thank you'; status.className = 'ok'; }
     const fb = document.getElementById('p9-fb-text');
     if (fb) fb.value = '';
     setTimeout(() => { if (status) { status.textContent = ''; } }, 6000);
@@ -1759,7 +1759,7 @@ function _p10buildLocationModal(){
     el.id = 'p10-location-modal';
     el.innerHTML = `
         <div class="p10-loc-box">
-            <div class="p10-loc-icon">📍</div>
+            <div class="p10-loc-icon"><i class="fa-solid fa-location-dot"></i></div>
             <div class="p10-loc-title">Enable Weather Widget</div>
             <div class="p10-loc-desc">
                 StudentOS would like to know your <strong>approximate location</strong> to show you
@@ -2247,12 +2247,10 @@ function _p10settingsHTML(){
                     </div>
                     <div style="width:100%;">
                         <div style="font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;font-weight:800;color:var(--text-muted);margin-bottom:8px;">
-                            Choose Emoji
+                            Choose an Avatar
                         </div>
                         <div class="p10-emoji-grid">
-                            ${['🎓','📚','🧑‍💻','✏️','🦊','🐱','🐼','🦁','🌟','🚀','🎯','💡','🎮','🔥','⚡','🧠','🎸','🌈','🦋','🌺','🐉','🦄','🏆','🎨','🧩','🎭','🌙','☀️','🍀','🦅'].map(e=>
-                                `<button class="p10-emoji-opt" onclick="setProfileEmoji('${e}');_p10syncAvatar()">${e}</button>`
-                            ).join('')}
+                            ${(window.SOS_AVATAR_VALUES||[]).map(e=>`<button class="p10-emoji-opt" data-val="${e}" onclick="setProfileEmoji(this.dataset.val);_p10syncAvatar()">${window.sosIconHtml(e)}</button>`).join('')}
                         </div>
                     </div>
                 </div>
@@ -2269,8 +2267,8 @@ function _p10settingsHTML(){
                     <div><div class="p10-row-lbl">Language</div></div>
                     <select id="p10-lang-select" class="p10-select"
                             onchange="if(typeof setLanguage==='function')setLanguage(this.value)">
-                        <option value="en">🇬🇧 English</option>
-                        <option value="nl">🇧🇪 Nederlands</option>
+                        <option value="en">English</option>
+                        <option value="nl">Nederlands</option>
                     </select>
                 </div>
             </div>
@@ -2522,16 +2520,16 @@ function _p10settingsHTML(){
                 <div class="p10-row" style="flex-direction:column;align-items:flex-start;gap:8px;">
                     <div class="p10-row-lbl">Feedback Type</div>
                     <select class="p10-select" id="p10-fb-type" style="width:100%;">
-                        <option value="general">💬 General Feedback</option>
-                        <option value="bug">🐛 Bug Report</option>
-                        <option value="feature">✨ Feature Request</option>
-                        <option value="praise">❤️ Compliment</option>
+                        <option value="general">General Feedback</option>
+                        <option value="bug">Bug Report</option>
+                        <option value="feature">Feature Request</option>
+                        <option value="praise">Compliment</option>
                     </select>
                 </div>
                 <div class="p10-row" style="flex-direction:column;align-items:flex-start;gap:8px;">
                     <div class="p10-row-lbl">Your Message</div>
                     <textarea class="p10-textarea" id="p10-fb-text"
-                              placeholder="Tell us anything — bugs, ideas, or just say hi! 💌"></textarea>
+                              placeholder="Tell us anything — bugs, ideas, or just say hi!"></textarea>
                 </div>
                 <div style="display:flex;gap:10px;padding:12px 0 4px;align-items:center;">
                     <button class="p10-btn p10-btn-primary" onclick="_p10submitFeedback()">
@@ -2542,7 +2540,7 @@ function _p10settingsHTML(){
             </div>
             <p style="font-size:.74rem;color:var(--text-muted);line-height:1.7;padding:0 2px;">
                 Feedback is sent to <strong style="color:var(--accent);">lars.dehairs@gmail.com</strong>.
-                We read every message and aim to reply within a few days. Thank you! 🙏
+                We read every message and aim to reply within a few days. Thank you!
             </p>
         </div>
 
@@ -2550,12 +2548,47 @@ function _p10settingsHTML(){
         <div class="p10-s-page" id="p10-page-about">
             <div class="p10-page-title">About <span>StudentOS</span></div>
             <div class="p10-about-card">
-                <div class="p10-about-icon"><i class="ph-bold ph-student"></i></div>
+                <div class="p10-about-icon"><i class="fa-solid fa-graduation-cap"></i></div>
                 <div>
-                    <div style="font-size:1.05rem;font-weight:700;">StudentOS</div>
-                    <div style="font-size:.72rem;color:var(--text-muted);margin-top:3px;">Version 1.2</div>
-                    <div style="font-size:.78rem;color:var(--text-muted);margin-top:2px;">Your all-in-one student workspace 🎓</div>
+                    <div style="font-size:1.05rem;font-weight:700;">Student OS</div>
+                    <div style="font-size:.72rem;color:var(--text-muted);margin-top:3px;">Version 2.0 &middot; AGPL-3.0 &middot; by Lars Dehairs</div>
+                    <div style="font-size:.78rem;color:var(--text-muted);margin-top:2px;">A minimalist productivity dashboard for students.</div>
                 </div>
+            </div>
+
+            <div class="sos-about-links">
+                <a class="sos-about-btn" href="https://github.com/LD-beepbeep/SCHOOL" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-github"></i><span><b>Main repository</b><small>Source code on GitHub</small></span><i class="fa-solid fa-arrow-up-right-from-square sos-about-ext"></i></a>
+                <a class="sos-about-btn" href="https://ld-beepbeep.github.io/SCHOOL/privacy" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-shield-halved"></i><span><b>Privacy Policy</b><small>What is stored and where</small></span><i class="fa-solid fa-arrow-up-right-from-square sos-about-ext"></i></a>
+                <a class="sos-about-btn" href="https://ld-beepbeep.github.io/SCHOOL/changelog" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-clock-rotate-left"></i><span><b>Changelog</b><small>What is new in each version</small></span><i class="fa-solid fa-arrow-up-right-from-square sos-about-ext"></i></a>
+                <a class="sos-about-btn" href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-scale-balanced"></i><span><b>AGPL-3.0 licence</b><small>Read the full licence text</small></span><i class="fa-solid fa-arrow-up-right-from-square sos-about-ext"></i></a>
+                <button type="button" class="sos-about-btn" onclick="window.sosStartOnboarding && window.sosStartOnboarding({replay:true})"><i class="fa-solid fa-circle-play"></i><span><b>Replay onboarding</b><small>Walk through the intro again</small></span></button>
+            </div>
+
+            <div class="sos-about-sec">
+                <h4><i class="fa-solid fa-book-open"></i> About the project</h4>
+                <p>A glassmorphism-inspired dashboard built for students: no bloat, no ads, just a clean space to get work done.</p>
+                <ul>
+                    <li><strong>Tasks and notes</strong> in a distraction-free interface.</li>
+                    <li><strong>Flashcards</strong> designed around active recall.</li>
+                    <li><strong>Whiteboard</strong> for diagrams, mind maps and quick sketches.</li>
+                    <li><strong>Cloud sync</strong> across devices with Google, GitHub or email sign-in.</li>
+                </ul>
+                <p style="margin-top:8px;"><strong>Built with</strong> HTML5, Tailwind CSS and vanilla JavaScript, with Firebase for authentication and Firestore. AI models helped write parts of the code, which is always reviewed by hand.</p>
+            </div>
+
+            <div class="sos-about-sec">
+                <h4><i class="fa-solid fa-quote-left"></i> Cite Student OS</h4>
+                <p>Using Student OS in research or a project? Please give credit.</p>
+                <div class="sos-about-cite" id="sos-cite-apa">Dehairs, L. (2026). Student OS: A minimalist productivity dashboard! (Version 2.0) [Computer software]. https://github.com/LD-beepbeep/SCHOOL</div>
+                <button type="button" class="sos-about-copy" onclick="sosCopyCitation('apa', this)"><i class="fa-regular fa-copy"></i> Copy APA</button>
+                <button type="button" class="sos-about-copy" onclick="sosCopyCitation('bibtex', this)"><i class="fa-regular fa-copy"></i> Copy BibTeX</button>
+            </div>
+
+            <div class="sos-about-sec">
+                <h4><i class="fa-solid fa-scale-balanced"></i> Licence and branding</h4>
+                <p>Student OS is open source under the <strong>GNU Affero General Public License v3.0</strong>. If you host a public version, link to the source of your version, including any changes, as the AGPL-3.0 requires.</p>
+                <p>The logo and the site's specific UI design are personal brand assets. Forks are welcome, but please remove the original branding or clearly state that yours is a fork.</p>
+            </div>
         </div>
 
     </div><!-- /p10-stab-content -->
@@ -2763,14 +2796,14 @@ window._p10submitFeedback = function(){
     const type = document.getElementById('p10-fb-type')?.value || 'general';
     const text = document.getElementById('p10-fb-text')?.value?.trim() || '';
     const status = document.getElementById('p10-feedback-status');
-    if(!text){ if(status){status.textContent='⚠️ Please write something first!';status.className='err';} return; }
+    if(!text){ if(status){status.textContent='Please write something first!';status.className='err';} return; }
     if(status){ status.textContent='Sending…'; status.className=''; }
     const subject = encodeURIComponent(`StudentOS Feedback: ${type.charAt(0).toUpperCase()+type.slice(1)}`);
     const body = encodeURIComponent(`Type: ${type}\n\n${text}`);
     const a = document.createElement('a');
     a.href = `mailto:lars.dehairs@gmail.com?subject=${subject}&body=${body}`;
     a.style.display='none'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    if(status){ status.textContent='✓ Sent! Thank you 💌'; status.className='ok'; }
+    if(status){ status.textContent='✓ Sent! Thank you'; status.className='ok'; }
     const fb = document.getElementById('p10-fb-text'); if(fb) fb.value='';
     setTimeout(()=>{ if(status) status.textContent=''; }, 6000);
 };
@@ -2877,7 +2910,7 @@ if(document.readyState === 'loading'){
    NEW FEATURES:
    6.  Global search  Ctrl+K  — tasks, notes, formulas, decks, tabs
    7.  Task priority dots (none / low / medium / high)
-   8.  Confetti 🎉 when all daily goals are ticked
+   8.  Confetti when all daily goals are ticked
    9.  "What's Today" greeting widget
    10. Ideas logged in console for future patches
 
@@ -3442,7 +3475,7 @@ document.addEventListener('keydown', e => {
    ================================================================ */
 const P11_PRIORITIES = ['none','low','medium','high'];
 const P11_PRIO_COLORS = { none:'rgba(255,255,255,.15)', low:'#22c55e', medium:'#f59e0b', high:'#ef4444' };
-const P11_PRIO_LABELS = { none:'No priority', low:'Low', medium:'Medium', high:'High 🔴' };
+const P11_PRIO_LABELS = { none:'No priority', low:'Low', medium:'Medium', high:'High' };
 
 function _p11getTaskPriorities() { return _p11.lsG('p11_task_priorities', {}); }
 function _p11setTaskPriority(taskId, prio) {
@@ -3516,7 +3549,7 @@ function _p11showPriorityPicker(anchor, taskId) {
 }
 
 /* ================================================================
-   8. CONFETTI 🎉 on all daily goals complete
+   8. CONFETTI on all daily goals complete
    ================================================================ */
 function _p11buildConfettiCanvas() {
     if (document.getElementById('p11-confetti-canvas')) return;
@@ -3578,7 +3611,7 @@ function _p11patchGoalCompletion() {
             if (allDone && Date.now() - _lastFired > 5000) {
                 _lastFired = Date.now();
                 window._p11fireConfetti();
-                _p11.toast('🎉 All goals done for today!');
+                _p11.toast('All goals done for today!');
             }
         });
         obs.observe(goalsContainer, { subtree: true, attributes: true, attributeFilter: ['checked'], childList: true });
@@ -3626,7 +3659,7 @@ function _p11updateTodayWidget() {
     const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
     const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
-    greet.innerHTML = `Good ${tod}${name ? `, <strong>${_p11.esc(name)}</strong>` : ''}! Let's make today count. 💪`;
+    greet.innerHTML = `Good ${tod}${name ? `, <strong>${_p11.esc(name)}</strong>` : ''}! Let's make today count. <i class="fa-solid fa-dumbbell"></i> `;
     if (dateEl) dateEl.textContent = `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
 
     // Build chips from data
@@ -4006,7 +4039,7 @@ function _p12personalisePageHTML() {
         </div>
         <div class="p10-row">
             <div><div class="p10-row-lbl">Custom Status Message</div><div class="p10-row-sub">Replaces "Ready to learn"</div></div>
-            <input id="p12-status-msg" type="text" class="p10-input" placeholder="e.g. Locked in 🔒"
+            <input id="p12-status-msg" type="text" class="p10-input" placeholder="e.g. Locked in"
                    style="width:160px;text-align:right;"
                    oninput="_p12applyStatusMsg(this.value)">
         </div>
@@ -4066,7 +4099,7 @@ function _p12personalisePageHTML() {
     <div class="p10-section">
         <div class="p10-section-title">Behaviour</div>
         <div class="p10-row">
-            <div><div class="p10-row-lbl">Confetti on Task Complete</div><div class="p10-row-sub">🎉 Celebrate when you finish a task</div></div>
+            <div><div class="p10-row-lbl">Confetti on Task Complete</div><div class="p10-row-sub"><i class="fa-solid fa-champagne-glasses"></i> Celebrate when you finish a task</div></div>
             <div id="p12-confetti-task-toggle" class="p10-toggle" onclick="_p12toggleTaskConfetti()"></div>
         </div>
         <div class="p10-row">
@@ -4219,7 +4252,7 @@ window._p12applyCustomCSS = function(css) {
         if (s) { s.textContent = css ? '✓ Applied' : ''; s.style.color = '#22c55e'; }
     } catch {
         const s = document.getElementById('p12-css-status');
-        if (s) { s.textContent = '⚠ CSS error'; s.style.color = '#ef4444'; }
+        if (s) { s.textContent = 'CSS error'; s.style.color = '#ef4444'; }
     }
 };
 
@@ -4332,7 +4365,7 @@ function _p12patchGreeting() {
             let greet = h < 12 ? 'Good Morning' : h < 17 ? 'Good Afternoon' : 'Good Evening';
             if (lang === 'nl') greet = h < 12 ? 'Goedemorgen' : h < 17 ? 'Goedemiddag' : 'Goedenavond';
             const el = document.getElementById('dash-greeting');
-            if (el) el.innerText = `${greet}, ${customName} 👋`;
+            if (el) el.innerText = `${greet}, ${customName}`;
         };
     }
     _try();
@@ -4857,8 +4890,8 @@ function _p13visualPageHTML() {
             <div><div class="p10-row-lbl">Confetti Style</div><div class="p10-row-sub">Shape used when celebrating</div></div>
             <select id="p13-confetti-style" class="p10-select" onchange="_p13lsS('p13_confetti_style',this.value)">
                 <option value="circles">Circles (default)</option>
-                <option value="stars">Stars ✦</option>
-                <option value="emoji">Emoji 🎉</option>
+                <option value="stars">Stars</option>
+                <option value="emoji">Mixed shapes</option>
             </select>
         </div>
         <div class="p10-row">
@@ -5326,3 +5359,21 @@ function _wpPatchOpenModal() {
     setTimeout(_wpApplyOnLoad, 1200);
 })();
 })();
+
+
+/* Settings > About: copy citation text to the clipboard */
+window.sosCopyCitation = function (kind, btn) {
+    var apa = 'Dehairs, L. (2026). Student OS: A minimalist productivity dashboard! (Version 2.0) [Computer software]. https://github.com/LD-beepbeep/SCHOOL';
+    var bib = '@software{Dehairs_Student_OS_2026,\n  author = {Dehairs, Lars},\n  title = {{Student OS: A minimalist productivity dashboard!}},\n  url = {https://github.com/LD-beepbeep/SCHOOL},\n  version = {2.0},\n  year = {2026}\n}';
+    var text = kind === 'bibtex' ? bib : apa;
+    var done = function (ok) {
+        if (!btn) return;
+        var old = btn.innerHTML;
+        btn.innerHTML = ok ? '<i class="fa-solid fa-check"></i> Copied' : '<i class="fa-solid fa-triangle-exclamation"></i> Copy failed';
+        setTimeout(function () { btn.innerHTML = old; }, 1600);
+    };
+    var cite = document.getElementById('sos-cite-apa');
+    if (cite) cite.textContent = text;
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+    else done(false);
+};

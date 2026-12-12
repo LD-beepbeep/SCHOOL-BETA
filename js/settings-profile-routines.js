@@ -864,22 +864,13 @@ function _p41safeColor(c) {
         /* Emoji section */
         var emojiLabel = document.createElement('div');
         emojiLabel.className = 'p41-avatar-section-label';
-        emojiLabel.textContent = 'Emoji';
+        emojiLabel.textContent = 'Avatars';
         wrapper.appendChild(emojiLabel);
 
         var emojiGrid = document.createElement('div');
         emojiGrid.className = 'p41-emoji-grid';
 
-        var EMOJIS = [
-            '\uD83C\uDF93', '\uD83D\uDCDA', '\uD83E\uDDD1\u200D\uD83D\uDCBB', '\u270F\uFE0F',
-            '\uD83E\uDD8A', '\uD83D\uDC31', '\uD83D\uDC3C', '\uD83E\uDD81',
-            '\uD83C\uDF1F', '\uD83D\uDE80', '\uD83C\uDFAF', '\uD83D\uDCA1',
-            '\uD83C\uDFAE', '\uD83D\uDD25', '\u26A1', '\uD83E\uDDE0',
-            '\uD83C\uDFB8', '\uD83C\uDF08', '\uD83E\uDD8B', '\uD83C\uDF3A',
-            '\uD83D\uDC09', '\uD83E\uDD84', '\uD83C\uDFC6', '\uD83C\uDFA8',
-            '\uD83E\uDDE9', '\uD83C\uDFAD', '\uD83C\uDF19', '\u2600\uFE0F',
-            '\uD83C\uDF40', '\uD83E\uDD85', '\uD83D\uDC2C', '\uD83C\uDF35',
-        ];
+        var EMOJIS = window.SOS_AVATAR_VALUES.slice();
 
         emojiGrid.innerHTML = EMOJIS.map(function(em) {
             return '<div class="emoji-opt" onclick="setProfileEmoji(\'' + em + '\')">' + em + '</div>';
@@ -1517,16 +1508,7 @@ function _p42safeIconClass(raw) {
         ['fa-shield-halved', 'Defender'],    ['fa-crown',         'Leader'],
     ];
 
-    var EMOJIS = [
-        '🎓', '📚', '🧑‍💻', '✏️',
-        '🦊', '🐱', '🐼', '🦁',
-        '🌟', '🚀', '🎯', '💡',
-        '🎮', '🔥', '⚡', '🧠',
-        '🎸', '🌈', '🦋', '🌺',
-        '🐉', '🦄', '🏆', '🎨',
-        '🧩', '🎭', '🌙', '☀️',
-        '🍀', '🦅', '🐬', '🌵',
-    ];
+    var EMOJIS = window.SOS_AVATAR_VALUES.slice();
 
     _p42waitFor(function() {
         var modal = document.getElementById('modal-profile');
@@ -1542,7 +1524,7 @@ function _p42safeIconClass(raw) {
         wrapper.style.padding = '10px 16px 6px';
 
         /* -- Emoji section -- */
-        var emojiSection = _buildCollapsible('Emojis', '<i class="fa-solid fa-face-smile" style="font-size:.7rem;"></i>', true);
+        var emojiSection = _buildCollapsible('Avatars', '<i class="fa-solid fa-face-smile" style="font-size:.7rem;"></i>', true);
         var emojiGrid = document.createElement('div');
         emojiGrid.className = 'p42-emoji-grid';
 
@@ -1552,14 +1534,14 @@ function _p42safeIconClass(raw) {
         EMOJIS.forEach(function(em) {
             var opt = document.createElement('div');
             opt.className = 'emoji-opt' + (currentEmoji === em ? ' selected' : '');
-            opt.textContent = em;
+            opt.dataset.val = em; opt.innerHTML = window.sosIconHtml(em);
             opt.addEventListener('click', function() {
                 if (typeof window.setProfileEmoji === 'function') {
                     window.setProfileEmoji(em);
                 }
                 /* Update selected state */
                 emojiGrid.querySelectorAll('.emoji-opt').forEach(function(o) {
-                    o.classList.toggle('selected', o.textContent === em);
+                    o.classList.toggle('selected', o.dataset.val === em);
                 });
                 iconGrid.querySelectorAll('.p42-icon-opt').forEach(function(o) {
                     o.classList.remove('selected');
@@ -1701,7 +1683,7 @@ function _p42safeIconClass(raw) {
                     var emojiGrid = document.querySelector('#p42-profile-sections .p42-emoji-grid');
                     if (emojiGrid) {
                         emojiGrid.querySelectorAll('.emoji-opt').forEach(function(o) {
-                            o.classList.toggle('selected', o.textContent === currentEmoji);
+                            o.classList.toggle('selected', o.dataset.val === currentEmoji);
                         });
                     }
 
@@ -1964,16 +1946,7 @@ function _p42safeIconClass(raw) {
         ['fa-shield-halved', 'Defender'],    ['fa-crown',         'Leader'],
     ];
 
-    var EMOJIS = [
-        '🎓', '📚', '🧑‍💻', '✏️',
-        '🦊', '🐱', '🐼', '🦁',
-        '🌟', '🚀', '🎯', '💡',
-        '🎮', '🔥', '⚡', '🧠',
-        '🎸', '🌈', '🦋', '🌺',
-        '🐉', '🦄', '🏆', '🎨',
-        '🧩', '🎭', '🌙', '☀️',
-        '🍀', '🦅', '🐬', '🌵',
-    ];
+    var EMOJIS = window.SOS_AVATAR_VALUES.slice();
 
     /* ================================================================
        1A.  INJECT COLLAPSIBLE EMOJI + ICON SECTIONS IN SETTINGS
@@ -1991,20 +1964,20 @@ function _p42safeIconClass(raw) {
         wrapper.id = 'p43-settings-profile-sections';
 
         /* -- Emoji section -- */
-        var emojiSection = _p43buildCollapsible('Emojis', '<i class="fa-solid fa-face-smile" style="font-size:.7rem;"></i>', true);
+        var emojiSection = _p43buildCollapsible('Avatars', '<i class="fa-solid fa-face-smile" style="font-size:.7rem;"></i>', true);
         var emojiGrid = document.createElement('div');
         emojiGrid.className = 'p42-emoji-grid';
 
         EMOJIS.forEach(function(em) {
             var opt = document.createElement('div');
             opt.className = 'emoji-opt' + (currentEmoji === em ? ' selected' : '');
-            opt.textContent = em;
+            opt.dataset.val = em; opt.innerHTML = window.sosIconHtml(em);
             opt.addEventListener('click', function() {
                 if (typeof window.setProfileEmoji === 'function') {
                     window.setProfileEmoji(em);
                 }
                 emojiGrid.querySelectorAll('.emoji-opt').forEach(function(o) {
-                    o.classList.toggle('selected', o.textContent === em);
+                    o.classList.toggle('selected', o.dataset.val === em);
                 });
                 iconGrid.querySelectorAll('.p42-icon-opt').forEach(function(o) {
                     o.classList.remove('selected');
@@ -2077,7 +2050,7 @@ function _p42safeIconClass(raw) {
 
     /* Sync the inline profile editor inside settings */
     function _p43syncSettingsProfile() {
-        var profile = _p43dbG('os_profile', { type: 'emoji', emoji: '🎓', bg: '#3b82f6' });
+        var profile = _p43dbG('os_profile', { type: 'emoji', emoji: '__fa:fa-solid fa-graduation-cap', bg: '#3b82f6' });
         var name    = _p43dbG('os_name', '');
 
         /* Name input */
@@ -2087,7 +2060,7 @@ function _p42safeIconClass(raw) {
         /* Avatar preview */
         var ap = document.getElementById('settings-avatar-preview');
         if (ap) {
-            var emoji = profile.emoji || '🎓';
+            var emoji = profile.emoji || '__fa:fa-solid fa-graduation-cap';
             var bg    = profile.bg || profile.avatarBg || '#3b82f6';
 
             if (profile.type === 'image' && profile.img) {
@@ -2121,7 +2094,7 @@ function _p42safeIconClass(raw) {
         /* Highlight selected emoji/icon in settings sections */
         var wrapper = document.getElementById('p43-settings-profile-sections');
         if (wrapper) {
-            var currentEmoji = profile.emoji || '🎓';
+            var currentEmoji = profile.emoji || '__fa:fa-solid fa-graduation-cap';
             wrapper.querySelectorAll('.emoji-opt').forEach(function(opt) {
                 opt.classList.toggle('selected', opt.textContent.trim() === currentEmoji);
             });
@@ -2404,7 +2377,7 @@ function _p42safeIconClass(raw) {
 
             return '<div class="min-card p-4 hover-effect cursor-pointer" onclick="openDeck(' + d.id + ')">'
                 + '<div class="flex justify-between items-start mb-3">'
-                + '<div class="text-2xl">' + (d.emoji || '📖') + '</div>'
+                + '<div class="text-2xl">' + window.sosIconHtml(d.emoji, 'book-open') + '</div>'
                 + '<button onclick="event.stopPropagation();deleteDeck(' + d.id + ')" class="text-[var(--text-muted)] hover:text-red-400 transition text-xs">\u00d7</button>'
                 + '</div>'
                 + '<h3 class="font-semibold text-sm mb-1 truncate">' + d.name + '</h3>'
@@ -2619,7 +2592,7 @@ function _p42safeIconClass(raw) {
                         sap2.style.fontSize   = '';
                     }
                 } else {
-                    sap2.textContent      = profile.emoji || '🎓';
+                    sap2.textContent      = profile.emoji || '__fa:fa-solid fa-graduation-cap';
                     sap2.style.background = profile.bg || '#3b82f6';
                     sap2.style.fontSize   = '1.6rem';
                 }
