@@ -169,12 +169,12 @@
    ================================================================ */
 
 [data-theme="light"] {
-    --bg-color:     #edf0f5 !important;
-    --glass-panel:  rgba(255,255,255,.88) !important;
-    --glass-hover:  rgba(0,0,0,.05)       !important;
-    --glass-border: rgba(0,0,0,.1)        !important;
-    --text-main:    #111827               !important;
-    --text-muted:   #4b5563               !important;
+    --bg-color:     #e6e9ef !important;                 /* softer, slightly cooler grey (was #edf0f5) */
+    --glass-panel:  rgba(255,255,255,.62) !important;   /* less glaring panels (was .88) */
+    --glass-hover:  rgba(20,24,35,.06)    !important;
+    --glass-border: rgba(20,24,35,.12)    !important;
+    --text-main:    #1f2430               !important;   /* off-black instead of #111827 */
+    --text-muted:   #5a6372               !important;
 }
 
 /* Ensure text is readable inside any card/modal in light mode */
@@ -1240,7 +1240,7 @@ textarea::placeholder {
 /* Select elements */
 select {
     background:    var(--glass-hover)   !important;
-    border:        1px solid var(--glass-border) !important;
+    border:        1px solid var(--glass-border-color) !important;
     border-radius: var(--r-md)          !important;
     color:         var(--text-main)     !important;
     font-family:   inherit              !important;
@@ -2803,3 +2803,70 @@ textarea:focus-visible {
 }
 
 [data-theme="light"] .p70-qr-img { box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+
+
+/* ================================================================
+   BUG FIXES: native menus / dropdowns, selects, softer light theme
+   ================================================================ */
+
+/* Tell the browser which scheme the page uses. Without this, native select popups, colour
+   pickers, date pickers and scrollbars are drawn in LIGHT mode inside the dark theme (white
+   menus, white-on-white text). */
+:root                { color-scheme: dark;  --glass-border-color: rgba(255,255,255,.12); }
+[data-theme="light"] { color-scheme: light; --glass-border-color: rgba(20,24,35,.14); }
+
+/* Dropdown lists follow the theme in both modes */
+select option,
+select optgroup {
+    background-color: var(--bg-color) !important;
+    color:            var(--text-main) !important;
+}
+[data-theme="light"] select option,
+[data-theme="light"] select optgroup {
+    background-color: #f1f3f7 !important;
+    color:            #1f2430 !important;
+}
+
+/* Settings dropdowns get a visible border (the old rule produced an invalid declaration) */
+select.p10-select, select.p48-select, select.p46-select {
+    border: 1px solid var(--glass-border-color) !important;
+    min-width: 8.5rem;
+    color: var(--text-main) !important;
+}
+
+/* Softer light-theme form controls (were near-pure white, .9 to .92 alpha) */
+[data-theme="light"] .bare-input,
+[data-theme="light"] input:not([type="color"]):not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+[data-theme="light"] textarea,
+[data-theme="light"] select,
+[data-theme="light"] .p10-input,
+[data-theme="light"] .p10-select,
+[data-theme="light"] .p10-textarea {
+    background:   rgba(255,255,255,.7) !important;
+    border-color: rgba(20,24,35,.14)   !important;
+    color:        #1f2430              !important;
+}
+
+/* Softer light-theme surfaces. early-ui.css and others hard-code near-opaque white
+   (.85 to .98) on these, which overrides --glass-panel and looks glaring. */
+[data-theme="light"] .min-card,
+[data-theme="light"] .widget-item,
+[data-theme="light"] .task-item,
+[data-theme="light"] .flashcard,
+[data-theme="light"] .formula-card,
+[data-theme="light"] .p10-section,
+[data-theme="light"] .p10-stat-card,
+[data-theme="light"] .forum-post-card,
+[data-theme="light"] .forum-reply-card,
+[data-theme="light"] #ft-post-view,
+[data-theme="light"] #forum-new-panel,
+[data-theme="light"] .notes-toolbar {
+    background: rgba(255,255,255,.58) !important;
+}
+[data-theme="light"] .min-card:hover,
+[data-theme="light"] .task-item:hover,
+[data-theme="light"] .forum-post-card:hover {
+    background: rgba(255,255,255,.78) !important;
+}
+[data-theme="light"] nav { background: rgba(255,255,255,.62) !important; }
+[data-theme="light"] .modal-panel { background: #f3f5f9 !important; }
