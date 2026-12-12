@@ -16,20 +16,7 @@ This document tracks all planned bug fixes, UI/UX enhancements, and new features
 ---
 
 ## Bug Fixes & UI Polish
-- [ ] **Theme & Dropdown Fixes:**
-  - [ ] Fix dark theme toggle popovers/menus that currently show a bright white background.
-  - [ ] Soften the Light Theme so it is easier on the eyes and feels cohesive with the dark theme.
-  - [ ] Fix the Task List Style dropdown in Tasks, which currently appears as a blank box with an arrow in both themes.
-- [ ] **Flashcard Counter Fix:**
-  - [ ] Fix the home screen flashcard counter discrepancy where the displayed card count fluctuates and does not match the actual number of cards across decks.
-- [ ] **Pomodoro Settings Fix:**
-  - [ ] Fix the Pomodoro timer settings button so the settings panel opens and functions properly.
-- [ ] **Whiteboard Auto-Contrast Brush:**
-  - [ ] Automatically switch the brush color to black when the whiteboard background is set to white, and switch the brush color to white when the background is set to black.
-- [ ] **Long loading:**
-  - [ ] Loading takes very long now, I'd like you to optimize loading so it doesn't take this long. Or implement a splash screen so loading is less terrible.
-- [ ] **Login screen**
-  - [ ] When I try to login into the site, I do not see the login modal. Only devices where I'm already logged into work.
+- [ ] None currently :)
 
 ---
 
