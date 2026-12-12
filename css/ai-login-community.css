@@ -2870,3 +2870,103 @@ select.p10-select, select.p48-select, select.p46-select {
 }
 [data-theme="light"] nav { background: rgba(255,255,255,.62) !important; }
 [data-theme="light"] .modal-panel { background: #f3f5f9 !important; }
+
+/* ================================================================
+   ONBOARDING v2  (#sos-onboarding)
+   Opaque backdrop on purpose: on first run the app is already
+   rendering underneath and must never be visible.
+   ================================================================ */
+.sos-ob-overlay {
+    position: fixed; inset: 0; z-index: 2147482000;
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+    background:
+        radial-gradient(circle at 25% 15%, color-mix(in srgb, var(--accent, #3b82f6) 22%, transparent), transparent 55%),
+        radial-gradient(circle at 80% 85%, rgba(236,72,153,.12), transparent 50%),
+        var(--bg-color, #09090b);
+    transition: opacity .3s ease;
+    overflow-y: auto;
+}
+.sos-ob-overlay.sos-ob-out { opacity: 0; pointer-events: none; }
+.sos-ob-card {
+    width: min(480px, 100%); box-sizing: border-box; padding: 26px 26px 22px;
+    border-radius: 24px; text-align: center;
+    background: var(--glass-panel, rgba(255,255,255,.06));
+    border: 1px solid var(--glass-border-color, rgba(255,255,255,.12));
+    box-shadow: 0 24px 70px rgba(0,0,0,.35);
+    -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+    color: var(--text-main, #fff);
+}
+.sos-ob-card.sos-ob-in { animation: sosObIn .35s ease both; }
+@keyframes sosObIn { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
+.sos-ob-prog { display: flex; gap: 6px; margin-bottom: 16px; }
+.sos-ob-prog span { flex: 1; height: 4px; border-radius: 99px; background: var(--glass-hover, rgba(255,255,255,.12)); transition: background .25s; }
+.sos-ob-prog span.done   { background: color-mix(in srgb, var(--accent, #3b82f6) 55%, transparent); }
+.sos-ob-prog span.active { background: var(--accent, #3b82f6); }
+.sos-ob-step { font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted, rgba(255,255,255,.5)); margin-bottom: 14px; }
+.sos-ob-icon {
+    width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 20px;
+    display: flex; align-items: center; justify-content: center;
+    background: color-mix(in srgb, var(--accent, #3b82f6) 18%, transparent);
+    color: var(--accent, #3b82f6); font-size: 1.7rem;
+}
+.sos-ob-card h2 { margin: 0 0 8px; font-size: 1.25rem; font-weight: 700; letter-spacing: -.02em; }
+.sos-ob-card p  { margin: 0 auto; max-width: 38ch; font-size: .88rem; line-height: 1.55; color: var(--text-muted, rgba(255,255,255,.6)); }
+.sos-ob-row { display: flex; gap: 10px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
+.sos-ob-theme {
+    display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 14px; cursor: pointer;
+    font: inherit; font-size: .85rem; font-weight: 600; color: var(--text-main, #fff);
+    background: var(--glass-hover, rgba(255,255,255,.08)); border: 1.5px solid transparent;
+}
+.sos-ob-theme.active { border-color: var(--accent, #3b82f6); background: color-mix(in srgb, var(--accent, #3b82f6) 16%, transparent); }
+.sos-ob-swatch { width: 28px; height: 28px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; box-shadow: 0 0 0 2px var(--glass-border-color, rgba(255,255,255,.12)); }
+.sos-ob-swatch.active { box-shadow: 0 0 0 2px var(--bg-color, #09090b), 0 0 0 4px var(--text-main, #fff); }
+.sos-ob-input {
+    margin-top: 16px; width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 14px; font: inherit; font-size: .95rem;
+    text-align: center; color: var(--text-main, #fff); background: var(--glass-hover, rgba(255,255,255,.08));
+    border: 1px solid var(--glass-border-color, rgba(255,255,255,.12)); outline: none;
+}
+.sos-ob-input:focus { border-color: var(--accent, #3b82f6); }
+.sos-ob-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px; }
+.sos-ob-feat { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 11px 4px; border-radius: 14px; background: var(--glass-hover, rgba(255,255,255,.06)); }
+.sos-ob-feat i { font-size: 1.05rem; color: var(--accent, #3b82f6); margin-bottom: 3px; }
+.sos-ob-feat b { font-size: .72rem; font-weight: 700; }
+.sos-ob-feat span { font-size: .62rem; color: var(--text-muted, rgba(255,255,255,.5)); line-height: 1.25; }
+.sos-ob-acts { display: flex; align-items: center; justify-content: space-between; margin-top: 22px; gap: 10px; }
+.sos-ob-acts-r { display: inline-flex; align-items: center; gap: 10px; }
+.sos-ob-pri, .sos-ob-sec { font: inherit; font-size: .85rem; font-weight: 600; padding: 10px 20px; border-radius: 14px; cursor: pointer; border: 1px solid transparent; }
+.sos-ob-pri { background: var(--accent, #3b82f6); color: #fff; }
+.sos-ob-pri:hover { filter: brightness(1.08); }
+.sos-ob-sec { background: var(--glass-hover, rgba(255,255,255,.08)); color: var(--text-main, #fff); border-color: var(--glass-border-color, rgba(255,255,255,.12)); }
+.sos-ob-link { background: none; border: 0; font: inherit; font-size: .8rem; color: var(--text-muted, rgba(255,255,255,.55)); cursor: pointer; padding: 8px; }
+.sos-ob-link:hover { color: var(--text-main, #fff); }
+.sos-ob-pri:focus-visible, .sos-ob-sec:focus-visible, .sos-ob-link:focus-visible,
+.sos-ob-theme:focus-visible, .sos-ob-swatch:focus-visible { outline: 2px solid var(--accent, #3b82f6); outline-offset: 2px; }
+@media (max-width: 440px) { .sos-ob-grid { grid-template-columns: repeat(2, 1fr); } .sos-ob-card { padding: 22px 18px 18px; } }
+@media (prefers-reduced-motion: reduce) { .sos-ob-card.sos-ob-in { animation: none; } .sos-ob-overlay { transition: none; } }
+
+/* ================================================================
+   SETTINGS > ABOUT  (.sos-about-*)
+   ================================================================ */
+.sos-about-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 14px 0; }
+.sos-about-btn {
+    display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; text-decoration: none; cursor: pointer;
+    font: inherit; text-align: left; color: var(--text-main); background: var(--glass-panel);
+    border: 1px solid var(--glass-border-color); transition: transform .15s, background .15s;
+}
+.sos-about-btn:hover { background: var(--glass-hover); transform: translateY(-1px); }
+.sos-about-btn > i:first-child {
+    width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    background: color-mix(in srgb, var(--accent, #3b82f6) 16%, transparent); color: var(--accent, #3b82f6); font-size: .95rem;
+}
+.sos-about-btn b { display: block; font-size: .82rem; font-weight: 600; }
+.sos-about-btn small { display: block; font-size: .7rem; color: var(--text-muted); margin-top: 1px; }
+.sos-about-ext { margin-left: auto; font-size: .65rem; color: var(--text-muted); }
+.sos-about-sec { margin-top: 16px; padding: 14px 16px; border-radius: 16px; background: var(--glass-panel); border: 1px solid var(--glass-border-color); }
+.sos-about-sec h4 { margin: 0 0 8px; font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--text-muted); display: flex; align-items: center; gap: 8px; }
+.sos-about-sec p, .sos-about-sec li { font-size: .8rem; line-height: 1.55; color: var(--text-muted); margin: 0 0 6px; }
+.sos-about-sec ul { list-style: none; padding: 0; margin: 0; }
+.sos-about-sec li::before { content: ""; display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--accent, #3b82f6); margin-right: 9px; vertical-align: middle; }
+.sos-about-sec strong { color: var(--text-main); font-weight: 600; }
+.sos-about-cite { display: block; width: 100%; box-sizing: border-box; margin: 6px 0 8px; padding: 10px 12px; border-radius: 12px; font: .72rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--text-main); background: var(--glass-hover); border: 1px solid var(--glass-border-color); white-space: pre-wrap; word-break: break-word; }
+.sos-about-copy { font: inherit; font-size: .74rem; font-weight: 600; padding: 7px 12px; border-radius: 10px; cursor: pointer; color: var(--text-main); background: var(--glass-hover); border: 1px solid var(--glass-border-color); display: inline-flex; align-items: center; gap: 6px; margin-right: 6px; }
+.sos-about-copy:hover { background: var(--glass-panel); }
