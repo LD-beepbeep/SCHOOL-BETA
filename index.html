@@ -4,8 +4,51 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student OS</title>
+    <!-- Splash: inline critical CSS so it paints before any external CSS/JS is needed -->
+    <style id="sos-splash-css">
+        #sos-splash{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+            background:radial-gradient(circle at 30% 20%,rgba(59,130,246,.18),transparent 55%),radial-gradient(circle at 80% 80%,rgba(236,72,153,.12),transparent 50%),#09090b;
+            color:#fff;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;transition:opacity .35s ease,visibility .35s}
+        html[data-theme="light"] #sos-splash{background:radial-gradient(circle at 30% 20%,rgba(59,130,246,.12),transparent 55%),radial-gradient(circle at 80% 80%,rgba(236,72,153,.08),transparent 50%),#f2f2f7;color:#1c1c1e}
+        #sos-splash.sos-out{opacity:0;visibility:hidden;pointer-events:none}
+        .sos-splash-logo{width:64px;height:64px;border-radius:18px;background:#3b82f6;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 28px rgba(59,130,246,.45);animation:sosPulse 2s ease-in-out infinite}
+        .sos-splash-logo i{font-size:1.9rem;color:#fff}
+        .sos-splash-title{font-size:1.4rem;font-weight:700;letter-spacing:-.02em}
+        .sos-splash-bar{width:180px;height:3px;border-radius:99px;background:rgba(127,127,127,.22);overflow:hidden}
+        .sos-splash-bar::after{content:"";display:block;height:100%;width:40%;border-radius:99px;background:#3b82f6;animation:sosBar 1.2s ease-in-out infinite}
+        .sos-splash-sub{font-size:.8rem;opacity:.55;min-height:1.2em;text-align:center;padding:0 24px}
+        .sos-splash-retry{display:none;align-items:center;gap:8px;margin-top:4px;padding:8px 16px;border-radius:12px;border:1px solid rgba(127,127,127,.3);background:rgba(127,127,127,.14);color:inherit;font:inherit;font-size:.8rem;cursor:pointer}
+        #sos-splash.sos-slow .sos-splash-retry{display:inline-flex}
+        @keyframes sosBar{0%{transform:translateX(-100%)}100%{transform:translateX(350%)}}
+        @keyframes sosPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+        @media (prefers-reduced-motion:reduce){.sos-splash-logo,.sos-splash-bar::after{animation:none}}
+    </style>
+    <script>
+    /* Splash controller. script.js calls window.sosHideSplash() once the login screen or the
+       workspace is ready. Timers below keep the screen informative if loading is slow, and
+       guarantee the splash can never trap the user. */
+    (function () {
+        try {   /* avoid a dark flash for light-theme users (theme is also applied later by initApp) */
+            var t = localStorage.getItem('os_theme');
+            if (t) { try { t = JSON.parse(t); } catch (e) {} if (t === 'light') document.documentElement.setAttribute('data-theme', 'light'); }
+        } catch (e) {}
+        var done = false;
+        function sub(msg) { var el = document.getElementById('sos-splash-sub'); if (el && !done) el.textContent = msg; }
+        window.sosHideSplash = function () {
+            if (done) return; done = true;
+            var el = document.getElementById('sos-splash'); if (!el) return;
+            el.classList.add('sos-out');
+            setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 450);
+        };
+        setTimeout(function () { sub('Syncing your data\u2026'); }, 3000);
+        setTimeout(function () {
+            sub('Taking longer than usual. Check your connection.');
+            var el = document.getElementById('sos-splash'); if (el && !done) el.classList.add('sos-slow');
+        }, 8000);
+        setTimeout(function () { window.sosHideSplash(); }, 25000);
+    })();
+    </script>
     <!-- Resource hints — resolve DNS + open connections early for all CDN origins -->
-    <style id="p68af">#login-overlay>.relative.z-10:not(.p67-login-wrap){visibility:hidden!important}</style>
     <style id="p68af">#login-overlay>.relative.z-10:not(.p67-login-wrap):not(.p69-login-wrap){visibility:hidden!important}</style>
     <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
@@ -23,7 +66,7 @@
     <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" as="style">
     <!-- Preload main app script so it starts downloading as early as possible -->
     <link rel="modulepreload" href="script.js?v=3">
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.tailwindcss.com" defer></script>
     <script src="https://unpkg.com/@phosphor-icons/web" defer></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lora:wght@400;600&family=JetBrains+Mono:wght@400;600&family=Nunito:wght@400;600;700&family=Caveat:wght@400;700&display=swap" rel="stylesheet">
@@ -50,6 +93,14 @@
     </noscript>
 </head>
 <body class="flex h-screen w-screen">
+<!-- ===== SPLASH (removed by window.sosHideSplash) ===== -->
+<div id="sos-splash" role="status" aria-live="polite">
+    <div class="sos-splash-logo"><i class="fa-solid fa-graduation-cap"></i></div>
+    <div class="sos-splash-title">Student OS</div>
+    <div class="sos-splash-bar"></div>
+    <div class="sos-splash-sub" id="sos-splash-sub">Loading your workspace</div>
+    <button type="button" class="sos-splash-retry" onclick="location.reload()"><i class="fa-solid fa-rotate-right"></i> Reload</button>
+</div>
 <!-- ===== LOGIN OVERLAY ===== -->
 <div id="login-overlay" class="fixed inset-0 z-[999] flex items-center justify-center">
 

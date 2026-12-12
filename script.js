@@ -87,30 +87,18 @@ async function signInWithGoogle() {
 onAuthStateChanged(_auth, async function(user) {
     const overlay = document.getElementById('login-overlay');
 
-// ✅ REPLACE WITH
-if (!user) {
-    _uid = null;
-    if (overlay) overlay.classList.remove('hidden');
-    _setLoginLoading(false);
-    return;
-}
+    if (!user) {
+        _uid = null;
+        if (overlay) overlay.classList.remove('hidden');
+        _setLoginLoading(false);
+        if (window.sosHideSplash) window.sosHideSplash();   // login UI is ready, drop the splash
+        return;
+    }
 
-_uid = user.uid;
-
-    // Show loading spinner
-    if (overlay) overlay.innerHTML = `
-        <div class="absolute inset-0" style="background:var(--bg-color);"></div>
-        <div class="relative z-10 flex flex-col items-center gap-4">
-            <div class="w-16 h-16 rounded-2xl flex items-center justify-center"
-                 style="background:var(--accent);box-shadow:0 8px 24px rgba(59,130,246,0.4);">
-                <i class="ph-bold ph-student text-3xl text-white"></i>
-            </div>
-            <svg class="w-5 h-5 animate-spin" viewBox="0 0 24 24" fill="none"
-                 stroke="var(--accent)" stroke-width="2.5">
-                <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4"/>
-            </svg>
-            <p class="text-sm" style="color:var(--text-muted);">Loading your workspace…</p>
-        </div>`;
+    _uid = user.uid;
+    // The #sos-splash screen (index.html) stays up while the workspace loads.
+    // Do not overwrite the overlay's innerHTML here: that destroyed the login UI, so after
+    // signing out there was no login card left to show.
 
     try {
         const userRef = doc(_db, 'users', _uid);
@@ -163,7 +151,8 @@ _uid = user.uid;
     }
 
     if (overlay) overlay.classList.add('hidden');
-    initApp();
+    try { initApp(); }
+    finally { if (window.sosHideSplash) window.sosHideSplash(); }
 });
 
 async function signInWithEmail() {
@@ -333,69 +322,8 @@ function _clearLocalStorage() {
     }
 })();
 
-onAuthStateChanged(_auth, async function(user) {
-    const overlay = document.getElementById('login-overlay');
-
-    if (!user) {
-        _uid = null;
-        if (overlay) overlay.classList.remove('hidden');
-        _setLoginLoading(false);
-        return;
-    }
-
-    // User is signed in — show loading state
-    _uid = user.uid;
-    if (overlay) overlay.innerHTML = `
-        <div class="absolute inset-0" style="background:var(--bg-color);"></div>
-        <div class="relative z-10 flex flex-col items-center gap-4">
-            <div class="w-16 h-16 rounded-2xl flex items-center justify-center"
-                 style="background:var(--accent);box-shadow:0 8px 24px rgba(59,130,246,0.4);">
-                <i class="ph-bold ph-student text-3xl text-white"></i>
-            </div>
-            <svg class="w-5 h-5 animate-spin" viewBox="0 0 24 24" fill="none"
-                 stroke="var(--accent)" stroke-width="2.5">
-                <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4"/>
-            </svg>
-            <p class="text-sm" style="color:var(--text-muted);">Loading your workspace…</p>
-        </div>`;
-
-    try {
-        const userRef = doc(_db, 'users', _uid);
-        const snap    = await getDoc(userRef);
-
-        if (!snap.exists()) {
-            // Brand new user — check for localStorage data to migrate first
-            console.log('New user detected.');
-            const didMigrate = await migrateLocalToCloud(_uid);
-            if (!didMigrate) {
-                // No local data either — create blank defaults
-                const defaults = _defaultUserDoc();
-                await setDoc(userRef, defaults);
-                DB._hydrate(defaults);
-            } else {
-                // Migration wrote the data — re-fetch it
-                const fresh = await getDoc(userRef);
-                DB._hydrate(fresh.exists() ? fresh.data() : {});
-            }
-        } else {
-            // Returning user — but still check for unsynced local data
-            if (!snap.data()._migratedFromLocal) {
-                await migrateLocalToCloud(_uid);
-                const fresh = await getDoc(userRef);
-                DB._hydrate(fresh.exists() ? fresh.data() : snap.data());
-            } else {
-                DB._hydrate(snap.data());
-            }
-        }
-
-    } catch(e) {
-        console.error('Firestore bootstrap failed:', e);
-        DB._hydrate({});
-    }
-
-    if (overlay) overlay.classList.add('hidden');
-    initApp();
-});
+// NOTE: a second, duplicate onAuthStateChanged handler used to live here. It booted the app a
+// second time and called migrateLocalToCloud(), which is not defined anywhere. Removed.
 
 async function logOut() {
     try {
@@ -1247,7 +1175,10 @@ function updateDashWidgets() {
     if (statDecks) statDecks.innerText = decks.length;
     var studyStats = DB.get('os_study_stats', { today: 0, bestStreak: 0 });
     var sct = document.getElementById('stat-cards-today');
-    if (sct) sct.innerText = studyStats.today || 0;
+    /* The dashboard row is labelled "Total Cards": show the real total across all decks.
+       (It used to show cards studied today, which a later patch then overwrote, so it flickered.) */
+    var totalCards = decks.reduce(function(sum, d) { return sum + ((d && d.cards) ? d.cards.length : 0); }, 0);
+    if (sct) sct.innerText = totalCards;
     var sbs = document.getElementById('stat-best-streak');
     if (sbs) sbs.innerText = studyStats.bestStreak || streak.count;
 

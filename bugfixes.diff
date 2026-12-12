@@ -1,0 +1,480 @@
+--- a/index.html	2026-12-11 19:30:06.539432000 +0000
++++ b/index.html	2026-12-11 19:40:22.325343070 +0000
+@@ -4,8 +4,51 @@
+     <meta charset="UTF-8">
+     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+     <title>Student OS</title>
++    <!-- Splash: inline critical CSS so it paints before any external CSS/JS is needed -->
++    <style id="sos-splash-css">
++        #sos-splash{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
++            background:radial-gradient(circle at 30% 20%,rgba(59,130,246,.18),transparent 55%),radial-gradient(circle at 80% 80%,rgba(236,72,153,.12),transparent 50%),#09090b;
++            color:#fff;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;transition:opacity .35s ease,visibility .35s}
++        html[data-theme="light"] #sos-splash{background:radial-gradient(circle at 30% 20%,rgba(59,130,246,.12),transparent 55%),radial-gradient(circle at 80% 80%,rgba(236,72,153,.08),transparent 50%),#f2f2f7;color:#1c1c1e}
++        #sos-splash.sos-out{opacity:0;visibility:hidden;pointer-events:none}
++        .sos-splash-logo{width:64px;height:64px;border-radius:18px;background:#3b82f6;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 28px rgba(59,130,246,.45);animation:sosPulse 2s ease-in-out infinite}
++        .sos-splash-logo i{font-size:1.9rem;color:#fff}
++        .sos-splash-title{font-size:1.4rem;font-weight:700;letter-spacing:-.02em}
++        .sos-splash-bar{width:180px;height:3px;border-radius:99px;background:rgba(127,127,127,.22);overflow:hidden}
++        .sos-splash-bar::after{content:"";display:block;height:100%;width:40%;border-radius:99px;background:#3b82f6;animation:sosBar 1.2s ease-in-out infinite}
++        .sos-splash-sub{font-size:.8rem;opacity:.55;min-height:1.2em;text-align:center;padding:0 24px}
++        .sos-splash-retry{display:none;align-items:center;gap:8px;margin-top:4px;padding:8px 16px;border-radius:12px;border:1px solid rgba(127,127,127,.3);background:rgba(127,127,127,.14);color:inherit;font:inherit;font-size:.8rem;cursor:pointer}
++        #sos-splash.sos-slow .sos-splash-retry{display:inline-flex}
++        @keyframes sosBar{0%{transform:translateX(-100%)}100%{transform:translateX(350%)}}
++        @keyframes sosPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
++        @media (prefers-reduced-motion:reduce){.sos-splash-logo,.sos-splash-bar::after{animation:none}}
++    </style>
++    <script>
++    /* Splash controller. script.js calls window.sosHideSplash() once the login screen or the
++       workspace is ready. Timers below keep the screen informative if loading is slow, and
++       guarantee the splash can never trap the user. */
++    (function () {
++        try {   /* avoid a dark flash for light-theme users (theme is also applied later by initApp) */
++            var t = localStorage.getItem('os_theme');
++            if (t) { try { t = JSON.parse(t); } catch (e) {} if (t === 'light') document.documentElement.setAttribute('data-theme', 'light'); }
++        } catch (e) {}
++        var done = false;
++        function sub(msg) { var el = document.getElementById('sos-splash-sub'); if (el && !done) el.textContent = msg; }
++        window.sosHideSplash = function () {
++            if (done) return; done = true;
++            var el = document.getElementById('sos-splash'); if (!el) return;
++            el.classList.add('sos-out');
++            setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 450);
++        };
++        setTimeout(function () { sub('Syncing your data\u2026'); }, 3000);
++        setTimeout(function () {
++            sub('Taking longer than usual. Check your connection.');
++            var el = document.getElementById('sos-splash'); if (el && !done) el.classList.add('sos-slow');
++        }, 8000);
++        setTimeout(function () { window.sosHideSplash(); }, 25000);
++    })();
++    </script>
+     <!-- Resource hints — resolve DNS + open connections early for all CDN origins -->
+-    <style id="p68af">#login-overlay>.relative.z-10:not(.p67-login-wrap){visibility:hidden!important}</style>
+     <style id="p68af">#login-overlay>.relative.z-10:not(.p67-login-wrap):not(.p69-login-wrap){visibility:hidden!important}</style>
+     <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
+     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+@@ -23,7 +66,7 @@
+     <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" as="style">
+     <!-- Preload main app script so it starts downloading as early as possible -->
+     <link rel="modulepreload" href="script.js?v=3">
+-    <script src="https://cdn.tailwindcss.com"></script>
++    <script src="https://cdn.tailwindcss.com" defer></script>
+     <script src="https://unpkg.com/@phosphor-icons/web" defer></script>
+     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lora:wght@400;600&family=JetBrains+Mono:wght@400;600&family=Nunito:wght@400;600;700&family=Caveat:wght@400;700&display=swap" rel="stylesheet">
+@@ -50,6 +93,14 @@
+     </noscript>
+ </head>
+ <body class="flex h-screen w-screen">
++<!-- ===== SPLASH (removed by window.sosHideSplash) ===== -->
++<div id="sos-splash" role="status" aria-live="polite">
++    <div class="sos-splash-logo"><i class="fa-solid fa-graduation-cap"></i></div>
++    <div class="sos-splash-title">Student OS</div>
++    <div class="sos-splash-bar"></div>
++    <div class="sos-splash-sub" id="sos-splash-sub">Loading your workspace</div>
++    <button type="button" class="sos-splash-retry" onclick="location.reload()"><i class="fa-solid fa-rotate-right"></i> Reload</button>
++</div>
+ <!-- ===== LOGIN OVERLAY ===== -->
+ <div id="login-overlay" class="fixed inset-0 z-[999] flex items-center justify-center">
+ 
+--- a/script.js	2026-12-11 19:30:06.728524000 +0000
++++ b/script.js	2026-12-11 19:42:27.211315664 +0000
+@@ -87,30 +87,18 @@
+ onAuthStateChanged(_auth, async function(user) {
+     const overlay = document.getElementById('login-overlay');
+ 
+-// ✅ REPLACE WITH
+-if (!user) {
+-    _uid = null;
+-    if (overlay) overlay.classList.remove('hidden');
+-    _setLoginLoading(false);
+-    return;
+-}
+-
+-_uid = user.uid;
+-
+-    // Show loading spinner
+-    if (overlay) overlay.innerHTML = `
+-        <div class="absolute inset-0" style="background:var(--bg-color);"></div>
+-        <div class="relative z-10 flex flex-col items-center gap-4">
+-            <div class="w-16 h-16 rounded-2xl flex items-center justify-center"
+-                 style="background:var(--accent);box-shadow:0 8px 24px rgba(59,130,246,0.4);">
+-                <i class="ph-bold ph-student text-3xl text-white"></i>
+-            </div>
+-            <svg class="w-5 h-5 animate-spin" viewBox="0 0 24 24" fill="none"
+-                 stroke="var(--accent)" stroke-width="2.5">
+-                <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4"/>
+-            </svg>
+-            <p class="text-sm" style="color:var(--text-muted);">Loading your workspace…</p>
+-        </div>`;
++    if (!user) {
++        _uid = null;
++        if (overlay) overlay.classList.remove('hidden');
++        _setLoginLoading(false);
++        if (window.sosHideSplash) window.sosHideSplash();   // login UI is ready, drop the splash
++        return;
++    }
++
++    _uid = user.uid;
++    // The #sos-splash screen (index.html) stays up while the workspace loads.
++    // Do not overwrite the overlay's innerHTML here: that destroyed the login UI, so after
++    // signing out there was no login card left to show.
+ 
+     try {
+         const userRef = doc(_db, 'users', _uid);
+@@ -163,7 +151,8 @@
+     }
+ 
+     if (overlay) overlay.classList.add('hidden');
+-    initApp();
++    try { initApp(); }
++    finally { if (window.sosHideSplash) window.sosHideSplash(); }
+ });
+ 
+ async function signInWithEmail() {
+@@ -333,69 +322,8 @@
+     }
+ })();
+ 
+-onAuthStateChanged(_auth, async function(user) {
+-    const overlay = document.getElementById('login-overlay');
+-
+-    if (!user) {
+-        _uid = null;
+-        if (overlay) overlay.classList.remove('hidden');
+-        _setLoginLoading(false);
+-        return;
+-    }
+-
+-    // User is signed in — show loading state
+-    _uid = user.uid;
+-    if (overlay) overlay.innerHTML = `
+-        <div class="absolute inset-0" style="background:var(--bg-color);"></div>
+-        <div class="relative z-10 flex flex-col items-center gap-4">
+-            <div class="w-16 h-16 rounded-2xl flex items-center justify-center"
+-                 style="background:var(--accent);box-shadow:0 8px 24px rgba(59,130,246,0.4);">
+-                <i class="ph-bold ph-student text-3xl text-white"></i>
+-            </div>
+-            <svg class="w-5 h-5 animate-spin" viewBox="0 0 24 24" fill="none"
+-                 stroke="var(--accent)" stroke-width="2.5">
+-                <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4"/>
+-            </svg>
+-            <p class="text-sm" style="color:var(--text-muted);">Loading your workspace…</p>
+-        </div>`;
+-
+-    try {
+-        const userRef = doc(_db, 'users', _uid);
+-        const snap    = await getDoc(userRef);
+-
+-        if (!snap.exists()) {
+-            // Brand new user — check for localStorage data to migrate first
+-            console.log('New user detected.');
+-            const didMigrate = await migrateLocalToCloud(_uid);
+-            if (!didMigrate) {
+-                // No local data either — create blank defaults
+-                const defaults = _defaultUserDoc();
+-                await setDoc(userRef, defaults);
+-                DB._hydrate(defaults);
+-            } else {
+-                // Migration wrote the data — re-fetch it
+-                const fresh = await getDoc(userRef);
+-                DB._hydrate(fresh.exists() ? fresh.data() : {});
+-            }
+-        } else {
+-            // Returning user — but still check for unsynced local data
+-            if (!snap.data()._migratedFromLocal) {
+-                await migrateLocalToCloud(_uid);
+-                const fresh = await getDoc(userRef);
+-                DB._hydrate(fresh.exists() ? fresh.data() : snap.data());
+-            } else {
+-                DB._hydrate(snap.data());
+-            }
+-        }
+-
+-    } catch(e) {
+-        console.error('Firestore bootstrap failed:', e);
+-        DB._hydrate({});
+-    }
+-
+-    if (overlay) overlay.classList.add('hidden');
+-    initApp();
+-});
++// NOTE: a second, duplicate onAuthStateChanged handler used to live here. It booted the app a
++// second time and called migrateLocalToCloud(), which is not defined anywhere. Removed.
+ 
+ async function logOut() {
+     try {
+@@ -1247,7 +1175,10 @@
+     if (statDecks) statDecks.innerText = decks.length;
+     var studyStats = DB.get('os_study_stats', { today: 0, bestStreak: 0 });
+     var sct = document.getElementById('stat-cards-today');
+-    if (sct) sct.innerText = studyStats.today || 0;
++    /* The dashboard row is labelled "Total Cards": show the real total across all decks.
++       (It used to show cards studied today, which a later patch then overwrote, so it flickered.) */
++    var totalCards = decks.reduce(function(sum, d) { return sum + ((d && d.cards) ? d.cards.length : 0); }, 0);
++    if (sct) sct.innerText = totalCards;
+     var sbs = document.getElementById('stat-best-streak');
+     if (sbs) sbs.innerText = studyStats.bestStreak || streak.count;
+ 
+--- a/ai-login-community.js	2026-12-11 19:31:49.371698000 +0000
++++ b/ai-login-community.js	2026-12-11 19:42:27.208260679 +0000
+@@ -686,6 +686,11 @@
+         var fv = document.getElementById('view-focus');
+         if (!fv) return false;
+ 
++        /* The built-in panel (#pomo-settings-panel) already opens through togglePomoSettings() in
++           script.js (.open class). This patch used to grab the real Settings button and replace its
++           handler with a 'hidden'-class toggle that never opens it. Leave the built-in one alone. */
++        if (document.getElementById('pomo-settings-panel')) return true;
++
+         /* Locate the settings panel — patches10 uses p10-pomo-settings-panel
+            but names differ across versions, so we try several selectors. */
+         var panel =
+@@ -759,29 +764,73 @@
+     }
+ 
+     function _applyBrushForBg(bgColor) {
+-        if (!bgColor || !bgColor.match(/^#[0-9a-fA-F]{3,6}$/)) return;
+-        var brush = _hexLightness(bgColor) > 0.5 ? '#1a1a1a' : '#f5f5f5';
+-        if (typeof window.wbSetPenColor === 'function')   window.wbSetPenColor(brush);
+-        else if (typeof window.wbSetColor === 'function') window.wbSetColor(brush);
+-        else if (typeof window.wbColor !== 'undefined')   window.wbColor = brush;
++        if (!bgColor || !/^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/.test(bgColor)) return;
++        var bgL   = _hexLightness(bgColor);
++        var pen   = window._sosPenColor || '#ffffff';
++        var penL  = _hexLightness(pen);
++        var h = pen.replace('#', '');
++        if (h.length === 3) h = h.split('').map(function (c) { return c + c; }).join('');
++        var ch = [0, 2, 4].map(function (i) { return parseInt(h.slice(i, i + 2), 16) / 255; });
++        var neutral = (Math.max.apply(null, ch) - Math.min.apply(null, ch)) < 0.12;   /* black/white/grey pen */
++        /* Switch neutral pens always, and any pen that would be hard to see; keep deliberate colours. */
++        if (!neutral && Math.abs(bgL - penL) >= 0.35) return;
++        var brush = bgL > 0.5 ? '#1a1a1a' : '#ffffff';
++        if (pen.toLowerCase() === brush) return;
++        if (typeof window.setPenColor === 'function') window.setPenColor(brush);
+         document.querySelectorAll('#wb-pen-color, .p62-wb-pen-picker, #p62-wb-pen-picker, [id*="wb-pen-color"]')
+-            .forEach(function (p) { if (p.type === 'color') p.value = brush; });
++            .forEach(function (el) { if (el.type === 'color') el.value = brush; });
+         _dbSet('os_wb_pen_color', brush);
+     }
+ 
++    /* Colour of the board as drawn (top-left pixel), or null if it can't be read */
++    function _sosBoardBg() {
++        try {
++            var cv = document.querySelector('#view-whiteboard canvas');
++            var d  = cv && cv.getContext('2d').getImageData(2, 2, 1, 1).data;
++            if (!d || d[3] === 0) return null;
++            return '#' + [d[0], d[1], d[2]].map(function (n) { return ('0' + n.toString(16)).slice(-2); }).join('');
++        } catch (_) { return null; }
++    }
++
++    /* Remember the current pen colour (the real variable lives in script.js's module scope) */
++    _wait(function () {
++        if (typeof window.setPenColor !== 'function') return false;
++        if (window._sosPenHooked) return true;
++        window._sosPenHooked = true;
++        var _origPen = window.setPenColor;
++        window.setPenColor = function (c) { window._sosPenColor = c; return _origPen.apply(this, arguments); };
++        return true;
++    }, 400, 20000);
++
++    /* The whiteboard's own background buttons call setWbBg(); the old hook only watched the
++       separate "default background" setting, so the brush never changed. */
++    _wait(function () {
++        if (typeof window.setWbBg !== 'function') return false;
++        if (window._sosWbBgHooked) return true;
++        window._sosWbBgHooked = true;
++        var _origBg = window.setWbBg;
++        window.setWbBg = function (color) {
++            var r = _origBg.apply(this, arguments);
++            _applyBrushForBg(color);
++            return r;
++        };
++        return true;
++    }, 400, 20000);
++
++    /* Default-background setting in Settings */
+     _wait(function () {
+         if (typeof window._setWbDefaultBg !== 'function') return false;
+         if (window._p67wbBgHooked) return true;
+         window._p67wbBgHooked = true;
+-        var _origBg = window._setWbDefaultBg;
++        var _origDef = window._setWbDefaultBg;
+         window._setWbDefaultBg = function (color) {
+-            _origBg.apply(this, arguments);
++            _origDef.apply(this, arguments);
+             setTimeout(function () { _applyBrushForBg(color); }, 60);
+         };
+         return true;
+     }, 400, 20000);
+ 
+-    /* Apply on whiteboard open */
++    /* When the whiteboard opens, match the pen to the board that is actually showing */
+     _wait(function () {
+         if (typeof window.switchTab !== 'function') return false;
+         if (window._p67wbTabHooked) return true;
+@@ -790,7 +839,7 @@
+         window.switchTab = function (tab) {
+             _origTab.apply(this, arguments);
+             if (tab === 'whiteboard')
+-                setTimeout(function () { _applyBrushForBg(_db('os_wb_default_bg', '#1a1a1a')); }, 300);
++                setTimeout(function () { _applyBrushForBg(_sosBoardBg() || _db('os_wb_default_bg', '#1a1a1a')); }, 300);
+         };
+         return true;
+     }, 400, 20000);
+@@ -1484,7 +1533,7 @@
+         if (document.getElementById('p68-af')) return;
+         var s = document.createElement('style');
+         s.id          = 'p68-af';
+-        s.textContent = '#login-overlay>.relative.z-10:not(.p67-login-wrap){visibility:hidden!important;pointer-events:none!important}';
++        s.textContent = '#login-overlay>.relative.z-10:not(.p67-login-wrap):not(.p69-login-wrap){visibility:hidden!important;pointer-events:none!important}';
+         (document.head || document.documentElement).insertBefore(s, document.head.firstChild);
+     })();
+ 
+@@ -1934,7 +1983,7 @@
+        then fades it out once initApp fires or the login overlay appears.
+        ================================================================ */
+     (function _p69splash() {
+-        if (document.getElementById('p69-splash')) return;
++        if (document.getElementById('p69-splash') || document.getElementById('sos-splash')) return;
+         var el = document.createElement('div');
+         el.id = 'p69-splash';
+         /* Inline critical styles so it shows before the CSS file loads */
+@@ -2663,8 +2712,9 @@
+     s.id = 'p70-login-fix';
+     s.textContent = [
+         /* Un-hide whatever wrapper patches67 or 69 injected */
+-        '#login-overlay>.p67-login-wrap{display:flex!important;visibility:visible!important}',
+-        '#login-overlay>.p69-login-wrap{display:flex!important;visibility:visible!important}',
++        /* html prefix + 3 classes beats the p68 anti-flash rules (specificity 1,3,0) */
++        'html #login-overlay>.relative.z-10.p67-login-wrap{display:flex!important;visibility:visible!important;pointer-events:auto!important}',
++        'html #login-overlay>.relative.z-10.p69-login-wrap{display:flex!important;visibility:visible!important;pointer-events:auto!important}',
+         /* The old single card stays hidden */
+         '#login-overlay>.relative.z-10:not(.p67-login-wrap):not(.p69-login-wrap){display:none!important}',
+     ].join('');
+--- a/ai-login-community.css	2026-12-11 19:30:50.997736000 +0000
++++ b/ai-login-community.css	2026-12-12 09:12:33.298170475 +0000
+@@ -169,12 +169,12 @@
+    ================================================================ */
+ 
+ [data-theme="light"] {
+-    --bg-color:     #edf0f5 !important;
+-    --glass-panel:  rgba(255,255,255,.88) !important;
+-    --glass-hover:  rgba(0,0,0,.05)       !important;
+-    --glass-border: rgba(0,0,0,.1)        !important;
+-    --text-main:    #111827               !important;
+-    --text-muted:   #4b5563               !important;
++    --bg-color:     #e6e9ef !important;                 /* softer, slightly cooler grey (was #edf0f5) */
++    --glass-panel:  rgba(255,255,255,.62) !important;   /* less glaring panels (was .88) */
++    --glass-hover:  rgba(20,24,35,.06)    !important;
++    --glass-border: rgba(20,24,35,.12)    !important;
++    --text-main:    #1f2430               !important;   /* off-black instead of #111827 */
++    --text-muted:   #5a6372               !important;
+ }
+ 
+ /* Ensure text is readable inside any card/modal in light mode */
+@@ -1240,7 +1240,7 @@
+ /* Select elements */
+ select {
+     background:    var(--glass-hover)   !important;
+-    border:        1px solid var(--glass-border) !important;
++    border:        1px solid var(--glass-border-color) !important;
+     border-radius: var(--r-md)          !important;
+     color:         var(--text-main)     !important;
+     font-family:   inherit              !important;
+@@ -2803,3 +2803,70 @@
+ }
+ 
+ [data-theme="light"] .p70-qr-img { box-shadow: 0 2px 8px rgba(0,0,0,.12); }
++
++
++/* ================================================================
++   BUG FIXES: native menus / dropdowns, selects, softer light theme
++   ================================================================ */
++
++/* Tell the browser which scheme the page uses. Without this, native select popups, colour
++   pickers, date pickers and scrollbars are drawn in LIGHT mode inside the dark theme (white
++   menus, white-on-white text). */
++:root                { color-scheme: dark;  --glass-border-color: rgba(255,255,255,.12); }
++[data-theme="light"] { color-scheme: light; --glass-border-color: rgba(20,24,35,.14); }
++
++/* Dropdown lists follow the theme in both modes */
++select option,
++select optgroup {
++    background-color: var(--bg-color) !important;
++    color:            var(--text-main) !important;
++}
++[data-theme="light"] select option,
++[data-theme="light"] select optgroup {
++    background-color: #f1f3f7 !important;
++    color:            #1f2430 !important;
++}
++
++/* Settings dropdowns get a visible border (the old rule produced an invalid declaration) */
++select.p10-select, select.p48-select, select.p46-select {
++    border: 1px solid var(--glass-border-color) !important;
++    min-width: 8.5rem;
++    color: var(--text-main) !important;
++}
++
++/* Softer light-theme form controls (were near-pure white, .9 to .92 alpha) */
++[data-theme="light"] .bare-input,
++[data-theme="light"] input:not([type="color"]):not([type="range"]):not([type="checkbox"]):not([type="radio"]),
++[data-theme="light"] textarea,
++[data-theme="light"] select,
++[data-theme="light"] .p10-input,
++[data-theme="light"] .p10-select,
++[data-theme="light"] .p10-textarea {
++    background:   rgba(255,255,255,.7) !important;
++    border-color: rgba(20,24,35,.14)   !important;
++    color:        #1f2430              !important;
++}
++
++/* Softer light-theme surfaces. early-ui.css and others hard-code near-opaque white
++   (.85 to .98) on these, which overrides --glass-panel and looks glaring. */
++[data-theme="light"] .min-card,
++[data-theme="light"] .widget-item,
++[data-theme="light"] .task-item,
++[data-theme="light"] .flashcard,
++[data-theme="light"] .formula-card,
++[data-theme="light"] .p10-section,
++[data-theme="light"] .p10-stat-card,
++[data-theme="light"] .forum-post-card,
++[data-theme="light"] .forum-reply-card,
++[data-theme="light"] #ft-post-view,
++[data-theme="light"] #forum-new-panel,
++[data-theme="light"] .notes-toolbar {
++    background: rgba(255,255,255,.58) !important;
++}
++[data-theme="light"] .min-card:hover,
++[data-theme="light"] .task-item:hover,
++[data-theme="light"] .forum-post-card:hover {
++    background: rgba(255,255,255,.78) !important;
++}
++[data-theme="light"] nav { background: rgba(255,255,255,.62) !important; }
++[data-theme="light"] .modal-panel { background: #f3f5f9 !important; }
+--- a/sw.js	2026-12-11 19:30:06.534774000 +0000
++++ b/sw.js	2026-12-12 09:12:58.985446929 +0000
+@@ -3,7 +3,7 @@
+    Handles: offline caching, push notifications, background sync
+    ================================================================ */
+ 
+-const CACHE     = 'studentos-v14';
++const CACHE     = 'studentos-v15';
+ const ICON      = './icon.png';
+ 
+ /* Trusted CDN origins whose CORS responses we cache */
+--- a/ARCHITECTURE.md	2026-12-11 19:31:03.475580000 +0000
++++ b/ARCHITECTURE.md	2026-12-12 09:12:58.999003117 +0000
+@@ -75,3 +75,11 @@
+ - `config/moderation` — moderation configuration document, including banned words.
+ - `feedback/{feedbackId}` — user feedback submissions.
+ - `publicDecks/{deckId}` — community-shared flashcard decks and voting data.
++
++## Startup, splash and login (notes)
++
++- `index.html` contains a static splash (`#sos-splash`) with inline critical CSS and a tiny inline controller that defines `window.sosHideSplash()`. `script.js` calls it from the single `onAuthStateChanged` handler: when auth resolves to "signed out" (login card ready) and after `initApp()` for signed-in users. Timers show a "taking longer" hint at 8s (with a Reload button) and force-hide at 25s. The older JS-created splash in `js/ai-login-community.js` (`#p69-splash`) skips itself when `#sos-splash` exists.
++- The Tailwind CDN script is `defer`red so it no longer blocks first paint.
++- There must be exactly one `onAuthStateChanged` handler in `script.js`. The handler must not overwrite `#login-overlay`'s innerHTML (it holds the login UI needed after sign-out).
++- Login visibility: the original card is hidden via head styles and replaced by `.p67-login-wrap` / `.p69-login-wrap` from `js/ai-login-community.js`. Any rule that hides `#login-overlay > .relative.z-10` must exclude both wrap classes (the p70 override uses `html #login-overlay>.relative.z-10.p69-login-wrap` to out-rank them).
++- Theme: `color-scheme` is declared at the end of `css/ai-login-community.css` (dark on `:root`, light on `[data-theme="light"]`) so native menus follow the theme. `--glass-border` is a full `1px solid ...` shorthand in dark but a bare colour in light (`css/ai-login-community.css` light block); use `--glass-border-color` when you need the colour alone.
