@@ -1,6 +1,6 @@
 // ===== FIREBASE IMPORTS =====
 import { initializeApp }                              from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getAuth, GoogleAuthProvider,
+import { getAuth, GoogleAuthProvider, GithubAuthProvider,
          signInWithPopup, signInWithRedirect, getRedirectResult,
          signInWithEmailAndPassword, createUserWithEmailAndPassword,
          sendPasswordResetEmail, sendEmailVerification,
@@ -84,6 +84,56 @@ async function signInWithGoogle() {
     }
 }
 
+// ===== FIRST-RUN ONBOARDING GATE =====
+// The "done" flag lives in localStorage (so guests are not asked on every visit) and in the cloud
+// document (so a signed-in user who finished on another device is not asked again).
+function _sosOnboardingNeeded() {
+    try { if (localStorage.getItem('sos_onboarding_done') === '1') return false; } catch (e) {}
+    if (DB.get('os_onboarding_complete', false)) {
+        try { localStorage.setItem('sos_onboarding_done', '1'); } catch (e) {}
+        return false;
+    }
+    return true;
+}
+window.sosOnboardingNeeded = _sosOnboardingNeeded;
+window.sosIsSignedIn = function () { return !!_uid; };
+
+// Called once the workspace is ready. If onboarding is needed it is put on screen BEFORE the splash
+// fades, so a new user never sees the dashboard first. The onboarding code lives in the last script
+// to load, so wait for it (the splash stays up meanwhile; its own timer is the safety net).
+let _sosRevealTries = 0;
+function _sosReveal() {
+    if (_sosOnboardingNeeded()) {
+        if (typeof window.sosStartOnboarding === 'function') {
+            window.sosStartOnboarding();
+        } else if (_sosRevealTries++ < 400) {
+            setTimeout(_sosReveal, 50);
+            return;
+        }
+    }
+    if (window.sosHideSplash) window.sosHideSplash();
+}
+
+// GitHub sign-in. Must use THIS module's _auth (firebase 10.12.0): a dynamic import of another
+// firebase-auth version has its own empty app registry and getAuth() throws "No Firebase App".
+async function signInWithGitHub() {
+    const provider = new GithubAuthProvider();
+    provider.addScope('user:email');
+    try {
+        await signInWithPopup(_auth, provider);          // onAuthStateChanged boots the app next
+    } catch (e) {
+        if (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request') return;
+        if (e.code === 'auth/popup-blocked') {
+            await signInWithRedirect(_auth, provider);   // leaves the page; getRedirectResult below handles the return
+            return;
+        }
+        const err = new Error(_friendlyAuthError(e.code) || e.message);
+        err.code = e.code;
+        throw err;
+    }
+}
+window.signInWithGitHub = signInWithGitHub;
+
 onAuthStateChanged(_auth, async function(user) {
     const overlay = document.getElementById('login-overlay');
 
@@ -112,13 +162,13 @@ onAuthStateChanged(_auth, async function(user) {
                 localData._migratedFromLocal = true;
                 localData._migratedAt = new Date().toISOString();
                 await setDoc(userRef, localData);
-                DB._hydrate(localData);           // ✅ hydrate from memory, no 3rd fetch
+                DB._hydrate(localData);           // hydrate from memory, no 3rd fetch
                 _clearLocalStorage();
-                console.log('✅ Migrated localStorage → Firestore');
+                console.log('Migrated localStorage → Firestore');
             } else {
                 const defaults = _defaultUserDoc();
                 await setDoc(userRef, defaults);
-                DB._hydrate(defaults);            // ✅ hydrate from memory, no 3rd fetch
+                DB._hydrate(defaults);            // hydrate from memory, no 3rd fetch
             }
         } else {
             const data = snap.data();
@@ -131,9 +181,9 @@ onAuthStateChanged(_auth, async function(user) {
                     merged._migratedFromLocal = true;
                     merged._migratedAt = new Date().toISOString();
                     await setDoc(userRef, merged, { merge: true });
-                    DB._hydrate(merged);          // ✅ hydrate from memory, no 3rd fetch
+                    DB._hydrate(merged);          // hydrate from memory, no 3rd fetch
                     _clearLocalStorage();
-                    console.log('✅ Merged localStorage into existing Firestore doc');
+                    console.log('Merged localStorage into existing Firestore doc');
                 } else {
                     // No local data, just mark as checked so we never run this branch again
                     await setDoc(userRef, { _migratedFromLocal: true }, { merge: true });
@@ -152,7 +202,7 @@ onAuthStateChanged(_auth, async function(user) {
 
     if (overlay) overlay.classList.add('hidden');
     try { initApp(); }
-    finally { if (window.sosHideSplash) window.sosHideSplash(); }
+    finally { _sosReveal(); }
 });
 
 async function signInWithEmail() {
@@ -241,6 +291,10 @@ function _friendlyAuthError(code) {
         'auth/popup-closed-by-user':   'Sign-in cancelled.',
         'auth/network-request-failed': 'Network error. Check your connection.',
         'auth/too-many-requests':      'Too many attempts. Try again later.',
+        'auth/account-exists-with-different-credential': 'An account with this email already exists using a different sign-in method (for example Google). Sign in with that method instead.',
+        'auth/operation-not-allowed':  'This sign-in method is not enabled yet. Turn on the provider in the Firebase console.',
+        'auth/unauthorized-domain':    'This website address is not authorised for sign-in. Add it under Firebase Authentication > Settings > Authorised domains.',
+        'auth/popup-blocked':          'Your browser blocked the sign-in pop-up. Allow pop-ups for this site and try again.',
     };
     return map[code] || 'Something went wrong. Please try again.';
 }
@@ -342,7 +396,8 @@ function initApp() {
     studentName   = DB.get('os_name',         '');
     currentTheme  = DB.get('os_theme',        'dark');
     streak        = DB.get('os_streak',       { count: 0, lastDate: '' });
-    profileData   = DB.get('os_profile',      { type: 'emoji', emoji: '🎓', bg: '#3b82f6' });
+    profileData   = sosNormalizeProfile(DB.get('os_profile', { type: 'emoji', emoji: '__fa:fa-solid fa-graduation-cap', bg: '#3b82f6' }));
+    DB.set('os_profile', profileData);   // persists the emoji-to-icon migration (no-op if unchanged)
     quickLinks    = DB.get('os_links',        []);
     goals         = DB.get('os_goals',        []);
     tasks         = DB.get('os_tasks',        []);
@@ -447,7 +502,7 @@ var currentLang   = 'en';
 var studentName   = '';
 var currentTheme  = 'dark';
 var streak        = { count: 0, lastDate: '' };
-var profileData   = { type: 'emoji', emoji: '🎓', bg: '#3b82f6' };
+var profileData   = { type: 'emoji', emoji: '__fa:fa-solid fa-graduation-cap', bg: '#3b82f6' };
 var quickLinks    = [];
 var goals         = [];
 var tasks         = [];
@@ -520,7 +575,7 @@ function updateGreeting() {
     var greet = h < 12 ? 'Good Morning' : h < 17 ? 'Good Afternoon' : 'Good Evening';
     if (currentLang === 'nl') greet = h < 12 ? 'Goedemorgen' : h < 17 ? 'Goedemiddag' : 'Goedenavond';
     var el = document.getElementById('dash-greeting');
-    if (el) el.innerText = greet + (studentName ? ', ' + studentName : '') + ' 👋';
+    if (el) el.innerText = greet + (studentName ? ', ' + studentName : '') + '';
 }
 (function() {
     var ni = document.getElementById('student-name-input');
@@ -563,6 +618,11 @@ function toggleTheme() {
     DB.set('os_theme', currentTheme); applyTheme();
 }
 applyTheme();
+function setThemeMode(mode) {
+    currentTheme = (mode === 'light') ? 'light' : 'dark';
+    DB.set('os_theme', currentTheme); applyTheme();
+}
+window.setThemeMode = setThemeMode;
 
 function setAccent(c) {
     document.documentElement.style.setProperty('--accent', c);
@@ -589,8 +649,215 @@ function setBg(c) {
 }
 (function() { var bg = DB.get('os_bg_color', ''); if (bg) setBg(bg); })();
 
+// ===== ICON HELPERS: Font Awesome replaces emoji =====
+// Old data (saved avatars, deck icons) may still hold emoji characters. They are written as \u{...}
+// escapes so the source stays emoji-free, and are mapped to icons at render time.
+var SOS_LEGACY_ICON = {
+    '\u{2328}':'keyboard',
+    '\u{23F0}':'clock',
+    '\u{2600}':'sun',
+    '\u{2601}':'cloud',
+    '\u{2615}':'mug-hot',
+    '\u{2697}':'flask',
+    '\u{269B}':'atom',
+    '\u{26A0}':'triangle-exclamation',
+    '\u{26A1}':'bolt',
+    '\u{26C5}':'cloud-sun',
+    '\u{26C8}':'cloud-bolt',
+    '\u{26E9}':'torii-gate',
+    '\u{26F5}':'sailboat',
+    '\u{2705}':'circle-check',
+    '\u{2708}':'plane',
+    '\u{270C}':'hand-peace',
+    '\u{270F}':'pencil',
+    '\u{2728}':'wand-magic-sparkles',
+    '\u{2744}':'snowflake',
+    '\u{274C}':'circle-xmark',
+    '\u{2764}':'heart',
+    '\u{2B50}':'star',
+    '\u{1F303}':'city',
+    '\u{1F308}':'rainbow',
+    '\u{1F309}':'bridge',
+    '\u{1F30A}':'water',
+    '\u{1F30D}':'earth-europe',
+    '\u{1F319}':'moon',
+    '\u{1F31F}':'star',
+    '\u{1F321}':'temperature-half',
+    '\u{1F324}':'cloud-sun',
+    '\u{1F326}':'cloud-sun-rain',
+    '\u{1F327}':'cloud-rain',
+    '\u{1F328}':'snowflake',
+    '\u{1F32B}':'smog',
+    '\u{1F331}':'seedling',
+    '\u{1F334}':'tree',
+    '\u{1F335}':'leaf',
+    '\u{1F337}':'spa',
+    '\u{1F338}':'spa',
+    '\u{1F339}':'spa',
+    '\u{1F33A}':'spa',
+    '\u{1F33B}':'sun',
+    '\u{1F33F}':'leaf',
+    '\u{1F340}':'clover',
+    '\u{1F345}':'stopwatch',
+    '\u{1F347}':'apple-whole',
+    '\u{1F34A}':'lemon',
+    '\u{1F34B}':'lemon',
+    '\u{1F34E}':'apple-whole',
+    '\u{1F353}':'apple-whole',
+    '\u{1F355}':'pizza-slice',
+    '\u{1F375}':'mug-saucer',
+    '\u{1F389}':'champagne-glasses',
+    '\u{1F393}':'graduation-cap',
+    '\u{1F396}':'medal',
+    '\u{1F3A4}':'microphone',
+    '\u{1F3A8}':'palette',
+    '\u{1F3AA}':'tent',
+    '\u{1F3AD}':'masks-theater',
+    '\u{1F3AE}':'gamepad',
+    '\u{1F3AF}':'bullseye',
+    '\u{1F3B5}':'music',
+    '\u{1F3B6}':'music',
+    '\u{1F3B8}':'guitar',
+    '\u{1F3B9}':'keyboard',
+    '\u{1F3BA}':'music',
+    '\u{1F3BB}':'music',
+    '\u{1F3C5}':'medal',
+    '\u{1F3C6}':'trophy',
+    '\u{1F3CD}':'motorcycle',
+    '\u{1F3DB}':'landmark',
+    '\u{1F3E0}':'house',
+    '\u{1F3E2}':'building',
+    '\u{1F3EB}':'school',
+    '\u{1F409}':'dragon',
+    '\u{1F41B}':'bug',
+    '\u{1F42C}':'fish',
+    '\u{1F42F}':'paw',
+    '\u{1F431}':'cat',
+    '\u{1F43A}':'paw',
+    '\u{1F43B}':'paw',
+    '\u{1F43C}':'paw',
+    '\u{1F44B}':'hand',
+    '\u{1F44D}':'thumbs-up',
+    '\u{1F44E}':'thumbs-down',
+    '\u{1F44F}':'hands-clapping',
+    '\u{1F48C}':'envelope',
+    '\u{1F48E}':'gem',
+    '\u{1F499}':'heart',
+    '\u{1F49A}':'heart',
+    '\u{1F49B}':'heart',
+    '\u{1F49C}':'heart',
+    '\u{1F4A1}':'lightbulb',
+    '\u{1F4AA}':'dumbbell',
+    '\u{1F4AB}':'star',
+    '\u{1F4AC}':'comment',
+    '\u{1F4AD}':'comment-dots',
+    '\u{1F4BB}':'laptop',
+    '\u{1F4BE}':'floppy-disk',
+    '\u{1F4C4}':'file',
+    '\u{1F4C5}':'calendar-days',
+    '\u{1F4C6}':'calendar-days',
+    '\u{1F4C8}':'chart-line',
+    '\u{1F4C9}':'arrow-trend-down',
+    '\u{1F4CA}':'chart-simple',
+    '\u{1F4CC}':'thumbtack',
+    '\u{1F4CD}':'location-dot',
+    '\u{1F4CE}':'paperclip',
+    '\u{1F4D0}':'ruler-combined',
+    '\u{1F4D6}':'book-open',
+    '\u{1F4DA}':'book',
+    '\u{1F4DD}':'pen-to-square',
+    '\u{1F4E1}':'satellite-dish',
+    '\u{1F4E2}':'bullhorn',
+    '\u{1F4E3}':'bullhorn',
+    '\u{1F4F1}':'mobile-screen',
+    '\u{1F507}':'volume-xmark',
+    '\u{1F50A}':'volume-high',
+    '\u{1F50B}':'battery-full',
+    '\u{1F50D}':'magnifying-glass',
+    '\u{1F512}':'lock',
+    '\u{1F514}':'bell',
+    '\u{1F515}':'bell-slash',
+    '\u{1F516}':'bookmark',
+    '\u{1F517}':'link',
+    '\u{1F525}':'fire',
+    '\u{1F52C}':'microscope',
+    '\u{1F52D}':'binoculars',
+    '\u{1F534}':'circle',
+    '\u{1F550}':'clock',
+    '\u{1F5A4}':'heart',
+    '\u{1F5A5}':'desktop',
+    '\u{1F5B1}':'computer-mouse',
+    '\u{1F5D3}':'calendar',
+    '\u{1F5FA}':'map',
+    '\u{1F5FC}':'tower-observation',
+    '\u{1F600}':'face-smile',
+    '\u{1F602}':'face-laugh-beam',
+    '\u{1F605}':'face-grin-beam-sweat',
+    '\u{1F60A}':'face-smile',
+    '\u{1F60D}':'face-grin-hearts',
+    '\u{1F60E}':'face-smile',
+    '\u{1F621}':'face-angry',
+    '\u{1F622}':'face-sad-tear',
+    '\u{1F64C}':'hands',
+    '\u{1F64F}':'hands-praying',
+    '\u{1F680}':'rocket',
+    '\u{1F682}':'train',
+    '\u{1F695}':'taxi',
+    '\u{1F697}':'car',
+    '\u{1F6AB}':'ban',
+    '\u{1F6B2}':'bicycle',
+    '\u{1F6B3}':'ban',
+    '\u{1F6E1}':'shield-halved',
+    '\u{1F6F8}':'rocket',
+    '\u{1F90D}':'heart',
+    '\u{1F914}':'circle-question',
+    '\u{1F91D}':'handshake',
+    '\u{1F92F}':'explosion',
+    '\u{1F941}':'drum',
+    '\u{1F947}':'medal',
+    '\u{1F948}':'medal',
+    '\u{1F949}':'medal',
+    '\u{1F973}':'face-grin-stars',
+    '\u{1F97A}':'face-frown',
+    '\u{1F981}':'paw',
+    '\u{1F984}':'horse',
+    '\u{1F985}':'dove',
+    '\u{1F98A}':'paw',
+    '\u{1F98B}':'feather',
+    '\u{1F99D}':'paw',
+    '\u{1F9D1}\u{200D}\u{1F4BB}':'laptop-code',
+    '\u{1F9E0}':'brain',
+    '\u{1F9E1}':'heart',
+    '\u{1F9E9}':'puzzle-piece',
+    '\u{1F9EC}':'dna',
+    '\u{1F9EE}':'calculator',
+    '\u{1FAF6}':'heart'
+};
+function sosIconName(v) {
+    if (!v) return '';
+    v = String(v);
+    if (v.indexOf('__fa:') === 0) v = v.slice(5);
+    var m = v.match(/fa-(?!(?:solid|regular|brands)\b)[a-z0-9-]+/);
+    if (m) return m[0].slice(3);
+    return SOS_LEGACY_ICON[v.replace(/\uFE0F/g, '')] || '';
+}
+function sosIconHtml(v, fallback, extra) {
+    var n = sosIconName(v) || fallback || '';
+    return n ? '<i class="fa-solid fa-' + n + (extra ? ' ' + extra : '') + '" aria-hidden="true"></i>' : '';
+}
+function sosDeckIconVal(v) { return 'fa-' + (sosIconName(v) || 'book-open'); }
+function sosNormalizeProfile(p) {
+    if (!p || typeof p !== 'object' || p.type === 'image') return p;
+    if (typeof p.emoji === 'string' && p.emoji.indexOf('__fa:') === 0) return p;
+    p.emoji = '__fa:fa-solid fa-' + (sosIconName(p.emoji) || 'graduation-cap');
+    return p;
+}
+window.sosIconHtml = sosIconHtml; window.sosIconName = sosIconName; window.sosDeckIconVal = sosDeckIconVal;
+window.SOS_AVATAR_VALUES = ['graduation-cap', 'book', 'laptop-code', 'pencil', 'cat', 'dog', 'dove', 'dragon', 'fish', 'frog', 'horse', 'paw', 'star', 'rocket', 'bullseye', 'lightbulb', 'gamepad', 'fire', 'bolt', 'brain', 'guitar', 'rainbow', 'feather', 'spa', 'trophy', 'palette', 'puzzle-piece', 'masks-theater', 'moon', 'sun', 'clover', 'leaf'].map(function (n) { return '__fa:fa-solid fa-' + n; });
+window.SOS_DECK_ICONS    = ['book-open', 'microscope', 'earth-europe', 'masks-theater', 'landmark', 'lightbulb', 'flask', 'map', 'calculator', 'music', 'dna', 'binoculars', 'ruler-combined', 'chart-simple', 'palette', 'trophy', 'rocket', 'puzzle-piece', 'pen-to-square', 'seedling', 'bolt', 'feather', 'dragon', 'moon', 'fire', 'gem', 'bullseye', 'guitar', 'spa', 'brain'].map(function (n) { return 'fa-' + n; });
+
 // ===== PROFILE =====
-var profileData = DB.get('os_profile', { type: 'emoji', emoji: '🎓', bg: '#3b82f6' });
+var profileData = sosNormalizeProfile(DB.get('os_profile', { type: 'emoji', emoji: '__fa:fa-solid fa-graduation-cap', bg: '#3b82f6' }));
 function renderProfileDisplay() {
     var pd = document.getElementById('profile-display');
     var ap = document.getElementById('avatar-preview');
@@ -600,7 +867,7 @@ function renderProfileDisplay() {
         pd.innerHTML = html;
         if (ap) { ap.innerHTML = '<img src="' + profileData.img + '" style="width:100%;height:100%;object-fit:cover;border-radius:18px;">'; ap.style.background = ''; }
     } else {
-        var em = profileData.emoji || '🎓';
+        var em = sosNormalizeProfile(profileData).emoji || '__fa:fa-solid fa-graduation-cap';
         var bg = profileData.bg || '#3b82f6';
         if (em.indexOf('__fa:') === 0) {
             var iconClass = em.slice(5).replace(/[^a-zA-Z0-9\- ]/g, '');
@@ -631,7 +898,7 @@ function setProfileEmoji(em) {
     profileData.type = 'emoji'; profileData.emoji = em;
     DB.set('os_profile', profileData); renderProfileDisplay();
     document.querySelectorAll('.emoji-opt').forEach(function(o) {
-        o.classList.toggle('selected', o.innerText === em);
+        o.classList.toggle('selected', (o.dataset.val || o.innerText) === em);
     });
 }
 function setAvatarBg(c) {
@@ -870,13 +1137,13 @@ function onPomodoroComplete() {
         nextMode = 'focus';
     }
 
-    var nextLabels = { focus: '🍅 Focus', short: '☕ Short Break', long: '🌿 Long Break' };
+    var nextLabels = { focus: 'Focus', short: 'Short Break', long: 'Long Break' };
     var doneTitle = document.getElementById('timer-done-title');
     var doneMsg = document.getElementById('timer-done-msg');
     var doneNext = document.getElementById('timer-done-next');
     var doneAction = document.getElementById('timer-done-action');
 
-    if (doneTitle) doneTitle.innerText = pomodoroMode === 'focus' ? 'Focus Done! 🎉' : 'Break Over!';
+    if (doneTitle) doneTitle.innerText = pomodoroMode === 'focus' ? 'Focus Done!' : 'Break Over!';
     if (doneMsg) doneMsg.innerText = pomodoroMode === 'focus' ? 'Great work! Take a breather.' : 'Ready to focus again?';
     if (doneNext) doneNext.innerText = 'Up next: ' + nextLabels[nextMode];
     if (doneAction) {
@@ -1166,7 +1433,7 @@ function quickNoteToNotes() {
     DB.set('os_quick_note', '');
     switchTab('notes');
     loadNote(newNote.id);
-    showAlert('Sent to Notes ✅', 'Your note was saved!');
+    showAlert('Sent to Notes', 'Your note was saved!');
 }
 
 function updateDashWidgets() {
@@ -1525,11 +1792,9 @@ var cardFlipped = false;
 var studyCorrect = 0, studyWrong = 0;
 var cardStats = DB.get('os_card_stats', {});
 var editingCardIndex = null;
-var selectedDeckEmoji = '📖';
+var selectedDeckEmoji = 'fa-book-open';
 
-var deckEmojiList = ['📖','🔬','🌍','🎭','🏛️','💡','⚗️','🗺️','🧮','🎵',
-                     '🧬','🔭','📐','📊','🎨','🏆','🚀','🧩','📝','🌱',
-                     '⚡','🦋','🐉','🌙','🔥','💎','🎯','🎸','🌺','🧠'];
+var deckEmojiList = window.SOS_DECK_ICONS;
 
 function initDeckEmojiPicker() {
     var grid = document.getElementById('deck-emoji-grid');
@@ -1538,7 +1803,8 @@ function initDeckEmojiPicker() {
     deckEmojiList.forEach(function(em) {
         var span = document.createElement('span');
         span.className = 'deck-emoji-opt' + (em === selectedDeckEmoji ? ' selected' : '');
-        span.innerText = em;
+        span.dataset.val = em;
+        span.innerHTML = sosIconHtml(em, 'book-open');
         span.onclick = function() { setDeckEmoji(em); };
         grid.appendChild(span);
     });
@@ -1549,7 +1815,7 @@ function initDeckEmojiPicker() {
 function setDeckEmoji(em) {
     selectedDeckEmoji = em;
     document.querySelectorAll('.deck-emoji-opt').forEach(function(o) {
-        o.classList.toggle('selected', o.innerText === em);
+        o.classList.toggle('selected', o.dataset.val === em);
     });
     var custom = document.getElementById('deck-emoji-custom');
     if (custom && !deckEmojiList.includes(em)) custom.value = em;
@@ -1671,7 +1937,7 @@ function deckCard(d) {
     var starredCount = (d.cards || []).filter(function(c) { return c.starred; }).length;
     return '<div class="min-card p-4 hover-effect cursor-pointer" onclick="openDeck(' + d.id + ')">'
         + '<div class="flex justify-between items-start mb-3">'
-        + '<div class="text-2xl">' + (d.emoji || '📖') + '</div>'
+        + '<div class="text-2xl">' + sosIconHtml(d.emoji, 'book-open') + '</div>'
         + '<button onclick="event.stopPropagation();deleteDeck(' + d.id + ')" class="text-[var(--text-muted)] hover:text-red-400 transition text-xs">\u00d7</button>'
         + '</div>'
         + '<h3 class="font-semibold text-sm mb-1 truncate">' + d.name + '</h3>'
@@ -1687,7 +1953,7 @@ function openNewDeckModal() {
     document.getElementById('deck-editing-id').value = '';
     document.getElementById('deck-name').value = '';
     document.getElementById('deck-group-row').classList.remove('hidden');
-    selectedDeckEmoji = '📖';
+    selectedDeckEmoji = 'fa-book-open';
     populateGroupSelectForDeck();
     initDeckEmojiPicker();
     openModal('modal-add-deck');
@@ -1699,7 +1965,7 @@ function startDeckEdit() {
     document.getElementById('deck-modal-btn').innerText = 'Save';
     document.getElementById('deck-editing-id').value = deck.id;
     document.getElementById('deck-name').value = deck.name;
-    selectedDeckEmoji = deck.emoji || '📖';
+    selectedDeckEmoji = sosDeckIconVal(deck.emoji);
     document.getElementById('deck-group-row').classList.add('hidden');
     initDeckEmojiPicker();
     openModal('modal-add-deck');
@@ -1712,14 +1978,14 @@ function saveDeck() {
         var deck = decks.find(function(d) { return d.id === parseInt(editingId); });
         if (deck) {
             deck.name = name;
-            deck.emoji = selectedDeckEmoji || '📖';
+            deck.emoji = selectedDeckEmoji || 'fa-book-open';
             DB.set('os_decks', decks);
             document.getElementById('edit-deck-title').innerText = deck.name;
             document.getElementById('add-card-deck-name').innerText = deck.name;
         }
     } else {
         var groupId = document.getElementById('deck-group-select').value;
-        decks.push({ id: Date.now(), name: name, groupId: groupId ? parseInt(groupId) : null, emoji: selectedDeckEmoji || '📖', cards: [] });
+        decks.push({ id: Date.now(), name: name, groupId: groupId ? parseInt(groupId) : null, emoji: selectedDeckEmoji || 'fa-book-open', cards: [] });
         DB.set('os_decks', decks);
     }
     document.getElementById('deck-name').value = '';
@@ -1727,7 +1993,7 @@ function saveDeck() {
     document.getElementById('deck-modal-title').innerText = 'New Deck';
     document.getElementById('deck-modal-btn').innerText = 'Create';
     document.getElementById('deck-group-row').classList.remove('hidden');
-    selectedDeckEmoji = '📖';
+    selectedDeckEmoji = 'fa-book-open';
     closeModals(); renderDecks();
 }
 function deleteDeck(id) {
@@ -1811,7 +2077,7 @@ function renderCardList() {
             + diffBadge
             + '</div>'
             + '<div class="text-xs text-[var(--text-muted)] truncate">' + card.a + '</div>'
-            + (card.tip ? '<div class="text-[10px] text-yellow-400/70 truncate">💡 ' + card.tip + '</div>' : '')
+            + (card.tip ? '<div class="text-[10px] text-yellow-400/70 truncate"><i class="fa-solid fa-lightbulb"></i> ' + card.tip + '</div>' : '')
             + '</div>'
             + '<div class="flex gap-1 opacity-0 group-hover:opacity-100 transition flex-shrink-0">'
             + '<button onclick="startCardEdit(' + i + ')" class="text-[var(--text-muted)] hover:text-[var(--accent)] p-1 text-xs"><i class="ph ph-pencil-simple"></i></button>'
@@ -1939,13 +2205,13 @@ function showHint() {
     var card = studyQueue[studyIdx];
     if (!card || !card.tip) return;
     var ha = document.getElementById('card-hint-area');
-    if (ha) { ha.innerHTML = '<div class="hint-reveal">💡 ' + card.tip + '</div>'; ha.classList.remove('hidden'); }
+    if (ha) { ha.innerHTML = '<div class="hint-reveal"><i class="fa-solid fa-lightbulb"></i> ' + card.tip + '</div>'; ha.classList.remove('hidden'); }
 }
 function showWriteHint() {
     var card = studyQueue[studyIdx];
     if (!card || !card.tip) return;
     var ha = document.getElementById('write-hint-area');
-    if (ha) { ha.innerHTML = '<div class="hint-reveal">💡 ' + card.tip + '</div>'; ha.classList.remove('hidden'); }
+    if (ha) { ha.innerHTML = '<div class="hint-reveal"><i class="fa-solid fa-lightbulb"></i> ' + card.tip + '</div>'; ha.classList.remove('hidden'); }
 }
 function checkWriteAnswer() {
     var card = studyQueue[studyIdx];
@@ -1994,7 +2260,7 @@ function finishStudy() {
     var total = studyQueue.length;
     var pct = total > 0 ? Math.round(studyCorrect / total * 100) : 0;
     spawnConfetti();
-    showAlert('Session Complete! 🎉', 'Score: ' + studyCorrect + '/' + total + ' (' + pct + '%)');
+    showAlert('Session Complete!', 'Score: ' + studyCorrect + '/' + total + ' (' + pct + '%)');
     showEditView();
 }
 
@@ -2083,7 +2349,7 @@ function matchClick(el) {
             matchSelected.classList.remove('selected'); matchSelected.classList.add('matched');
             el.classList.add('matched'); matchMatched++;
             document.getElementById('match-progress').innerText = matchMatched + '/' + matchPairs.length + ' matched';
-            if (matchMatched === matchPairs.length) { setTimeout(function() { spawnConfetti(); showAlert('You Win! 🎉', 'All pairs matched!'); }, 300); }
+            if (matchMatched === matchPairs.length) { setTimeout(function() { spawnConfetti(); showAlert('You Win!', 'All pairs matched!'); }, 300); }
         } else {
             matchSelected.classList.add('wrong'); el.classList.add('wrong');
             var a = matchSelected, b = el;
@@ -2215,7 +2481,7 @@ function checkWSSelection(r1, c1, r2, c2) {
         var wordEl = document.getElementById('ws-word-' + match.word);
         if (wordEl) { wordEl.className = 'line-through text-green-400 text-xs py-0.5'; }
         if (wsFound.length === wsPlacements.length) {
-            setTimeout(function() { spawnConfetti(); showAlert('Word Search Complete! 🎉', 'You found all ' + wsFound.length + ' words!'); }, 300);
+            setTimeout(function() { spawnConfetti(); showAlert('Word Search Complete!', 'You found all ' + wsFound.length + ' words!'); }, 300);
         }
     }
 }
@@ -2519,7 +2785,7 @@ function renderAgendaView() {
             html += '<div class="agenda-item" style="border-color:' + (ev.color || 'var(--accent)') + '">'
                 + '<div class="flex justify-between items-center">'
                 + '<div><div class="text-sm font-medium">' + ev.title + '</div>'
-                + (ev.time ? '<div class="text-xs text-[var(--text-muted)] mt-0.5">⏰ ' + ev.time + '</div>' : '')
+                + (ev.time ? '<div class="text-xs text-[var(--text-muted)] mt-0.5"><i class="fa-solid fa-clock"></i> ' + ev.time + '</div>' : '')
                 + '</div>'
                 + '<button onclick="delEv(\'' + item.key + '\',' + i + ')" class="text-[var(--text-muted)] hover:text-red-400 text-xs"><i class="ph ph-trash"></i></button>'
                 + '</div></div>';
@@ -3149,18 +3415,14 @@ function noteInsertImage(inp) {
 }
 
 // Sticker panel
-var stickers = ['😀','😂','😍','🤔','😎','🥳','😢','😡','🤯','🥺',
-    '👍','👎','✌️','🙌','💪','🤝','👏','🫶','❤️','🔥',
-    '⭐','💡','📌','📎','🔖','✅','❌','⚡','🎉','🎨',
-    '📚','✏️','📝','🔬','🧮','🗓️','⏰','🏆','🎯','🚀',
-    '🌈','🌟','💫','🍀','🌺','🦋','🐉','🦊','🐱','🌙'];
+var stickers = ['fa-face-smile', 'fa-face-laugh-beam', 'fa-face-grin-hearts', 'fa-circle-question', 'fa-face-grin-stars', 'fa-face-sad-tear', 'fa-face-angry', 'fa-explosion', 'fa-face-frown', 'fa-thumbs-up', 'fa-thumbs-down', 'fa-hand-peace', 'fa-hands', 'fa-dumbbell', 'fa-handshake', 'fa-hands-clapping', 'fa-heart', 'fa-fire', 'fa-star', 'fa-lightbulb', 'fa-thumbtack', 'fa-paperclip', 'fa-bookmark', 'fa-circle-check', 'fa-circle-xmark', 'fa-bolt', 'fa-champagne-glasses', 'fa-palette', 'fa-book', 'fa-pencil', 'fa-pen-to-square', 'fa-microscope', 'fa-calculator', 'fa-calendar', 'fa-clock', 'fa-trophy', 'fa-bullseye', 'fa-rocket', 'fa-rainbow', 'fa-spa', 'fa-gem', 'fa-clover', 'fa-feather', 'fa-dragon', 'fa-cat', 'fa-moon', 'fa-sun', 'fa-leaf', 'fa-heart', 'fa-seedling'];
 (function() {
     var grid = document.getElementById('sticker-grid');
     if (!grid) return;
     stickers.forEach(function(s) {
         var span = document.createElement('span');
         span.className = 'sticker-item';
-        span.innerText = s;
+        span.innerHTML = sosIconHtml(s);
         span.onclick = function() { insertSticker(s); };
         grid.appendChild(span);
     });
@@ -3179,7 +3441,8 @@ function toggleStickerPanel(btn) {
 }
 function insertSticker(s) {
     document.getElementById('note-editor').focus();
-    document.execCommand('insertText', false, s);
+    if (/^fa-[a-z0-9-]+$/.test(s)) document.execCommand('insertHTML', false, sosIconHtml(s) + '&nbsp;');
+    else document.execCommand('insertText', false, s);
     saveNote();
     document.getElementById('sticker-panel').classList.remove('open');
 }
@@ -4505,14 +4768,14 @@ function savePdfAnnotations() {
         if (processed === pages.length) {
             var n = notes.find(function(x) { return x.id === pdfState.noteId; });
             if (n) {
-                n.body = (n.body || '') + '<hr style="margin:16px 0;opacity:.3;"><div style="font-size:.75rem;color:var(--text-muted);margin-bottom:8px;">📄 PDF Annotation</div>' + htmlParts.join('');
+                n.body = (n.body || '') + '<hr style="margin:16px 0;opacity:.3;"><div style="font-size:.75rem;color:var(--text-muted);margin-bottom:8px;"><i class="fa-solid fa-file"></i> PDF Annotation</div>' + htmlParts.join('');
                 DB.set('os_notes', notes);
                 if (pdfState.noteId === activeNote) {
                     document.getElementById('note-editor').innerHTML = n.body;
                 }
             }
             closePdfAnnotator();
-            showAlert('Saved ✅', 'Annotated PDF added to note.');
+            showAlert('Saved', 'Annotated PDF added to note.');
         }
     });
 }
@@ -4756,7 +5019,7 @@ Object.defineProperty(window, 'studyQueue',   { configurable: true, enumerable: 
 Object.defineProperty(window, 'studyIdx',     { configurable: true, enumerable: true, get: function() { return studyIdx; },     set: function(v) { studyIdx = v; } });
 
 // Grades
-window.renderGrades             = renderGrades;          // ✅ was renderSubjects
+window.renderGrades             = renderGrades;          // was renderSubjects
 window.saveSubject              = saveSubject;
 window.deleteSubject            = deleteSubject;
 window.openAddTestModal         = openAddTestModal;
@@ -4779,7 +5042,7 @@ window.requestCalNotifications  = requestCalNotifications;
 window.requestTaskNotifications = requestTaskNotifications;
 
 // Notes
-window.renderNotes              = renderNotes;           // ✅ was renderNoteGroups
+window.renderNotes              = renderNotes;           // was renderNoteGroups
 window.createNewNote            = createNewNote;
 window.loadNote                 = loadNote;
 window.saveNote                 = saveNote;
@@ -4818,16 +5081,16 @@ window.openPdfAnnotator         = openPdfAnnotator;
 
 // Whiteboard
 window.wbSetTool                = wbSetTool;
-window.wbSetColor               = setPenColor;           // ✅ was wbSetColor (doesn't exist)
+window.wbSetColor               = setPenColor;           // was wbSetColor (doesn't exist)
 window.setPenColor              = setPenColor;
 window.setWbBg                  = setWbBg;
-window.wbClear                  = clearCanvas;           // ✅ was wbClear (doesn't exist)
+window.wbClear                  = clearCanvas;           // was wbClear (doesn't exist)
 window.clearCanvas              = clearCanvas;
 window.wbUndo                   = wbUndo;
 window.wbRedo                   = wbRedo;
 window.wbInsertImage            = wbInsertImage;
 window.wbSaveBoard              = wbSaveBoard;
-window.wbAddBoard               = wbNewBoard;            // ✅ was wbAddBoard (doesn't exist)
+window.wbAddBoard               = wbNewBoard;            // was wbAddBoard (doesn't exist)
 window.wbNewBoard               = wbNewBoard;
 window.wbDeleteBoard            = wbDeleteBoard;
 window.wbSwitchBoard            = wbSwitchBoard;
