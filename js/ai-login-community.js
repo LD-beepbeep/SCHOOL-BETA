@@ -686,6 +686,11 @@
         var fv = document.getElementById('view-focus');
         if (!fv) return false;
 
+        /* The built-in panel (#pomo-settings-panel) already opens through togglePomoSettings() in
+           script.js (.open class). This patch used to grab the real Settings button and replace its
+           handler with a 'hidden'-class toggle that never opens it. Leave the built-in one alone. */
+        if (document.getElementById('pomo-settings-panel')) return true;
+
         /* Locate the settings panel — patches10 uses p10-pomo-settings-panel
            but names differ across versions, so we try several selectors. */
         var panel =
@@ -759,29 +764,73 @@
     }
 
     function _applyBrushForBg(bgColor) {
-        if (!bgColor || !bgColor.match(/^#[0-9a-fA-F]{3,6}$/)) return;
-        var brush = _hexLightness(bgColor) > 0.5 ? '#1a1a1a' : '#f5f5f5';
-        if (typeof window.wbSetPenColor === 'function')   window.wbSetPenColor(brush);
-        else if (typeof window.wbSetColor === 'function') window.wbSetColor(brush);
-        else if (typeof window.wbColor !== 'undefined')   window.wbColor = brush;
+        if (!bgColor || !/^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/.test(bgColor)) return;
+        var bgL   = _hexLightness(bgColor);
+        var pen   = window._sosPenColor || '#ffffff';
+        var penL  = _hexLightness(pen);
+        var h = pen.replace('#', '');
+        if (h.length === 3) h = h.split('').map(function (c) { return c + c; }).join('');
+        var ch = [0, 2, 4].map(function (i) { return parseInt(h.slice(i, i + 2), 16) / 255; });
+        var neutral = (Math.max.apply(null, ch) - Math.min.apply(null, ch)) < 0.12;   /* black/white/grey pen */
+        /* Switch neutral pens always, and any pen that would be hard to see; keep deliberate colours. */
+        if (!neutral && Math.abs(bgL - penL) >= 0.35) return;
+        var brush = bgL > 0.5 ? '#1a1a1a' : '#ffffff';
+        if (pen.toLowerCase() === brush) return;
+        if (typeof window.setPenColor === 'function') window.setPenColor(brush);
         document.querySelectorAll('#wb-pen-color, .p62-wb-pen-picker, #p62-wb-pen-picker, [id*="wb-pen-color"]')
-            .forEach(function (p) { if (p.type === 'color') p.value = brush; });
+            .forEach(function (el) { if (el.type === 'color') el.value = brush; });
         _dbSet('os_wb_pen_color', brush);
     }
 
+    /* Colour of the board as drawn (top-left pixel), or null if it can't be read */
+    function _sosBoardBg() {
+        try {
+            var cv = document.querySelector('#view-whiteboard canvas');
+            var d  = cv && cv.getContext('2d').getImageData(2, 2, 1, 1).data;
+            if (!d || d[3] === 0) return null;
+            return '#' + [d[0], d[1], d[2]].map(function (n) { return ('0' + n.toString(16)).slice(-2); }).join('');
+        } catch (_) { return null; }
+    }
+
+    /* Remember the current pen colour (the real variable lives in script.js's module scope) */
+    _wait(function () {
+        if (typeof window.setPenColor !== 'function') return false;
+        if (window._sosPenHooked) return true;
+        window._sosPenHooked = true;
+        var _origPen = window.setPenColor;
+        window.setPenColor = function (c) { window._sosPenColor = c; return _origPen.apply(this, arguments); };
+        return true;
+    }, 400, 20000);
+
+    /* The whiteboard's own background buttons call setWbBg(); the old hook only watched the
+       separate "default background" setting, so the brush never changed. */
+    _wait(function () {
+        if (typeof window.setWbBg !== 'function') return false;
+        if (window._sosWbBgHooked) return true;
+        window._sosWbBgHooked = true;
+        var _origBg = window.setWbBg;
+        window.setWbBg = function (color) {
+            var r = _origBg.apply(this, arguments);
+            _applyBrushForBg(color);
+            return r;
+        };
+        return true;
+    }, 400, 20000);
+
+    /* Default-background setting in Settings */
     _wait(function () {
         if (typeof window._setWbDefaultBg !== 'function') return false;
         if (window._p67wbBgHooked) return true;
         window._p67wbBgHooked = true;
-        var _origBg = window._setWbDefaultBg;
+        var _origDef = window._setWbDefaultBg;
         window._setWbDefaultBg = function (color) {
-            _origBg.apply(this, arguments);
+            _origDef.apply(this, arguments);
             setTimeout(function () { _applyBrushForBg(color); }, 60);
         };
         return true;
     }, 400, 20000);
 
-    /* Apply on whiteboard open */
+    /* When the whiteboard opens, match the pen to the board that is actually showing */
     _wait(function () {
         if (typeof window.switchTab !== 'function') return false;
         if (window._p67wbTabHooked) return true;
@@ -790,7 +839,7 @@
         window.switchTab = function (tab) {
             _origTab.apply(this, arguments);
             if (tab === 'whiteboard')
-                setTimeout(function () { _applyBrushForBg(_db('os_wb_default_bg', '#1a1a1a')); }, 300);
+                setTimeout(function () { _applyBrushForBg(_sosBoardBg() || _db('os_wb_default_bg', '#1a1a1a')); }, 300);
         };
         return true;
     }, 400, 20000);
@@ -1484,7 +1533,7 @@
         if (document.getElementById('p68-af')) return;
         var s = document.createElement('style');
         s.id          = 'p68-af';
-        s.textContent = '#login-overlay>.relative.z-10:not(.p67-login-wrap){visibility:hidden!important;pointer-events:none!important}';
+        s.textContent = '#login-overlay>.relative.z-10:not(.p67-login-wrap):not(.p69-login-wrap){visibility:hidden!important;pointer-events:none!important}';
         (document.head || document.documentElement).insertBefore(s, document.head.firstChild);
     })();
 
@@ -1934,7 +1983,7 @@
        then fades it out once initApp fires or the login overlay appears.
        ================================================================ */
     (function _p69splash() {
-        if (document.getElementById('p69-splash')) return;
+        if (document.getElementById('p69-splash') || document.getElementById('sos-splash')) return;
         var el = document.createElement('div');
         el.id = 'p69-splash';
         /* Inline critical styles so it shows before the CSS file loads */
@@ -2663,8 +2712,9 @@
     s.id = 'p70-login-fix';
     s.textContent = [
         /* Un-hide whatever wrapper patches67 or 69 injected */
-        '#login-overlay>.p67-login-wrap{display:flex!important;visibility:visible!important}',
-        '#login-overlay>.p69-login-wrap{display:flex!important;visibility:visible!important}',
+        /* html prefix + 3 classes beats the p68 anti-flash rules (specificity 1,3,0) */
+        'html #login-overlay>.relative.z-10.p67-login-wrap{display:flex!important;visibility:visible!important;pointer-events:auto!important}',
+        'html #login-overlay>.relative.z-10.p69-login-wrap{display:flex!important;visibility:visible!important;pointer-events:auto!important}',
         /* The old single card stays hidden */
         '#login-overlay>.relative.z-10:not(.p67-login-wrap):not(.p69-login-wrap){display:none!important}',
     ].join('');
