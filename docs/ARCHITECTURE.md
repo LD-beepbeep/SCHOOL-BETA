@@ -75,3 +75,11 @@ Names below are the principal functions/hooks and representative DOM targets, no
 - `config/moderation` — moderation configuration document, including banned words.
 - `feedback/{feedbackId}` — user feedback submissions.
 - `publicDecks/{deckId}` — community-shared flashcard decks and voting data.
+
+## Startup, splash and login (notes)
+
+- `index.html` contains a static splash (`#sos-splash`) with inline critical CSS and a tiny inline controller that defines `window.sosHideSplash()`. `script.js` calls it from the single `onAuthStateChanged` handler: when auth resolves to "signed out" (login card ready) and after `initApp()` for signed-in users. Timers show a "taking longer" hint at 8s (with a Reload button) and force-hide at 25s. The older JS-created splash in `js/ai-login-community.js` (`#p69-splash`) skips itself when `#sos-splash` exists.
+- The Tailwind CDN script is `defer`red so it no longer blocks first paint.
+- There must be exactly one `onAuthStateChanged` handler in `script.js`. The handler must not overwrite `#login-overlay`'s innerHTML (it holds the login UI needed after sign-out).
+- Login visibility: the original card is hidden via head styles and replaced by `.p67-login-wrap` / `.p69-login-wrap` from `js/ai-login-community.js`. Any rule that hides `#login-overlay > .relative.z-10` must exclude both wrap classes (the p70 override uses `html #login-overlay>.relative.z-10.p69-login-wrap` to out-rank them).
+- Theme: `color-scheme` is declared at the end of `css/ai-login-community.css` (dark on `:root`, light on `[data-theme="light"]`) so native menus follow the theme. `--glass-border` is a full `1px solid ...` shorthand in dark but a bare colour in light (`css/ai-login-community.css` light block); use `--glass-border-color` when you need the colour alone.
