@@ -16,8 +16,9 @@ The head first preloads Font Awesome CSS and `script.js?v=3`, then loads the Tai
 6. `css/settings-routines.css` — source order: `patches41.css` through `patches52.css`.
 7. `css/worksheet-flashcards.css` — source order: `patches54.css` through `patches63.css`.
 8. `css/ai-login-community.css` — source order: `patches65.css` through `patches70.css`.
+9. `css/settings-hub.css` — Settings hub, Theme Profiles UI, Feedback Board, forum theme cards, and the self-hosted OpenDyslexic `@font-face` (fonts are in `fonts/`).
 
-The six feature stylesheets are deferred with `media="print"` and switched to `all` on load. The same six files are listed in the `<noscript>` fallback.
+The seven feature stylesheets are deferred with `media="print"` and switched to `all` on load. The same seven files are listed in the `<noscript>` fallback.
 
 ### JavaScript order
 
@@ -32,6 +33,9 @@ The six feature stylesheets are deferred with `media="print"` and switched to `a
 9. `js/settings-flashcards.js` — source order: `patches50.js`–`patches56.js`.
 10. `js/whiteboard-flashcards-settings.js` — source order: `patches57.js`–`patches64.js`.
 11. `js/ai-login-community.js` — source order: `patches65.js`–`patches70.js`.
+12. `js/typography-themes.js` — typography/accessibility preferences and Theme Profiles engine (`window.SOS`), no UI.
+13. `js/settings-hub.js` — reorganized Settings, live search, and the Theme / Typography / Accessibility / About pages. Needs `window.SOS` and the settings DOM built by the earlier scripts.
+14. `js/feedback-board.js` — Feedback Board view and forum theme sharing (module with its own Firebase 10.12.0 imports).
 
 The inline scripts at the end of `index.html` configure whiteboard defaults, mobile navigation, and service-worker registration after the feature modules. There are no other HTML entrypoints that load these feature bundles.
 The former `patches2.js` forum-filter copy was not loaded by any entrypoint and has been removed.
@@ -91,3 +95,13 @@ Names below are the principal functions/hooks and representative DOM targets, no
 - **GitHub sign-in** is `signInWithGitHub()` in `script.js` (same Firebase 10.12.0 module as Google). Do not dynamically import another firebase-auth version: it has its own empty app registry.
 - **Icons instead of emoji**: no Unicode emoji in the UI. `script.js` provides `sosIconHtml()`, `sosIconName()`, `SOS_AVATAR_VALUES`, `SOS_DECK_ICONS` and `sosNormalizeProfile()`. Avatars are stored as `__fa:fa-solid fa-name`; deck icons as `fa-name`; notes stickers insert `<i class="fa-solid fa-name">`. Legacy saved emoji are mapped to icons at load/render time (the map uses `\u{...}` escapes so the source stays emoji-free). Some code (for example in `js/worksheet-performance.js`) intentionally contains emoji in regexes that strip them.
 
+
+
+## Settings hub, themes, typography and the Feedback Board (notes)
+
+- **Settings hub** (`js/settings-hub.js`): builds `#sh-sidebar` (search + grouped nav) and `#sh-content` (pages `#sh-page-<id>`) next to the original `#p10-stab-sidebar` / `#p10-stab-content`, which stay in the DOM but are hidden (`.sh-hide-orig`). Existing `.p10-section` blocks and `.p10-row` rows are **moved** (not copied), so ids, handlers and storage keep working. Placement is data-driven: `SECTION_DEST` (whole sections), `ROW_DEST` (individual rows by label) and `HIDE_SECTIONS` / `RELABEL` at the top of the file. Old scripts that re-create a section whose id is missing from their page get a hidden stub with the same id left behind. `window._p10switchSettingsPage()` is re-pointed at the hub, mapping old page ids to new ones. Search indexes pages, sections and rows (label, description and synonyms in `SYNONYMS`); press `/` in Settings to focus it.
+- **Typography / accessibility** (`js/typography-themes.js`, `window.SOS.prefs` / `SOS.fonts`): one `os_ui_prefs` object (font key, Google font name, line/letter/word spacing, dyslexia mode, high contrast, reduce transparency, underline links, larger targets, focus outlines) applied through `<style id="sos-prefs-css">` plus classes on `<html>` (`sos-hc`, `sos-rt`, `sos-ul`, `sos-lt`, `sos-fr`). OpenDyslexic is self-hosted in `fonts/` (SIL OFL 1.1, licence in `fonts/OpenDyslexic-LICENSE.txt`). Google Fonts load from `fonts.googleapis.com` after the name is validated and verified with `document.fonts.load`. Uploaded `.ttf` / `.woff2` bytes live only in this device's IndexedDB (`sos-fonts`); only metadata (`os_custom_font`) syncs.
+- **Theme Profiles** (`SOS.themes`): tokens `base, accent, bg, surface, surfaceOpacity, text, border, borderOpacity, clock, ambient, radius, blur, shadow, font`. Presets are built in; user profiles are in `os_theme_profiles`, the active one in `os_theme_active`. Applied as inline `!important` custom properties on `<html>` (they must out-rank the legacy `!important` light-theme variables). Imported JSON is validated strictly (`format: "studentos-theme"`, hex colours only, clamped numbers, whitelisted fonts, 20 KB limit) because it can come from the forum. `localStorage` mirrors (`sos_ui_prefs_cache`, `sos_theme_cache`) avoid a flash before the cloud document loads.
+- **Feedback Board** (`js/feedback-board.js`): posts are documents in `forum_posts` with `board: 'feedback'`, `kind` (bug | idea | praise), `status` (open | planned | progress | done | declined), `pinned`; `subject` is `'other'` so the forum list never receives an unknown subject. Replies use `forum_posts/{id}/replies`, votes use `upvotes[]` / `upvoteCount`, banned words and moderators come from `config/moderation` (`bannedWords`, `moderators`). Feedback posts are hidden from the community forum list by id. The view is `#view-feedback`, registered in the `tabs` array in `script.js`.
+- **Forum theme posts**: documents with `kind: 'theme'` whose body ends with `[[sos-theme:<base64 JSON>]]`; the marker is rendered as a theme card with import buttons in the thread view and stripped from list excerpts.
+- **Firestore rules needed**: anyone may read feedback posts; signed-in users may create posts with `board == 'feedback'` / `kind == 'theme'` and update only `upvotes`, `upvoteCount`, `replyCount`; users may delete their own; moderators (uid in `config/moderation.moderators`) may update `status` / `pinned` and delete. If a rule is missing the UI shows a "Not allowed" message instead of failing silently.
