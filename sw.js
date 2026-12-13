@@ -3,7 +3,7 @@
    Handles: offline caching, push notifications, background sync
    ================================================================ */
 
-const CACHE     = 'studentos-v16';
+const CACHE     = 'studentos-v17';
 const ICON      = './icon.png';
 
 /* Trusted CDN origins whose CORS responses we cache */
@@ -25,6 +25,7 @@ const PRECACHE = [
   './css/settings-routines.css',
   './css/worksheet-flashcards.css',
   './css/ai-login-community.css',
+  './css/settings-hub.css',
   './script.js',
   './js/grades-forum-core.js',
   './js/settings-search-widgets.js',
@@ -36,6 +37,11 @@ const PRECACHE = [
   './js/settings-flashcards.js',
   './js/whiteboard-flashcards-settings.js',
   './js/ai-login-community.js',
+  './js/typography-themes.js',
+  './js/settings-hub.js',
+  './js/feedback-board.js',
+  './fonts/OpenDyslexic-Regular.woff2',
+  './fonts/OpenDyslexic-Bold.woff2',
   './icon.png',
 ];
 

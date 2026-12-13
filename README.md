@@ -69,7 +69,7 @@ This project is licenced under the **GNU Affero General Public License v3.0 (AGP
 If you use Student OS in your research, academic work, or project, please give credit by citing it:
 
 **APA:**
-> Dehairs, L. (2026). Student OS: A minimalist productivity dashboard! (Version 1.0.0) [Computer software]. https://github.com/LD-beepbeep/SCHOOL-BETA
+> Dehairs, L. (2026). Student OS: A minimalist productivity dashboard! (Version 2.0) [Computer software]. https://github.com/LD-beepbeep/SCHOOL
 
 **BibTeX:**
 ```bibtex
@@ -77,7 +77,7 @@ If you use Student OS in your research, academic work, or project, please give c
   author = {Dehairs, Lars},
   month = mar,
   title = {{Student OS: A minimalist productivity dashboard!}},
-  url = {[https://github.com/LD-beepbeep/SCHOOL-BETA](https://github.com/LD-beepbeep/SCHOOL-BETA)},
-  version = {1.0.0},
+  url = {https://github.com/LD-beepbeep/SCHOOL},
+  version = {2.0},
   year = {2026}
 }

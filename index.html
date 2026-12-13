@@ -83,6 +83,7 @@
     <link rel="stylesheet" href="css/settings-routines.css" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="css/worksheet-flashcards.css" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="css/ai-login-community.css" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="css/settings-hub.css" media="print" onload="this.media='all'">
     <noscript>
         <link rel="stylesheet" href="css/early-ui.css">
         <link rel="stylesheet" href="css/features-forum.css">
@@ -90,6 +91,7 @@
         <link rel="stylesheet" href="css/settings-routines.css">
         <link rel="stylesheet" href="css/worksheet-flashcards.css">
         <link rel="stylesheet" href="css/ai-login-community.css">
+        <link rel="stylesheet" href="css/settings-hub.css">
     </noscript>
 </head>
 <body class="flex h-screen w-screen">
@@ -265,6 +267,7 @@
         <button onclick="switchTab('music')" class="nav-btn" id="btn-music" data-tooltip="Music"><i class="ph ph-music-note text-xl"></i></button>
         <button onclick="switchTab('formulas')" class="nav-btn" id="btn-formulas" data-tooltip="Formulas"><i class="ph ph-math-operations text-xl"></i></button>
         <button onclick="switchTab('forum')" class="nav-btn" id="btn-forum" data-tooltip="Forum"><i class="ph ph-chats-teardrop text-xl"></i></button>
+        <button onclick="switchTab('feedback')" class="nav-btn" id="btn-feedback" data-tooltip="Feedback"><i class="fa-solid fa-lightbulb text-xl"></i></button>
     </div>
     <div class="mt-auto flex flex-col gap-2">
         <button onclick="openModal('modal-settings')" class="nav-btn" data-tooltip="Settings"><i class="ph ph-gear text-xl"></i></button>
@@ -1898,6 +1901,10 @@
     <i class="fa-solid fa-comments mbd-tool-icon"></i>
     <span class="mbd-tool-name">Forum</span>
 </button>
+        <button class="mbd-tool" id="mob-btn-feedback" style="--c:#f59e0b" onclick="switchTab('feedback');closeMobMenu()">
+    <i class="fa-solid fa-lightbulb"></i>
+    <span class="mbd-tool-name">Feedback</span>
+</button>
         <button class="mbd-tool" id="mob-btn-routine" style="--c:#8b5cf6" onclick="switchTab('routine');closeMobMenu()">
             <i class="fa-solid fa-calendar-week mbd-tool-icon"></i>
             <span class="mbd-tool-name">Routine</span>
@@ -1929,6 +1936,9 @@
 <script type="module" src="js/settings-flashcards.js"></script>
 <script type="module" src="js/whiteboard-flashcards-settings.js"></script>
 <script type="module" src="js/ai-login-community.js"></script>
+<script type="module" src="js/typography-themes.js"></script>
+<script type="module" src="js/settings-hub.js"></script>
+<script type="module" src="js/feedback-board.js"></script>
 <script> (function() {
 
     /* ── Whiteboard default background & grid settings ── */

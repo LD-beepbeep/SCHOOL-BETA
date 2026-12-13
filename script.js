@@ -931,7 +931,7 @@ document.getElementById('modal-overlay').addEventListener('click', function(e) {
 });
 
 // ===== TAB NAVIGATION =====
-var tabs = ['dashboard','tasks','calendar','notes','whiteboard','cards','grades','calc','focus','forum','music','formulas',];
+var tabs = ['dashboard','tasks','calendar','notes','whiteboard','cards','grades','calc','focus','forum','music','formulas','feedback',];
 function switchTab(name) {
     tabs.forEach(function(t) {
         var v = document.getElementById('view-' + t);

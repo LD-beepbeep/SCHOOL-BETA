@@ -167,25 +167,15 @@
                 <h2 class="text-xs font-bold text-gray-400 uppercase tracking-wider flex items-center gap-2">
                     <i class="fas fa-heartbeat text-xs"></i> Platform Availability
                 </h2>
-                <p class="text-xs text-gray-500">Real-time connection status to our active versions:</p>
+                <p class="text-xs text-gray-500">Real-time connection status:</p>
                 
                 <div class="space-y-3">
                     <div class="bg-white/40 border border-gray-100 p-4 rounded-2xl flex items-center justify-between">
                         <div class="flex flex-col">
-                            <span class="font-bold text-sm text-gray-900">Student OS (Main Environment)</span>
+                            <span class="font-bold text-sm text-gray-900">Student OS</span>
                             <a href="https://ld-beepbeep.github.io/SCHOOL" target="_blank" class="text-xs text-amber-500 hover:underline">Launch app →</a>
                         </div>
                         <span id="status-main" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-500">
-                            <span class="h-1.5 w-1.5 rounded-full bg-gray-400"></span> Checking...
-                        </span>
-                    </div>
-
-                    <div class="bg-white/40 border border-gray-100 p-4 rounded-2xl flex items-center justify-between">
-                        <div class="flex flex-col">
-                            <span class="font-bold text-sm text-gray-900">Beta Version (Early Access)</span>
-                            <a href="https://ld-beepbeep.github.io/SCHOOL-BETA/" target="_blank" class="text-xs text-amber-500 hover:underline">Try new features →</a>
-                        </div>
-                        <span id="status-beta" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-500">
                             <span class="h-1.5 w-1.5 rounded-full bg-gray-400"></span> Checking...
                         </span>
                     </div>
@@ -194,15 +184,15 @@
 
             <div class="glass-card p-6 rounded-3xl space-y-4">
                 <h2 class="text-xs font-bold text-gray-400 uppercase tracking-wider flex items-center gap-2">
-                    <i class="fas fa-code-merge text-xs"></i> Open Source Repositories
+                    <i class="fas fa-code-merge text-xs"></i> Open Source
                 </h2>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <a href="https://github.com/LD-beepbeep/SCHOOL" target="_blank" class="p-3.5 rounded-xl bg-white/40 hover:bg-white/80 border border-gray-100/30 transition flex items-center justify-between group">
-                        <span class="text-xs font-medium text-gray-800"><i class="fab fa-github mr-1.5"></i> Production Source</span>
+                        <span class="text-xs font-medium text-gray-800"><i class="fab fa-github mr-1.5"></i> Source Code</span>
                         <i class="fas fa-arrow-up-right-from-square text-gray-400 group-hover:text-amber-500 transition text-[10px]"></i>
                     </a>
-                    <a href="https://github.com/LD-beepbeep/SCHOOL-BETA" target="_blank" class="p-3.5 rounded-xl bg-white/40 hover:bg-white/80 border border-gray-100/30 transition flex items-center justify-between group">
-                        <span class="text-xs font-medium text-gray-800"><i class="fas fa-flask mr-1.5"></i> Beta Source</span>
+                    <a href="https://github.com/LD-beepbeep/SCHOOL/issues" target="_blank" class="p-3.5 rounded-xl bg-white/40 hover:bg-white/80 border border-gray-100/30 transition flex items-center justify-between group">
+                        <span class="text-xs font-medium text-gray-800"><i class="fas fa-bug mr-1.5"></i> Report an Issue</span>
                         <i class="fas fa-arrow-up-right-from-square text-gray-400 group-hover:text-amber-500 transition text-[10px]"></i>
                     </a>
                 </div>
@@ -269,7 +259,6 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             runNetworkTelemetry('https://ld-beepbeep.github.io/SCHOOL/', 'status-main');
-            runNetworkTelemetry('https://ld-beepbeep.github.io/SCHOOL-BETA/', 'status-beta');
         });
     </script>
 </body>
