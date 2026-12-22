@@ -1,0 +1,178 @@
+/* ================================================================
+   StudentOS: workspace-tools.css
+   Layout fixes, hover/surface tokens, widget polish, Brain Dump,
+   Archive, Blur Mode, offline badge, Theme Board.
+   Loaded after css/settings-hub.css.
+   ================================================================ */
+
+/* ---- Flashcards: the deck view's grid row was sized by its content, so on shorter windows
+        the bottom of the card list was clipped by overflow:hidden and could not be scrolled to ---- */
+#cards-edit-view > .grid, #cards-deck-view > .grid { grid-template-rows: minmax(0, 1fr); min-height: 0; }
+#cards-edit-view > .grid > *, #cards-deck-view > .grid > * { min-height: 0; }
+#cards-edit-view, #cards-deck-view, #cards-study-view { min-height: 0; }
+#cards-list-container { min-height: 0; overscroll-behavior: contain; }
+
+/* ---- Hover/surface tokens (set by Theme Profiles; defaults follow the theme) ---- */
+:root { --sos-hover-surface: rgba(255,255,255,.08); }
+[data-theme="light"] { --sos-hover-surface: rgba(20,24,35,.06); }
+/* Light-theme hover rules used solid white (#fff or rgba(255,255,255,.97)); use the hover surface instead */
+[data-theme="light"] .task-item:hover, [data-theme="light"] .deck-item:hover, [data-theme="light"] .min-card:hover,
+[data-theme="light"] .forum-post-card:hover, [data-theme="light"] .calc-key:hover, [data-theme="light"] .calc-btn:hover,
+[data-theme="light"] .wmb-pick:hover, [data-theme="light"] .widget-item:hover, [data-theme="light"] .music-card:hover,
+[data-theme="light"] .formula-card:hover, [data-theme="light"] .p10-section:hover, [data-theme="light"] .fb-card:hover {
+    background: var(--sos-hover-surface) !important;
+}
+/* every row/tile that highlights on hover follows the same token, in both themes */
+
+:root:root .task-row:hover, 
+:root:root .note-item:hover, 
+:root:root .event-item:hover, 
+:root:root .cal-day:hover, 
+:root:root .sh-result:hover, 
+:root:root .sh-theme-card:hover, 
+:root:root .tb-card:hover,
+
+:root:root .task-list-chip:not(.active):hover, 
+:root:root .p10-stab-nav-btn:hover, 
+:root:root .sh-nav-btn:hover, 
+:root:root .sos-arch-row:hover, 
+:root:root .mbd-tool:hover, 
+:root:root .p10-row:hover { background: var(--sos-hover-surface) !important; }
+.task-item:hover, .deck-item:hover, .min-card:hover, .forum-post-card:hover, .widget-item:hover, .music-card:hover, .formula-card:hover { background-color: var(--sos-hover-surface); }
+.nav-btn:hover { background: var(--sos-hover-surface) !important; }
+
+/* ---- Widgets: no extra inner frame around the main part of Exams / Music ---- */
+#widget-exams #widget-exams-list, #widget-exams-list, #widget-music #widget-music-inner, #widget-music-inner {
+    border: 0 !important; box-shadow: none !important; background: transparent !important; outline: 0 !important;
+}
+
+/* ================================================================
+   TASK LISTS, REMINDERS, ARCHIVE
+   ================================================================ */
+.task-list-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+.task-list-chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 13px; border-radius: 99px; cursor: pointer; font: inherit; font-size: .78rem; font-weight: 600;
+    color: var(--text-muted); background: var(--glass-panel); border: 1px solid var(--glass-border-color, rgba(255,255,255,.1)); transition: border-color .12s, color .12s; }
+.task-list-chip span { font-size: .66rem; padding: 1px 7px; border-radius: 99px; background: var(--glass-hover); }
+.task-list-chip:hover { color: var(--text-main); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+.task-list-chip.active { color: #fff; background: var(--accent); border-color: var(--accent); } .task-list-chip.active span { background: rgba(255,255,255,.22); }
+.task-list-chip.add, .task-list-chip.more { background: transparent; border-style: dashed; } .task-list-chip.more { margin-left: auto; border-style: solid; padding: 6px 11px; }
+.task-remind-chip { display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px; border-radius: 99px; cursor: pointer; font: inherit; font-size: .66rem; font-weight: 600;
+    color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); border: 0; }
+.task-remind-chip.fired { color: var(--text-muted); background: var(--glass-hover); text-decoration: line-through; }
+.sos-head-btn { display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 10px; cursor: pointer; font: inherit; font-size: .75rem; color: var(--text-muted); background: var(--glass-panel); border: 1px solid var(--glass-border-color); }
+.sos-head-btn:hover { color: var(--text-main); }
+.sos-archive-count { min-width: 17px; padding: 0 5px; border-radius: 99px; font-size: .62rem; line-height: 17px; text-align: center; color: #fff; background: var(--accent); }
+.nt-btn.active { color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.fb-modal.wide { width: min(680px, 100%); }
+.sos-arch-tabs { margin: 6px 0 12px; } .sos-arch-tabs .fb-chip span { margin-left: 4px; opacity: .75; }
+.sos-arch-body { display: flex; flex-direction: column; gap: 8px; max-height: min(52vh, 460px); overflow-y: auto; padding-right: 2px; }
+.sos-arch-row { display: flex; align-items: center; gap: 12px; padding: 11px 13px; border-radius: 14px; background: var(--glass-panel); border: 1px solid var(--glass-border-color); }
+.sos-arch-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .sos-arch-txt b { font-size: .86rem; font-weight: 600; word-break: break-word; }
+.sos-arch-txt span { font-size: .74rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .sos-arch-txt em { font-style: normal; font-size: .66rem; color: var(--accent); }
+.sos-pre { white-space: pre-wrap; } .sos-arch-btns { display: flex; gap: 6px; flex-shrink: 0; }
+.p10-btn.danger:hover { color: #f87171; border-color: #f87171; }
+.sos-menu { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.sos-menu button { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; cursor: pointer; font: inherit; font-size: .86rem; text-align: left; color: var(--text-main); background: var(--glass-panel); border: 1px solid var(--glass-border-color); }
+.sos-menu button:hover:not(:disabled) { border-color: var(--accent); } .sos-menu button.danger:hover:not(:disabled) { color: #f87171; border-color: #f87171; } .sos-menu button:disabled { opacity: .45; cursor: not-allowed; }
+.sos-remind { position: fixed; right: 20px; bottom: 20px; z-index: 2147482600; width: min(380px, calc(100vw - 32px)); display: flex; align-items: center; gap: 12px; padding: 13px 14px; border-radius: 16px;
+    background: var(--bg-color); color: var(--text-main); border: 1px solid var(--accent); box-shadow: 0 18px 50px rgba(0,0,0,.45); transform: translateY(20px); opacity: 0; transition: transform .25s, opacity .25s; flex-wrap: wrap; }
+.sos-remind.show { transform: none; opacity: 1; } .sos-remind-ico { width: 36px; height: 36px; border-radius: 11px; display: flex; align-items: center; justify-content: center; color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.sos-remind-txt { flex: 1; min-width: 140px; display: flex; flex-direction: column; } .sos-remind-txt span { font-size: .8rem; color: var(--text-muted); word-break: break-word; }
+.sos-remind-btns { display: flex; gap: 6px; width: 100%; justify-content: flex-end; } .sos-remind-btns button { font: inherit; font-size: .74rem; font-weight: 600; padding: 6px 11px; border-radius: 9px; cursor: pointer; color: var(--text-main); background: var(--glass-hover); border: 1px solid var(--glass-border-color); }
+.sos-remind-btns .pri { color: #fff; background: var(--accent); border-color: var(--accent); }
+
+/* ---- Brain Dump widget ---- */
+.bd-text { width: 100%; box-sizing: border-box; flex: 1; min-height: 78px; resize: none; padding: 10px 12px; border-radius: 12px; font: inherit; font-size: .9rem; line-height: 1.5; outline: 0;
+    color: var(--text-main); background: var(--glass-hover); border: 1px solid var(--glass-border-color); }
+.bd-text:focus { border-color: var(--accent); } .bd-text.shake { animation: sosShake .35s; }
+@keyframes sosShake { 20%,60% { transform: translateX(-4px); } 40%,80% { transform: translateX(4px); } }
+.bd-sort-btn { padding: 8px 18px; border: 0; border-radius: 99px; cursor: pointer; font: inherit; font-size: .78rem; font-weight: 700; color: #fff; background: var(--accent); }
+.bd-sort-btn:hover { filter: brightness(1.08); }
+.bd-inbox-btn { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 99px; cursor: pointer; font: inherit; font-size: .68rem; font-weight: 700; color: var(--text-muted); background: var(--glass-hover); border: 1px solid var(--glass-border-color); }
+.bd-inbox-btn:hover { color: var(--text-main); }
+
+/* ================================================================
+   BLUR MODE
+   ================================================================ */
+#btn-blur.active { color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); }
+#btn-blur.active i::before { content: "\f06e"; }   /* eye while blur is ON: the button shows what clicking reveals */
+html.sos-blur.sos-bl-grades #view-grades > *:not(h1):not(.flex), html.sos-blur.sos-bl-grades #widget-grades > *,
+html.sos-blur.sos-bl-exams #widget-exams > *:not(h3),
+html.sos-blur.sos-bl-quicknote #widget-quicknote textarea, html.sos-blur.sos-bl-quicknote #widget-quicknote [contenteditable], html.sos-blur.sos-bl-quicknote #widget-braindump .bd-text,
+html.sos-blur.sos-bl-calendar #view-calendar #calendar-grid, html.sos-blur.sos-bl-calendar #view-calendar [id*="event"],
+html.sos-blur.sos-bl-notes .sos-sensitive, html.sos-blur.sos-bl-profile #profile-display, html.sos-blur.sos-bl-profile #greeting-name {
+    filter: blur(var(--sos-blur-px, 9px)); transition: filter .2s; user-select: none; -webkit-user-select: none; cursor: pointer;
+}
+html.sos-blur .sos-revealed, html.sos-blur .sos-revealed * { filter: none !important; user-select: auto; }
+html.sos-blur.sos-bl-grades #view-grades.sos-revealed > *, html.sos-blur.sos-bl-grades #widget-grades.sos-revealed > *, html.sos-blur.sos-bl-exams #widget-exams.sos-revealed > *,
+html.sos-blur.sos-bl-quicknote #widget-quicknote.sos-revealed *, html.sos-blur.sos-bl-quicknote #widget-braindump.sos-revealed * { filter: none !important; }
+html.sos-blur.sos-bl-notes #note-editor.sos-sensitive, html.sos-blur.sos-bl-notes #note-title.sos-sensitive { pointer-events: auto; }
+html.sos-blur::after { content: "Blur Mode on. Click a blurred area to peek."; position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 2147482000; padding: 5px 14px; border-radius: 99px;
+    font-size: .68rem; font-weight: 600; color: var(--text-muted); background: var(--bg-color); border: 1px solid var(--glass-border-color); pointer-events: none; opacity: .9; }
+
+/* ================================================================
+   OFFLINE / GUEST STATUS BADGE
+   ================================================================ */
+.sos-net { position: fixed; top: 12px; right: 16px; z-index: 2147482100; display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 99px; cursor: pointer; font: inherit; font-size: .74rem; font-weight: 700;
+    color: var(--text-main); background: var(--bg-color); border: 1px solid var(--glass-border-color); box-shadow: 0 8px 24px rgba(0,0,0,.3); }
+.sos-net[hidden] { display: none; } .sos-net small { font-size: .66rem; font-weight: 500; color: var(--text-muted); }
+.sos-net[data-state="offline"] { border-color: #f59e0b; } .sos-net[data-state="offline"] i { color: #f59e0b; }
+.sos-net[data-state="guest"] i { color: var(--text-muted); } .sos-net[data-state="back"] { border-color: #34d399; } .sos-net[data-state="back"] i { color: #34d399; }
+.sos-net[data-state="offline"] { animation: sosPulseBorder 2.4s ease-in-out infinite; } @keyframes sosPulseBorder { 50% { box-shadow: 0 0 0 5px rgba(245,158,11,.18), 0 8px 24px rgba(0,0,0,.3); } }
+#p67-net-badge, .p67-net-badge { display: none !important; }
+@media (max-width: 640px) { .sos-net small { display: none; } .sos-net { top: 8px; right: 10px; padding: 6px 11px; } }
+
+/* ================================================================
+   CALCULATOR: each mode sizes itself (the view was locked to a 384px column)
+   data-calc-mode is set by workspace-tools.js: basic | sci | graph
+   ================================================================ */
+#view-calc { overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; width: 100%; }
+#view-calc[data-calc-mode="sci"]   { max-width: min(600px, 100%) !important; }
+#view-calc[data-calc-mode="graph"] { max-width: min(1240px, 100%) !important; }
+#view-calc[data-calc-mode="sci"] .p69-calc-wrap, #view-calc[data-calc-mode="graph"] .p69-calc-wrap { max-width: none !important; width: 100% !important; }
+#view-calc[data-calc-mode="graph"] .p69-calc-wrap { height: 100%; min-height: 0; }
+/* the GeoGebra pane fills the free height instead of a fixed 520px strip */
+#view-calc[data-calc-mode="graph"] #p69-ggb-pane { min-height: clamp(380px, 64vh, 900px) !important; flex: 1 1 auto !important; }
+#view-calc[data-calc-mode="graph"] #p69-ggb-frame { min-height: 340px; }
+/* the number display and key grids stay readable at the wider sizes */
+#view-calc[data-calc-mode="sci"] #p69-grid-sci { gap: 8px; }
+#view-calc[data-calc-mode="graph"] #p69-expr, #view-calc[data-calc-mode="graph"] #p69-result { display: none; }
+@media (max-width: 640px) {
+    #view-calc { padding-left: 2px; padding-right: 2px; }
+    #view-calc[data-calc-mode="graph"] #p69-ggb-pane { min-height: clamp(340px, 60vh, 640px) !important; }
+    #view-calc #p69-grid-sci button { min-height: 44px; font-size: .8rem; }
+}
+@media (max-height: 640px) { #view-calc[data-calc-mode="graph"] #p69-ggb-pane { min-height: 300px !important; } }
+
+/* keys are sized by the screen HEIGHT (not by width), so every mode fits standard screens */
+#view-calc #p69-grid-sci > *, #view-calc #p69-grid-basic > * { aspect-ratio: auto !important; }
+#view-calc #p69-grid-sci > * { height: clamp(36px, 5.6vh, 54px) !important; min-height: 0 !important; }
+#view-calc #p69-grid-basic > * { height: clamp(44px, 9.2vh, 84px) !important; min-height: 0 !important; }
+#view-calc[data-calc-mode="sci"] #p69-grid-sci { gap: 6px; }
+@media (max-width: 640px) { #view-calc #p69-grid-sci > * { height: clamp(40px, 5.8vh, 52px) !important; } }
+
+#view-calc[data-calc-mode="graph"] .sos-calc-display { display: none !important; }
+
+/* Settings > Sidebar hides tabs with an inline display:none, but .nav-btn { display:flex !important } beat it for every tab */
+.nav-btn[style*="display: none"], .mbd-tool[style*="display: none"] { display: none !important; }
+
+/* the reminder time field must not depend on generated utility classes */
+#task-time { flex: 0 0 auto; width: 7.75rem; }
+
+/* A global rule forced width:100% !important on every .bare-input, which defeated Tailwind width classes (w-32, w-28 ...)
+   and stacked the Add Task form vertically. Let explicit width classes win again. */
+.bare-input.w-16 { width: 4rem !important; }  .bare-input.w-20 { width: 5rem !important; }  .bare-input.w-24 { width: 6rem !important; }
+.bare-input.w-28 { width: 7rem !important; }  .bare-input.w-32 { width: 8rem !important; }  .bare-input.w-36 { width: 9rem !important; }
+.bare-input.w-40 { width: 10rem !important; } .bare-input.w-44 { width: 11rem !important; } .bare-input.w-48 { width: 12rem !important; }
+.bare-input.w-52 { width: 13rem !important; } .bare-input.w-56 { width: 14rem !important; } .bare-input.w-60 { width: 15rem !important; } .bare-input.w-64 { width: 16rem !important; }
+#task-time { width: 7.75rem !important; }
+#task-input { flex: 1 1 220px; min-width: 200px; }
+
+/* ---- Sidebar: with more tabs the button column is taller than most windows. The middle section scrolls on its own
+        (logo and bottom buttons stay visible) and the buttons tighten up on shorter windows. ---- */
+body > nav { overflow: hidden !important; }
+body > nav > div:nth-child(2) { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; -ms-overflow-style: none; padding-bottom: 6px; }
+body > nav > div:nth-child(2)::-webkit-scrollbar { display: none; }
+@media (max-height: 1000px) { body > nav .nav-btn { width: 40px !important; height: 40px !important; } body > nav > div:nth-child(2) { gap: 6px !important; } body > nav > div:first-child { margin-bottom: 14px !important; } }
+@media (max-height: 800px)  { body > nav .nav-btn { width: 36px !important; height: 36px !important; border-radius: 10px; } body > nav > div:nth-child(2) { gap: 4px !important; } body > nav > div:first-child { margin-bottom: 8px !important; } }
+body > nav .nav-btn { flex: 0 0 auto; }
