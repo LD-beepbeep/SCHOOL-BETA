@@ -315,20 +315,20 @@ import { getFirestore, collection, doc, addDoc, getDoc, getDocs, updateDoc, dele
     /* ================================================================
        FORUM: keep feedback out of the community list + theme sharing
        ================================================================ */
-    var hiddenIds = { feedback: {}, themes: {} }, idsAt = 0, forumMode = null, forumMO = null;
+    var hiddenIds = { feedback: {}, themes: {} }, idsAt = 0, forumMO = null;
     function loadIdSets() {
         if (!init() || Date.now() - idsAt < 60000) return Promise.resolve();
         idsAt = Date.now();
         var one = function (field, val, bucket) {
             return getDocs(query(collection(db, 'forum_posts'), where(field, '==', val), limit(300))).then(function (s) { var o = {}; s.docs.forEach(function (d) { o[d.id] = 1; }); hiddenIds[bucket] = o; }).catch(function () {});
         };
-        return Promise.all([one('board', 'feedback', 'feedback'), one('kind', 'theme', 'themes')]);
+        return Promise.all([one('board', 'feedback', 'feedback'), one('kind', 'theme', 'themes'), one('board', 'themes', 'themes2')]).then(function () { Object.assign(hiddenIds.themes, hiddenIds.themes2 || {}); });
     }
     function applyForumFilter() {
         var list = document.getElementById('forum-post-list'); if (!list) return;
         $$('.forum-post-card', list).forEach(function (card) {
-            var oc = card.getAttribute('onclick') || '', m = oc.match(/'([A-Za-z0-9]{10,40})'/), id = m && m[1], hide = false;
-            if (id) { if (hiddenIds.feedback[id]) hide = true; if (forumMode === 'themes' && !hiddenIds.themes[id]) hide = true; }
+            var oc = card.getAttribute('onclick') || '', hide = false, re = /'([A-Za-z0-9_-]{2,40})'/g, m;
+            while ((m = re.exec(oc))) { if (hiddenIds.feedback[m[1]] || hiddenIds.themes[m[1]]) { hide = true; break; } }   /* these have their own boards */
             card.style.display = hide ? 'none' : '';
         });
         scrubMarkers(list); scrubMarkers(document.getElementById('forum-thread-content'));
@@ -367,14 +367,9 @@ import { getFirestore, collection, doc, addDoc, getDoc, getDocs, updateDoc, dele
 
     function forumEnhance() {
         var bar = document.querySelector('#view-forum .forum-sort-row');
-        if (bar && !document.getElementById('fb-forum-themes')) {
-            var share = document.createElement('button'); share.type = 'button'; share.className = 'forum-sort-btn fb-forum-btn'; share.id = 'fb-forum-share';
-            share.innerHTML = '<i class="fa-solid fa-palette"></i> Share a theme'; share.addEventListener('click', function () { window.sosShareTheme(); });
-            var browse = document.createElement('button'); browse.type = 'button'; browse.className = 'forum-sort-btn fb-forum-btn'; browse.id = 'fb-forum-themes';
-            browse.innerHTML = '<i class="fa-solid fa-swatchbook"></i> Themes'; browse.title = 'Show only shared themes';
-            browse.addEventListener('click', function () { forumMode = forumMode === 'themes' ? null : 'themes'; browse.classList.toggle('active', forumMode === 'themes'); idsAt = 0; loadIdSets().then(applyForumFilter); });
-            var fbl = document.createElement('button'); fbl.type = 'button'; fbl.className = 'forum-sort-btn fb-forum-btn'; fbl.innerHTML = '<i class="fa-solid fa-lightbulb"></i> Feedback board'; fbl.addEventListener('click', function () { window.switchTab('feedback'); });
-            bar.appendChild(browse); bar.appendChild(share); bar.appendChild(fbl);
+        if (bar && !document.getElementById('fb-forum-feedback')) {
+            var mk = function (id, icon, label, tab) { var b = document.createElement('button'); b.type = 'button'; b.className = 'forum-sort-btn fb-forum-btn'; b.id = id; b.innerHTML = '<i class="fa-solid ' + icon + '"></i> ' + label; b.addEventListener('click', function () { window.switchTab(tab); }); return b; };
+            bar.appendChild(mk('fb-forum-feedback', 'fa-lightbulb', 'Feedback board', 'feedback')); bar.appendChild(mk('fb-forum-themes', 'fa-swatchbook', 'Theme board', 'themes'));
         }
         loadIdSets().then(applyForumFilter);
         if (!forumMO) {
@@ -383,34 +378,15 @@ import { getFirestore, collection, doc, addDoc, getDoc, getDocs, updateDoc, dele
         }
     }
 
-    window.sosShareTheme = function (id) {
-        if (!init()) { toast('Still connecting. Try again in a moment.', true); return; }
-        if (!uid()) { toast('Sign in to share a theme in the forum.', true); return; }
-        var T = window.SOS && window.SOS.themes; if (!T) return;
-        var profs = T.presets.concat(T.user()).filter(function (p) { return !p.reset; });
-        var cur = T.active(), curId = String(cur.id).replace('preview:', '');
-        var pick = id && profs.some(function (p) { return p.id === id; }) ? id : (profs.some(function (p) { return p.id === curId; }) ? curId : (profs[0] || {}).id);
-        modal('<h3><i class="fa-solid fa-palette"></i> Share a theme</h3><p class="fb-modal-sub">Other students can import it with one click. Only colours and style are shared, never your data.</p>' +
-            '<label class="fb-lbl" for="fb-t-pick">Theme</label><select id="fb-t-pick" class="p10-select fb-full">' + profs.map(function (p) { return '<option value="' + esc(p.id) + '"' + (p.id === pick ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') + '</select>' +
-            '<label class="fb-lbl" for="fb-t-title">Post title</label><input id="fb-t-title" class="p10-input fb-full" maxlength="100">' +
-            '<label class="fb-lbl" for="fb-t-desc">Description (optional)</label><textarea id="fb-t-desc" class="p10-textarea fb-full" rows="3" maxlength="600" placeholder="Tell people what it is good for"></textarea>' +
-            '<div class="fb-err" id="fb-t-err" aria-live="polite"></div><div class="fb-modal-acts"><button type="button" class="p10-btn p10-btn-ghost" data-close>Cancel</button><button type="button" class="p10-btn p10-btn-primary" id="fb-t-send"><i class="fa-solid fa-share-nodes"></i> Post to forum</button></div>',
-            function (ov, close) {
-                var setTitle = function () { var p = T.find($('#fb-t-pick', ov).value); $('#fb-t-title', ov).value = 'Theme: ' + (p ? p.name : ''); };
-                setTitle(); $('#fb-t-pick', ov).addEventListener('change', setTitle);
-                $('#fb-t-send', ov).addEventListener('click', function () {
-                    var title = $('#fb-t-title', ov).value.trim(), desc = $('#fb-t-desc', ov).value.trim(), err = $('#fb-t-err', ov), btn = this;
-                    if (title.length < 4) { err.textContent = 'Please add a title.'; return; }
-                    var hit = bannedHit(title + ' ' + desc); if (hit) { err.textContent = 'This contains a banned word ("' + hit + '").'; return; }
-                    var marker; try { marker = T.toMarker($('#fb-t-pick', ov).value); } catch (e) { err.textContent = 'That theme could not be shared.'; return; }
-                    btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Posting';
-                    addDoc(collection(db, 'forum_posts'), { uid: uid(), displayName: myName(), title: title, body: (desc ? desc + '\n\n' : 'A theme for Student OS.\n\n') + '[[sos-theme:' + marker + ']]', subject: 'other', kind: 'theme',
-                        upvotes: [], upvoteCount: 0, replyCount: 0, solved: false, createdAt: serverTimestamp() })
-                        .then(function () { toast('Shared in the forum'); idsAt = 0; close(); }, function (er) { err.textContent = permMsg(er); btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-share-nodes"></i> Post to forum'; });
-                });
-            });
-    };
 
+    /* load/release whenever the view becomes visible or hidden, however the tab was switched */
+    function watchView() {
+        var v = document.getElementById('view-feedback'); if (!v || v._w) return; v._w = true;
+        var sync = function () { if (!v.classList.contains('hidden')) { mount(); start(); } else stop(); };
+        new MutationObserver(sync).observe(v, { attributes: true, attributeFilter: ['class'] });
+        sync();
+    }
+    (function wv(n) { if (document.getElementById('view-feedback')) watchView(); else if (n < 80) setTimeout(function () { wv(n + 1); }, 150); })(0);
     (function boot(n) { if (hookSwitch()) { init(); return; } if (n < 120) setTimeout(function () { boot(n + 1); }, 150); })(0);
     window.SOSFeedback = { open: function () { window.switchTab('feedback'); }, state: st };
 })();

@@ -873,7 +873,7 @@ function _p41safeColor(c) {
         var EMOJIS = window.SOS_AVATAR_VALUES.slice();
 
         emojiGrid.innerHTML = EMOJIS.map(function(em) {
-            return '<div class="emoji-opt" onclick="setProfileEmoji(\'' + em + '\')">' + em + '</div>';
+            return '<div class="emoji-opt" data-val="' + em + '" onclick="setProfileEmoji(this.dataset.val)">' + window.sosIconHtml(em) + '</div>';
         }).join('');
 
         wrapper.appendChild(emojiGrid);
@@ -4328,7 +4328,7 @@ function _p42safeIconClass(raw) {
                 { label:'Routine',     icon:'ph-calendar-check',    color:'#22c55e', action:function(){if(typeof window.switchTab==='function')window.switchTab('routine');} },
                 { label:'Attendance',  icon:'ph-user-check',        color:'#14b8a6', action:function(){if(typeof window.switchTab==='function')window.switchTab('attendance');} },
                 { label:'Worksheet',   icon:'ph-stack',             color:'#f59e0b', action:function(){if(typeof window.switchTab==='function')window.switchTab('worksheet');} },
-                { label:'Settings',    icon:'ph-gear',              color:'#6b7280', action:function(){if(typeof window.openModal==='function')window.openModal('modal-settings');} },
+                { label:'Settings',    icon:'ph-gear',              color:'#6b7280', action:function(){if(typeof window.switchTab==='function')window.switchTab('settings');} },
             ];
 
             var query = q.trim().toLowerCase();

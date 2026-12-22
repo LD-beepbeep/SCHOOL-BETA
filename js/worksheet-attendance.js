@@ -622,6 +622,9 @@ function _p21_sidebarSettingsTab() {
         { id:'music',      label:'Music',        icon:'fa-music'          },
         { id:'formulas',   label:'Custom Formula', icon:'fa-square-root-variable' },
         { id:'forum',      label:'Forum',        icon:'fa-comments'       },
+        { id:'feedback',   label:'Feedback',     icon:'fa-lightbulb'      },
+        { id:'themes',     label:'Theme board',  icon:'fa-swatchbook'     },
+        { id:'blur',       label:'Blur Mode',    icon:'fa-eye-slash'      },
         { id:'routine',    label:'Routine',      icon:'fa-calendar-week'  },
         { id:'attendance', label:'Attendance',   icon:'fa-user-check'     },
         { id:'worksheet',  label:'Worksheet',    icon:'fa-layer-group'    },
@@ -634,6 +637,8 @@ function _p21_sidebarSettingsTab() {
         NAV_ITEMS.forEach(item => {
             const btn = document.getElementById('btn-' + item.id);
             if (btn) btn.style.display = hidden.includes(item.id) ? 'none' : '';
+            const mb = document.getElementById('mob-btn-' + item.id);
+            if (mb) mb.style.display = hidden.includes(item.id) ? 'none' : '';
         });
     }
 

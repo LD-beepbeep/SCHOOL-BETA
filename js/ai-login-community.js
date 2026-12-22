@@ -262,6 +262,7 @@
 
     /* ── 3. DYNAMIC MULTI-LIST TASKS LAYER ───────────────────────── */
     _wait(function() {
+        return true;   /* disabled: replaced by native task lists in script.js (this layer never found its container) */
         const taskHeader = document.getElementById('tasks-section') || document.querySelector('.tasks-container h2')?.parentNode;
         if (!taskHeader || document.getElementById('p66-task-list-nav')) return false;
 

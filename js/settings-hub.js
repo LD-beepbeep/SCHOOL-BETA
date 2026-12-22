@@ -54,6 +54,7 @@
             { id: 'ai',            title: 'AI', accent: 'Assistant', icon: 'fa-wand-magic-sparkles', kw: 'groq gemini api key chat model' },
             { id: 'notifications', title: 'Notifications', accent: '', icon: 'fa-bell', kw: 'reminders alerts due exam warning browser' } ] },
         { label: 'System', pages: [
+            { id: 'privacy',   title: 'Privacy', accent: '& Blur Mode', icon: 'fa-user-shield', kw: 'blur hide grades sensitive redact study around others archive hidden' },
             { id: 'data',      title: 'Data', accent: '& Backup', icon: 'fa-database', kw: 'export import backup reset delete download' },
             { id: 'shortcuts', title: 'Keyboard', accent: 'Shortcuts', icon: 'fa-keyboard', kw: 'keys hotkeys' },
             { id: 'advanced',  title: 'Advanced', accent: '', icon: 'fa-code', kw: 'custom css developer' },
@@ -82,7 +83,7 @@
     };
     /* sections whose rows are split up individually (see ROW_DEST) */
     var SPLIT_SECTIONS = { 'appearance:Typography & Layout': 1, 'p63-general-section': 1, 'personalise:Behaviour': 1, 'visual:Typography': 1, 'visual:Dashboard': 1, 'visual:Effects': 1 };
-    var HIDE_SECTIONS = { 'p36-wb-section': 'duplicate of the Whiteboard defaults' };
+    var HIDE_SECTIONS = { 'p36-wb-section': 'duplicate of the Whiteboard defaults', 'p36-startup-section': 'replaced by the Startup tab selector in Dashboard' };
 
     /* row label -> [page, section title]. null page = hide (duplicate / replaced). */
     var ROW_DEST = {
@@ -453,13 +454,13 @@
     ];
     function buildAccessibility() {
         var P = window.SOS.prefs.get();
-        var html = sectionHtml('Reading & contrast', rowHtml('Dyslexia-friendly mode', 'OpenDyslexic font with extra spacing (also in Typography).', toggleHtml('sh-a-dys', P.dyslexia)) +
-            A11Y.slice(0, 2).map(function (a) { return rowHtml(a[1], a[2], toggleHtml(a[3], P[a[0]])); }).join(''), 'sh-a11y-read');
+        var html = sectionHtml('Reading & contrast', A11Y.slice(0, 2).map(function (a) { return rowHtml(a[1], a[2], toggleHtml(a[3], P[a[0]])); }).join('') +
+            '<div class="p10-row-sub sh-pad">Looking for dyslexia support? The OpenDyslexic font and spacing options are in <a href="#" id="sh-a-dys-go">Typography</a>.</div>', 'sh-a11y-read');
         html += sectionHtml('Interaction', A11Y.slice(2).map(function (a) { return rowHtml(a[1], a[2], toggleHtml(a[3], P[a[0]])); }).join(''), 'sh-a11y-int');
         prepend('accessibility', html);
-        bindToggle('sh-a-dys', function (on) { window.SOS.prefs.set({ dyslexia: on }); });
+        $('#sh-a-dys-go').addEventListener('click', function (e) { e.preventDefault(); go('typography', $('#sh-dys-row')); });
         A11Y.forEach(function (a) { bindToggle(a[3], function (on) { var o = {}; o[a[0]] = on; window.SOS.prefs.set(o); }); });
-        document.addEventListener('sos:prefs-changed', function () { var p = window.SOS.prefs.get(); setToggle('sh-a-dys', p.dyslexia); A11Y.forEach(function (a) { setToggle(a[3], p[a[0]]); }); });
+        document.addEventListener('sos:prefs-changed', function () { var p = window.SOS.prefs.get(); A11Y.forEach(function (a) { setToggle(a[3], p[a[0]]); }); });
     }
 
     /* ---------------------------------------------------------------
@@ -470,6 +471,7 @@
             ? { base: 'light', accent: '#3b82f6', bg: '#e6e9ef', surface: '#ffffff', surfaceOpacity: 0.62, text: '#1f2430', border: '#141823', borderOpacity: 0.12 }
             : { base: 'dark',  accent: '#3b82f6', bg: '#09090b', surface: '#ffffff', surfaceOpacity: 0.05, text: '#ffffff', border: '#ffffff', borderOpacity: 0.12 };
     }
+    var OPTIONAL_COLORS = ['clock', 'ambient', 'muted', 'nav', 'modal', 'input', 'hover', 'icon'];   /* only saved once the user picks them */
     var ed = { tokens: null, dirty: false, busy: false };
     function activeInfo() {
         var a = window.SOS.themes.active(), baseId = String(a.id).replace('preview:', ''), prof = window.SOS.themes.find(baseId);
@@ -485,7 +487,7 @@
                 '<button type="button" data-act="rename" data-id="' + esc(p.id) + '" title="Rename"><i class="fa-solid fa-pen"></i></button>' +
                 '<button type="button" data-act="dup" data-id="' + esc(p.id) + '" title="Duplicate"><i class="fa-regular fa-clone"></i></button>' +
                 '<button type="button" data-act="export" data-id="' + esc(p.id) + '" title="Export JSON"><i class="fa-solid fa-file-export"></i></button>' +
-                '<button type="button" data-act="share" data-id="' + esc(p.id) + '" title="Share to the forum"><i class="fa-solid fa-share-nodes"></i></button>' +
+                '<button type="button" data-act="share" data-id="' + esc(p.id) + '" title="Share on the Theme Board"><i class="fa-solid fa-share-nodes"></i></button>' +
                 '<button type="button" data-act="delete" data-id="' + esc(p.id) + '" title="Delete" class="danger"><i class="fa-solid fa-trash"></i></button></div>' : '') + '</div>';
     }
     function renderThemeLists() {
@@ -506,7 +508,7 @@
         $$('#sh-editor [data-tok]').forEach(function (inp) {
             var k = inp.getAttribute('data-tok'), v = d[k];
             if (inp.type === 'range') { var scale = inp.getAttribute('data-scale') === '100' ? 100 : 1; inp.value = v != null ? v * scale : inp.value; var o = inp.parentNode.querySelector('output'); if (o) o.textContent = Math.round(+inp.value) + (scale === 100 ? '%' : 'px'); }
-            else if (inp.type === 'color') { inp.value = v || (k === 'clock' ? '#ffffff' : (k === 'ambient' ? '#3b82f6' : '#000000')); inp.setAttribute('data-set', v ? '1' : ''); }
+            else if (inp.type === 'color') { inp.value = v || colorDefault(k, d); inp.setAttribute('data-set', v ? '1' : ''); if (!v) inp.removeAttribute('data-touched'); }
             else if (inp.tagName === 'SELECT') inp.value = v || '';
         });
         $$('#sh-editor .sh-seg button').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-base') === d.base); });
@@ -518,7 +520,7 @@
         $$('#sh-editor [data-tok]').forEach(function (inp) {
             var k = inp.getAttribute('data-tok');
             if (inp.type === 'range') t[k] = inp.getAttribute('data-scale') === '100' ? (+inp.value / 100) : +inp.value;
-            else if (inp.type === 'color') { if (k === 'clock' || k === 'ambient') { if (inp === document.activeElement || inp.getAttribute('data-touched')) t[k] = inp.value; } else t[k] = inp.value; }
+            else if (inp.type === 'color') { if (OPTIONAL_COLORS.indexOf(k) >= 0) { if (inp === document.activeElement || inp.getAttribute('data-touched')) t[k] = inp.value; } else t[k] = inp.value; }
             else if (inp.tagName === 'SELECT') { if (inp.value) t[k] = inp.value; else delete t[k]; }
         });
         ed.dirty = true; ed.busy = true;
@@ -526,6 +528,11 @@
         ed.busy = false;
         renderThemeLists();
         $$('#sh-editor input[type=range]').forEach(function (r) { var o = r.parentNode.querySelector('output'); if (o) o.textContent = Math.round(+r.value) + (r.getAttribute('data-scale') === '100' ? '%' : 'px'); });
+    }
+    function colorDefault(k, d) {
+        var light = d.base === 'light';
+        return ({ clock: light ? '#1f2430' : '#ffffff', ambient: '#3b82f6', muted: light ? '#5a6372' : '#9a9aa3', nav: d.bg || (light ? '#e6e9ef' : '#09090b'), modal: d.bg || (light ? '#e6e9ef' : '#09090b'),
+                  input: light ? '#ffffff' : '#27272a', hover: d.text || (light ? '#1f2430' : '#ffffff'), icon: d.accent || '#3b82f6' })[k] || '#000000';
     }
     function edRow(label, ctl) { return '<div class="sh-ed-row"><label>' + label + '</label>' + ctl + '</div>'; }
     function colorCtl(k) { return '<input type="color" data-tok="' + k + '" aria-label="' + k + ' colour">'; }
@@ -537,21 +544,25 @@
         html += sectionHtml('Presets', '<div class="sh-theme-grid" id="sh-presets"></div>', 'sh-presets-sec');
         html += sectionHtml('My theme profiles', '<div class="sh-theme-grid" id="sh-mine"></div>', 'sh-mine-sec');
         html += sectionHtml('Customise',
-            '<div id="sh-editor"><div class="sh-ed-grid">' +
+            '<div id="sh-editor"><div class="sh-ed-group">Core colours</div><div class="sh-ed-grid">' +
             edRow('Base mode', '<span class="sh-seg"><button type="button" data-base="dark"><i class="fa-solid fa-moon"></i> Dark</button><button type="button" data-base="light"><i class="fa-solid fa-sun"></i> Light</button></span>') +
-            edRow('Accent', colorCtl('accent')) + edRow('Background', colorCtl('bg')) + edRow('Card colour', colorCtl('surface')) +
-            edRow('Card opacity', rangeCtl('surfaceOpacity', 0, 100, 1, true)) + edRow('Text', colorCtl('text')) + edRow('Border', colorCtl('border')) +
-            edRow('Border opacity', rangeCtl('borderOpacity', 0, 100, 1, true)) + edRow('Clock colour', colorCtl('clock')) + edRow('Ambient glow', colorCtl('ambient')) +
+            edRow('Accent', colorCtl('accent')) + edRow('Page background', colorCtl('bg')) + edRow('Text', colorCtl('text')) + edRow('Muted text', colorCtl('muted')) +
+            '</div><div class="sh-ed-group">Surfaces</div><div class="sh-ed-grid">' +
+            edRow('Card colour', colorCtl('surface')) + edRow('Card opacity', rangeCtl('surfaceOpacity', 0, 100, 1, true)) + edRow('Sidebar', colorCtl('nav')) + edRow('Windows and pop-ups', colorCtl('modal')) +
+            edRow('Input fields', colorCtl('input')) + edRow('Ambient glow', colorCtl('ambient')) +
+            '</div><div class="sh-ed-group">Interaction and icons</div><div class="sh-ed-grid">' +
+            edRow('Hover highlight', colorCtl('hover')) + edRow('Icon colour', colorCtl('icon')) + edRow('Border', colorCtl('border')) + edRow('Border opacity', rangeCtl('borderOpacity', 0, 100, 1, true)) + edRow('Clock colour', colorCtl('clock')) +
+            '</div><div class="sh-ed-group">Shape and type</div><div class="sh-ed-grid">' +
             edRow('Corner radius', rangeCtl('radius', 0, 32, 1, false)) + edRow('Glass blur', rangeCtl('blur', 0, 40, 1, false)) +
             edRow('Shadow', '<select data-tok="shadow" class="p10-select"><option value="">Theme default</option><option value="none">None</option><option value="soft">Soft</option><option value="strong">Strong</option></select>') +
             edRow('Font', '<select data-tok="font" class="p10-select"><option value="">Keep my font</option>' + Object.keys(window.SOS.fonts.builtin).map(function (k) { return '<option value="' + k + '">' + esc(window.SOS.fonts.builtin[k].label) + '</option>'; }).join('') + '</select>') +
-            '</div><div class="sh-ed-foot"><button type="button" class="p10-btn p10-btn-ghost" data-act="reset"><i class="fa-solid fa-arrow-rotate-left"></i> Reset to default</button></div></div>', 'sh-editor-sec');
+            '</div><p class="sh-ed-hint">Colours you do not touch keep following the base mode. Every colour is saved with the profile and included when you export or share it.</p><div class="sh-ed-foot"><button type="button" class="p10-btn p10-btn-ghost" data-act="reset"><i class="fa-solid fa-arrow-rotate-left"></i> Reset to default</button></div></div>', 'sh-editor-sec');
         html += sectionHtml('Share & backup',
             '<div class="sh-share">' +
             '<div class="sh-share-btns"><button type="button" class="p10-btn p10-btn-ghost" data-act="export-active"><i class="fa-solid fa-file-export"></i> Export JSON file</button>' +
             '<button type="button" class="p10-btn p10-btn-ghost" data-act="copy-active"><i class="fa-regular fa-copy"></i> Copy JSON</button>' +
             '<button type="button" class="p10-btn p10-btn-ghost" data-act="import-file"><i class="fa-solid fa-file-import"></i> Import file</button>' +
-            '<button type="button" class="p10-btn p10-btn-primary" data-act="share-active"><i class="fa-solid fa-share-nodes"></i> Share to the forum</button><input type="file" id="sh-import-file" accept=".json,application/json" hidden></div>' +
+            '<button type="button" class="p10-btn p10-btn-primary" data-act="share-active"><i class="fa-solid fa-share-nodes"></i> Share on the Theme Board</button><button type="button" class="p10-btn p10-btn-ghost" data-act="open-board"><i class="fa-solid fa-swatchbook"></i> Browse community themes</button><input type="file" id="sh-import-file" accept=".json,application/json" hidden></div>' +
             '<textarea id="sh-import-text" class="p10-textarea sh-import-text" rows="4" spellcheck="false" placeholder="Or paste a theme JSON here"></textarea>' +
             '<div class="sh-share-foot"><button type="button" class="p10-btn p10-btn-ghost" data-act="import-text"><i class="fa-solid fa-download"></i> Import pasted theme</button><span id="sh-import-status" class="sh-status" aria-live="polite"></span></div></div>', 'sh-share-sec');
         prepend('theme', html);
@@ -582,8 +593,9 @@
             else if (act === 'share' || act === 'share-active') {
                 var sid = act === 'share' ? id : activeInfo().id;
                 if (activeInfo().isPreview && act === 'share-active') { toast('Save this theme as a profile first, then share it.', true); return; }
-                if (typeof window.sosShareTheme === 'function') window.sosShareTheme(sid); else toast('The forum is not ready yet. Try again in a moment.', true);
+                if (typeof window.sosShareTheme === 'function') window.sosShareTheme(sid); else toast('The Theme Board is not ready yet. Try again in a moment.', true);
             }
+            else if (act === 'open-board') { if (typeof window.switchTab === 'function') window.switchTab('themes'); }
             else if (act === 'reset') { ed.dirty = false; T.apply(T.active().tokens.base === 'light' ? 'preset:light' : 'preset:dark'); toast('Theme reset'); }
         });
         $('#sh-editor').addEventListener('input', function (e) { if (e.target.type === 'color') e.target.setAttribute('data-touched', '1'); editorChanged(); });
@@ -668,6 +680,58 @@
         window.sosCopyCitation = function (kind, btn) { var b = $('[data-cite="' + (kind === 'bibtex' ? 'bibtex' : 'apa') + '"]', wrap); if (b) b.click(); };
     }
 
+    /* ---------------------------------------------------------------
+       PRIVACY page (Blur Mode + Archive), STARTUP tab, Brain Dump widget row
+       --------------------------------------------------------------- */
+    function buildPrivacy() {
+        if (!window.SOSBlur) { setTimeout(buildPrivacy, 400); return; }
+        var B = window.SOSBlur.get(), areas = window.SOSBlur.areas;
+        var ex = function (v, l) { return '<option value="' + v + '">' + l + '</option>'; };
+        var html = sectionHtml('Blur Mode',
+            rowHtml('Blur Mode', 'Blurs sensitive areas when you study around other people. Also on the eye button in the sidebar, or press Alt+B.', toggleHtml('sh-blur-on', B.on), 'sh-blur-row') +
+            rowHtml('Blur strength', 'How strongly hidden areas are blurred.', '<select id="sh-blur-strength" class="p10-select">' + ex('5', 'Light') + ex('9', 'Medium') + ex('14', 'Strong') + ex('20', 'Maximum') + '</select>') +
+            rowHtml('Click to peek', 'Click a blurred area to reveal it for 8 seconds.', toggleHtml('sh-blur-reveal', B.reveal)), 'sh-blur-sec');
+        html += sectionHtml('What gets blurred', Object.keys(areas).map(function (k) { return rowHtml(areas[k], '', toggleHtml('sh-blur-area-' + k, B.areas[k])); }).join('') +
+            '<div class="p10-row-sub sh-pad">To hide one note, open it and use the eye button in the note toolbar.</div>', 'sh-blur-areas');
+        html += sectionHtml('Archive',
+            rowHtml('Archived items', '<span id="sh-arch-summary"></span>', '<button type="button" class="p10-btn p10-btn-primary" id="sh-arch-open"><i class="fa-solid fa-box-archive"></i> Open archive</button>') +
+            '<div class="p10-row-sub sh-pad">Archive notes, completed tasks and whole task lists instead of deleting them. Restore them any time.</div>', 'sh-archive-sec');
+        prepend('privacy', html);
+        bindToggle('sh-blur-on', function (on) { window.SOSBlur.set({ on: on }, true); });
+        bindToggle('sh-blur-reveal', function (on) { window.SOSBlur.set({ reveal: on }, true); });
+        $('#sh-blur-strength').value = String(B.strength); $('#sh-blur-strength').addEventListener('change', function () { window.SOSBlur.set({ strength: +this.value }, true); });
+        Object.keys(areas).forEach(function (k) { bindToggle('sh-blur-area-' + k, function (on) { var o = {}; o[k] = on; window.SOSBlur.set({ areas: o }, true); }); });
+        var sync = function () { var b = window.SOSBlur.get(); setToggle('sh-blur-on', b.on); setToggle('sh-blur-reveal', b.reveal); Object.keys(areas).forEach(function (k) { setToggle('sh-blur-area-' + k, b.areas[k]); });
+            var c = window.SOSArchive ? window.SOSArchive.counts() : { notes: 0, tasks: 0, lists: 0 }; $('#sh-arch-summary').textContent = c.notes + ' notes, ' + c.tasks + ' tasks, ' + c.lists + ' lists'; };
+        document.addEventListener('sos:blur-changed', sync); document.addEventListener('sos:settings-page', function (e) { if (e.detail && e.detail.id === 'privacy') sync(); });
+        $('#sh-arch-open').addEventListener('click', function () { if (window.sosOpenArchive) window.sosOpenArchive(); }); sync();
+    }
+    function tabChoices() {
+        var out = [], seen = {};
+        $$('body > nav .nav-btn[id^="btn-"]').forEach(function (b) {
+            var id = b.id.slice(4); if (id === 'blur' || seen[id]) return; seen[id] = 1;
+            var lbl = b.getAttribute('data-tooltip') || id.charAt(0).toUpperCase() + id.slice(1); out.push([id, lbl]);
+        });
+        if (!seen.settings) out.push(['settings', 'Settings']);
+        return out;
+    }
+    function buildStartup() {
+        var sec = getSection('dashboard', 'Startup'); if (!sec || $('#sh-startup-select')) return;
+        var cur = (window.DB && window.DB.get('os_startup_tab', 'dashboard')) || 'dashboard';
+        var opts = tabChoices(); if (!opts.some(function (o) { return o[0] === cur; })) opts.push([cur, cur]);
+        var row = document.createElement('div'); row.innerHTML = rowHtml('Startup tab', 'The tab Student OS opens on. Any tab in your sidebar can be chosen.', '<select id="sh-startup-select" class="p10-select">' + opts.map(function (o) { return '<option value="' + esc(o[0]) + '">' + esc(o[1]) + '</option>'; }).join('') + '</select>');
+        sec.appendChild(row.firstChild); var sel = $('#sh-startup-select'); sel.value = cur;
+        sel.addEventListener('change', function () { try { window.DB.set('os_startup_tab', sel.value); } catch (e) {} try { localStorage.setItem('os_startup_tab', JSON.stringify(sel.value)); } catch (e) {} toast('Opens on ' + sel.options[sel.selectedIndex].text + ' next time'); });
+    }
+    function buildWidgetRows() {
+        var rows = $$('#sh-page-widgets .p10-row'), q = rows.filter(function (r) { return /Quick Links/.test(r.textContent); })[0];
+        if (!q || $('#p10-wt-braindump')) return; var sec = q.parentElement;   /* same container as the other widget rows */
+        var vis = true; try { var wc = window.DB.get('os_widgets', {}); vis = !(wc && wc.braindump && wc.braindump.visible === false); } catch (e) {}
+        var row = document.createElement('div');
+        row.innerHTML = '<div class="p10-row"><div><div class="p10-row-lbl">Brain Dump</div><div class="p10-row-sub">Quick capture box with an inbox</div></div><div id="p10-wt-braindump" class="p10-toggle' + (vis ? ' on' : '') + '" onclick="_p10toggleWidget(\'braindump\', this)"></div></div>';
+        sec.appendChild(row.firstChild);
+    }
+
     /* put a page's blocks in a chosen order (keys are a CSS selector or a section title) */
     function reorder(pageId, keys) {
         var pg = pageEl(pageId); if (!pg) return;
@@ -690,6 +754,7 @@
         organize();
         buildTheme(); buildTypography(); buildAccessibility(); buildFeedbackBanner(); buildAbout();
         organize();
+        buildPrivacy(); buildStartup(); buildWidgetRows();
         reorder('theme', ['.sh-banner', 'Light or dark', 'Presets', 'My theme profiles', 'Accent & colours', 'Customise', 'Share & backup']);
         reorder('dashboard', ['Greeting & clock', 'Startup', 'Focus']);
         installSwitcher();

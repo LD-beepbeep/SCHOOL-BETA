@@ -48,6 +48,7 @@ function _lsGet(k, def) {
     catch { return def; }
 }
 function _lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+window._lsSet = _lsSet; if (typeof _lsGet === 'function') window._lsGet = _lsGet;
 function _dbGet(k, def) {
     if (window.DB && typeof window.DB.get === 'function') return window.DB.get(k, def);
     return _lsGet(k, def);
@@ -1722,6 +1723,8 @@ if (document.readyState === 'loading') {
 function _p10esc(s){const d=document.createElement('div');d.textContent=s||'';return d.innerHTML;}
 function _p10lsGet(k,d){try{const v=localStorage.getItem(k);return v!==null?JSON.parse(v):d;}catch{return d;}}
 function _p10lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch{}}
+/* inline onchange="..." handlers can only see window, so export the helpers they call */
+window._p10lsGet = _p10lsGet; window._p10lsSet = _p10lsSet;
 function _p10dbGet(k,d){return(window.DB&&typeof window.DB.get==='function')?window.DB.get(k,d):_p10lsGet(k,d);}
 function _p10dbSet(k,v){if(window.DB&&typeof window.DB.set==='function')window.DB.set(k,v);else _p10lsSet(k,v);}
 function _p10toast(msg,err=false){
@@ -2418,7 +2421,7 @@ function _p10settingsHTML(){
                 <div class="p10-section-title">Academic</div>
                 <div class="p10-row">
                     <div><div class="p10-row-lbl">Grade Scale</div></div>
-                    <select class="p10-select" id="p10-grade-scale" onchange="_p10lsSet('p9_grade_scale',this.value)">
+                    <select class="p10-select" id="p10-grade-scale" onchange="(window._p42setGradeSystem?_p42setGradeSystem(this.value):_p10lsSet('p9_grade_scale',this.value))">
                         <option value="pct">Percentage (0–100%)</option>
                         <option value="ten">Out of 10</option>
                         <option value="twenty">Out of 20</option>
@@ -2762,7 +2765,7 @@ function _p10syncSettingsValues(){
         // Goal
         const dg = document.getElementById('p10-daily-goal'); if(dg) dg.value = _p10lsGet('p9_daily_goal',4);
         // Grade scale
-        const gs = document.getElementById('p10-grade-scale'); if(gs) gs.value = _p10lsGet('p9_grade_scale','pct');
+        const gs = document.getElementById('p10-grade-scale'); if(gs) gs.value = (window._p42getGradeSystem ? _p42getGradeSystem() : _p10lsGet('p9_grade_scale','twenty'));
         // Week start
         const ws = document.getElementById('p10-week-start'); if(ws) ws.value = _p10lsGet('p9_week_start','mon');
         // Exam warn
@@ -3337,7 +3340,7 @@ function _p11doSearch(q) {
         { label:'Routine',     icon:'ph-calendar-check',    color:'#22c55e', action:()=>switchTab('routine') },
         { label:'Attendance',  icon:'ph-user-check',        color:'#14b8a6', action:()=>switchTab('attendance') },
         { label:'Worksheet',   icon:'ph-stack',             color:'#f59e0b', action:()=>switchTab('worksheet') },
-        { label:'Settings',    icon:'ph-gear',              color:'#6b7280', action:()=>{ if(typeof openModal==='function') openModal('modal-settings'); } },
+        { label:'Settings',    icon:'ph-gear',              color:'#6b7280', action:()=>{ if(typeof switchTab==='function') switchTab('settings'); } },
     ];
 
     const matchTabs = !query ? tabs : tabs.filter(t => t.label.toLowerCase().includes(query));
@@ -4180,24 +4183,17 @@ window._p12applyRadius = function(val) {
 
 window._p12applySidebarPos = function(val) {
     _p12.lsS('p12_sidebar_pos', val);
-    const app = document.getElementById('app') || document.querySelector('.flex.h-full') || document.body.firstElementChild;
-    if (!app) return;
-    const nav  = app.querySelector('nav');
-    const main = app.querySelector('main, #main-scroll');
+    /* <body> is the flex row that holds <nav> and <main>; reverse it to put the sidebar on the right */
+    const app = document.body, nav = app.querySelector(':scope > nav'), main = document.getElementById('main-scroll');
     if (!nav || !main) return;
+    let s = document.getElementById('p12-sidebar-style');
     if (val === 'right') {
         app.style.flexDirection = 'row-reverse';
-        nav.style.borderRight = 'none';
-        nav.style.borderLeft = 'var(--glass-border)';
-        // fix tooltip direction
-        let s = document.getElementById('p12-sidebar-style');
+        nav.style.borderRight = 'none'; nav.style.borderLeft = '1px solid var(--glass-border-color, rgba(255,255,255,.1))';
         if (!s) { s = document.createElement('style'); s.id = 'p12-sidebar-style'; document.head.appendChild(s); }
-        s.textContent = `.nav-btn:hover::after { left:auto !important; right:56px !important; }`;
+        s.textContent = '.nav-btn:hover::after { left:auto !important; right:56px !important; }';
     } else {
-        app.style.flexDirection = '';
-        nav.style.borderRight = '';
-        nav.style.borderLeft = '';
-        const s = document.getElementById('p12-sidebar-style');
+        app.style.flexDirection = ''; nav.style.borderRight = ''; nav.style.borderLeft = '';
         if (s) s.remove();
     }
 };

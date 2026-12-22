@@ -231,7 +231,7 @@
        2. THEME PROFILES
        ================================================================ */
     var HEX = /^#[0-9a-f]{6}$/i;
-    var COLOR_KEYS = ['accent', 'bg', 'surface', 'text', 'border', 'clock', 'ambient'];
+    var COLOR_KEYS = ['accent', 'bg', 'surface', 'text', 'muted', 'border', 'hover', 'icon', 'nav', 'modal', 'input', 'clock', 'ambient'];
     var SHADOWS = ['none', 'soft', 'strong'];
 
     var PRESETS = [
@@ -317,7 +317,17 @@
                     setImp('--glass-border-color', rgba(bCol, bOp));
                     setImp('--glass-border', light ? rgba(bCol, bOp) : '1px solid ' + rgba(bCol, bOp));
                 }
+                if (t.muted && !hc) setImp('--text-muted', t.muted);
+                if (t.hover) { var hv = rgba(t.hover, light ? 0.14 : 0.2); setImp('--sos-hover-surface', hv); setImp('--glass-hover', hv); }
+                if (t.icon) setImp('--sos-icon', t.icon);
+                if (t.nav) setImp('--sos-nav', t.nav);
+                if (t.modal) setImp('--sos-modal', t.modal);
+                if (t.input) setImp('--sos-input', t.input);
                 var css = '';
+                if (t.icon) css += 'html .nav-btn:not(.active) i, html .sh-nav-btn:not(.active) i, html .mbd-tool i, html .min-card h3 i, html .min-card i:not([class*="text-"]):not(.fa-circle-check):not(.fa-bell) { color: var(--sos-icon) !important; }\n';
+                if (t.nav) css += 'html body > nav, html #sh-sidebar { background: var(--sos-nav) !important; }\n';
+                if (t.modal) css += 'html .modal-panel, html .fb-modal, html .sos-remind, html .sh-toast, html .p67-modal, html .p67-confirm { background: var(--sos-modal) !important; }\n';
+                if (t.input) css += 'html .bare-input, html input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]), html textarea, html select, html .p10-input, html .p10-select, html .p10-textarea, html .bd-text { background: var(--sos-input) !important; }\n';
                 if (t.radius != null) css += 'html ' + SURFACES.split(', ').join(', html ') + ' { border-radius:' + t.radius + 'px !important; }\n';
                 if (t.blur != null) css += 'html:not(.sos-rt) ' + SURFACES.split(', ').join(', html:not(.sos-rt) ') + ' { -webkit-backdrop-filter:blur(' + t.blur + 'px) !important; backdrop-filter:blur(' + t.blur + 'px) !important; }\n';
                 if (t.shadow) {
