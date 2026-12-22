@@ -84,6 +84,7 @@
     <link rel="stylesheet" href="css/worksheet-flashcards.css" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="css/ai-login-community.css" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="css/settings-hub.css" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="css/workspace-tools.css" media="print" onload="this.media='all'">
     <noscript>
         <link rel="stylesheet" href="css/early-ui.css">
         <link rel="stylesheet" href="css/features-forum.css">
@@ -92,6 +93,7 @@
         <link rel="stylesheet" href="css/worksheet-flashcards.css">
         <link rel="stylesheet" href="css/ai-login-community.css">
         <link rel="stylesheet" href="css/settings-hub.css">
+        <link rel="stylesheet" href="css/workspace-tools.css">
     </noscript>
 </head>
 <body class="flex h-screen w-screen">
@@ -248,7 +250,7 @@
 <!-- Sidebar -->
 <nav class="w-20 h-full flex flex-col items-center py-6 border-r border-[var(--glass-border)] z-50 bg-[var(--bg-color)]/80 backdrop-blur-xl flex-shrink-0">
     <div class="mb-8">
-        <div class="profile-btn shadow-lg" id="profile-btn" onclick="openModal('modal-profile')" title="Profile">
+        <div class="profile-btn shadow-lg" id="profile-btn" style="cursor:default" aria-hidden="true">
             <span id="profile-display" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;border-radius:14px;background:var(--accent);">
                 <i class="ph-bold ph-student text-xl text-white"></i>
             </span>
@@ -268,6 +270,8 @@
         <button onclick="switchTab('formulas')" class="nav-btn" id="btn-formulas" data-tooltip="Formulas"><i class="ph ph-math-operations text-xl"></i></button>
         <button onclick="switchTab('forum')" class="nav-btn" id="btn-forum" data-tooltip="Forum"><i class="ph ph-chats-teardrop text-xl"></i></button>
         <button onclick="switchTab('feedback')" class="nav-btn" id="btn-feedback" data-tooltip="Feedback"><i class="fa-solid fa-lightbulb text-xl"></i></button>
+        <button onclick="switchTab('themes')" class="nav-btn" id="btn-themes" data-tooltip="Theme board"><i class="fa-solid fa-swatchbook text-xl"></i></button>
+        <button type="button" onclick="sosToggleBlurMode()" class="nav-btn" id="btn-blur" data-tooltip="Blur Mode" aria-pressed="false"><i class="fa-solid fa-eye-slash text-xl"></i></button>
     </div>
     <div class="mt-auto flex flex-col gap-2">
         <button onclick="openModal('modal-settings')" class="nav-btn" data-tooltip="Settings"><i class="ph ph-gear text-xl"></i></button>
@@ -292,13 +296,23 @@
                     <div class="flex items-center gap-1.5 px-2 py-1 bg-[var(--glass-panel)] rounded-lg border border-[var(--glass-border)] text-xs text-[var(--text-muted)]">
                         <i class="fa-solid fa-fire text-orange-400"></i><span id="dash-streak">0</span><span>day streak</span>
                     </div>
-                    <button onclick="openModal('modal-widgets')" class="px-2 py-1 bg-[var(--glass-panel)] rounded-lg border border-[var(--glass-border)] text-xs text-[var(--text-muted)] hover:text-[var(--text-main)] transition flex items-center gap-1"><i class="ph ph-sliders text-sm"></i> Widgets</button>
+                    
                 </div>
             </div>
         </header>
 
         <!-- Widgets Grid -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4 min-h-[16rem]" id="widgets-grid">
+<!-- Brain Dump -->
+<div class="col-span-2 min-card p-5 flex flex-col widget-item" id="widget-braindump" draggable="true">
+<div class="flex justify-between items-start mb-2">
+<h3 class="text-xs font-bold text-[var(--text-muted)] uppercase tracking-widest">Brain Dump</h3>
+<button type="button" id="bd-inbox-btn" class="bd-inbox-btn" title="Open your inbox"><i class="fa-solid fa-inbox"></i> <span id="bd-inbox-count">0</span></button>
+</div>
+<textarea id="bd-text" class="bd-text" rows="3" placeholder="Dump it here. You can sort it later." aria-label="Brain dump"></textarea>
+<div class="flex items-center justify-between mt-2"><span class="text-[10px] text-[var(--text-muted)]" id="bd-words">0 words</span>
+<button type="button" id="bd-sort-later" class="bd-sort-btn">Sort Later</button></div>
+</div>
             <!-- Quick Links -->
             <div class="col-span-2 min-card p-5 flex flex-col group widget-item" id="widget-links" draggable="true">
                 <div class="flex justify-between items-start mb-3">
@@ -425,10 +439,12 @@
             </div>
         </div>
         <div class="min-card flex-1 flex flex-col overflow-hidden p-5">
+<div id="task-list-bar" class="task-list-bar"></div>
             <div class="flex gap-3 mb-5 flex-wrap items-center">
                 <input type="text" id="task-input" placeholder="New Task…" class="bare-input flex-1 text-lg min-w-32" onkeypress="if(event.key==='Enter')addTask()">
                 <select id="task-prio" class="bare-input text-sm bg-transparent w-28"><option value="high">High</option><option value="med">Medium</option><option value="low" selected>Low</option></select>
                 <input type="date" id="task-date" class="bare-input text-sm text-[var(--text-muted)] w-32">
+<input type="time" id="task-time" class="bare-input text-sm text-[var(--text-muted)] w-28" onkeydown="if(event.key==='Enter')addTask()" title="Remind me at this time (optional)" aria-label="Reminder time">
                 <div class="flex items-center gap-1.5" title="Task color">
                     <input type="color" id="task-color" value="#3b82f6" style="width:24px;height:24px;border-radius:50%;padding:0;cursor:pointer;">
                     <button onclick="taskColorOff()" style="width:16px;height:16px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:9px;line-height:1;border:1px solid rgba(255,255,255,.15);background:transparent;cursor:pointer;color:var(--text-muted);padding:0;vertical-align:middle;" title="No color"><i class="fa-solid fa-xmark"></i></button>
@@ -660,6 +676,8 @@
                         </div>
                         <button onclick="toggleNoteGroqChat()" id="note-groq-chat-btn" class="nt-btn hidden" title="Toggle Notes AI sidebar"><i class="ph ph-sparkle text-xs"></i></button>
                         <button onclick="toggleNotesSidebar()" id="notes-sidebar-toggle-btn" class="nt-btn" title="Toggle Sidebar (Ctrl+\)"><i class="ph ph-sidebar text-xs"></i></button>
+                        <button type="button" id="note-archive-btn" onclick="sosArchiveCurrentNote()" class="nt-btn" title="Archive note"><i class="fa-solid fa-box-archive text-xs"></i></button>
+                        <button type="button" id="note-sensitive-btn" onclick="sosToggleNoteSensitive()" class="nt-btn" title="Hide this note in Blur Mode"><i class="fa-solid fa-eye-slash text-xs"></i></button>
                         <button onclick="deleteCurrentNote()" class="nt-btn hover:text-red-400" title="Delete note"><i class="fa-solid fa-trash text-xs"></i></button>
                     </div>
                 </div>
@@ -1057,15 +1075,15 @@
                 <button onclick="toggleAutoBreak()" id="pomo-autobreak" class="pomo-autobreak-toggle">
                     <i class="fa-solid fa-rotate text-xs"></i> Auto-break: <span id="pomo-autobreak-label">OFF</span>
                 </button>
-                <button onclick="togglePomoSettings()" class="pomo-autobreak-toggle" title="Timer settings">
-                    <i class="fa-solid fa-gear text-xs"></i> Settings <i class="fa-solid fa-caret-down text-xs" id="pomo-settings-chevron"></i>
-                </button>
+                
                 <button onclick="togglePomoFocusMode()" class="pomo-focus-mode-btn" id="pomo-focus-btn" title="Focus Mode - hides all distractions">
                     <i class="fa-solid fa-expand"></i> Focus Mode
                 </button>
             </div>
-            <!-- Custom times - collapsible -->
-            <div class="pomo-settings-panel w-full" id="pomo-settings-panel">
+            <div class="text-xs text-[var(--text-muted)] text-center pt-3">Sessions today: <span id="pomo-sessions-today" class="font-bold text-[var(--text-main)]">0</span></div>
+<!-- Duration inputs live only in Settings > Focus & Timer. This hidden copy keeps older scripts from hitting missing elements. -->
+<!-- Custom times - collapsible -->
+            <div class="pomo-settings-panel w-full" hidden style="display:none" id="pomo-settings-panel">
                 <div class="flex gap-3 text-xs text-[var(--text-muted)] items-center justify-center pt-3 border-t border-[var(--glass-border)] flex-wrap">
                     <span>Focus:</span>
                     <input type="number" id="pomo-custom-work" value="25" min="1" max="120" class="w-12 text-center bg-[var(--glass-hover)] rounded-lg py-1 outline-none text-[var(--text-main)] text-xs" onchange="updatePomoTimes()">
@@ -1076,7 +1094,7 @@
                     <span>min</span>
                 </div>
                 <div class="flex items-center justify-between pt-2 px-1">
-                    <span class="text-xs text-[var(--text-muted)]">Sessions today: <span id="pomo-sessions-today" class="font-bold text-[var(--text-main)]">0</span></span>
+                    <span class="text-xs text-[var(--text-muted)]">Sessions today: <span id="pomo-sessions-today-legacy" class="font-bold text-[var(--text-main)]">0</span></span>
                     <button onclick="toggleTimerSound()" class="flex items-center gap-2 text-xs text-[var(--text-muted)] hover:text-[var(--text-main)] transition">
                         <i class="fa-solid fa-volume-high text-xs"></i>
                         <div class="w-9 h-5 bg-[var(--glass-hover)] rounded-full relative border border-[var(--glass-border)]">
@@ -1158,6 +1176,9 @@
     </div>
 
 </div><!-- end view-formulas -->
+
+<div id="view-feedback" class="hidden fade-in h-full"></div>
+<div id="view-themes" class="hidden fade-in h-full"></div>
 
 <div id="view-forum" class="hidden fade-in h-full">
 
@@ -1877,14 +1898,14 @@
 
     <div class="mbd-account">
         <button class="mbd-account-btn"
-                onclick="openModal('modal-profile');closeMobMenu()">
+                onclick="switchTab('settings');_p10switchSettingsPage('profile');closeMobMenu()">
             <div class="mbd-acct-icon" style="--c:#3b82f6">
                 <i class="fa-solid fa-user"></i>
             </div>
             <span>Profile</span>
         </button>
         <button class="mbd-account-btn"
-                onclick="openModal('modal-settings');closeMobMenu()">
+                onclick="switchTab('settings');closeMobMenu()">
             <div class="mbd-acct-icon" style="--c:#6b7280">
                 <i class="fa-solid fa-gear"></i>
             </div>
@@ -1904,6 +1925,10 @@
         <button class="mbd-tool" id="mob-btn-feedback" style="--c:#f59e0b" onclick="switchTab('feedback');closeMobMenu()">
     <i class="fa-solid fa-lightbulb"></i>
     <span class="mbd-tool-name">Feedback</span>
+</button>
+        <button class="mbd-tool" id="mob-btn-themes" style="--c:#ec4899" onclick="switchTab('themes');closeMobMenu()">
+    <i class="fa-solid fa-swatchbook"></i>
+    <span class="mbd-tool-name">Theme board</span>
 </button>
         <button class="mbd-tool" id="mob-btn-routine" style="--c:#8b5cf6" onclick="switchTab('routine');closeMobMenu()">
             <i class="fa-solid fa-calendar-week mbd-tool-icon"></i>
@@ -1939,6 +1964,8 @@
 <script type="module" src="js/typography-themes.js"></script>
 <script type="module" src="js/settings-hub.js"></script>
 <script type="module" src="js/feedback-board.js"></script>
+<script type="module" src="js/theme-board.js"></script>
+<script type="module" src="js/workspace-tools.js"></script>
 <script> (function() {
 
     /* ── Whiteboard default background & grid settings ── */

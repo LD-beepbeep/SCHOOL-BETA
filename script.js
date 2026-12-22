@@ -401,6 +401,9 @@ function initApp() {
     quickLinks    = DB.get('os_links',        []);
     goals         = DB.get('os_goals',        []);
     tasks         = DB.get('os_tasks',        []);
+    taskLists     = sosNormLists(DB.get('os_task_lists', null));
+    activeTaskList = DB.get('os_active_task_list', taskLists[0]);
+    if (taskLists.indexOf(activeTaskList) < 0) activeTaskList = taskLists[0];
     notes         = DB.get('os_notes',        []);
     noteGroups    = DB.get('os_note_groups',  []);
     decks         = DB.get('os_decks',        []);
@@ -506,6 +509,8 @@ var profileData   = { type: 'emoji', emoji: '__fa:fa-solid fa-graduation-cap', b
 var quickLinks    = [];
 var goals         = [];
 var tasks         = [];
+var taskLists     = ['Schoolwork'];
+var activeTaskList = 'Schoolwork';
 var notes         = [];
 var noteGroups    = [];
 var decks         = [];
@@ -931,7 +936,7 @@ document.getElementById('modal-overlay').addEventListener('click', function(e) {
 });
 
 // ===== TAB NAVIGATION =====
-var tabs = ['dashboard','tasks','calendar','notes','whiteboard','cards','grades','calc','focus','forum','music','formulas','feedback',];
+var tabs = ['dashboard','tasks','calendar','notes','whiteboard','cards','grades','calc','focus','forum','music','formulas','feedback','themes',];
 function switchTab(name) {
     tabs.forEach(function(t) {
         var v = document.getElementById('view-' + t);
@@ -1591,7 +1596,9 @@ function addTask() {
     var date = document.getElementById('task-date');
     var v = inp ? inp.value.trim() : '';
     if (!v) return;
-    var task = { id: Date.now(), text: v, priority: prio ? prio.value : 'low', date: date ? date.value : '', done: false, color: taskColorValue, subtasks: [] };
+    var task = { id: Date.now(), text: v, priority: prio ? prio.value : 'low', date: date ? date.value : '', done: false, listId: activeTaskList, color: taskColorValue, subtasks: [] };
+    var tm = document.getElementById('task-time');
+    if (tm && tm.value) { var ra = sosReminderTime(task.date, tm.value); if (ra) { task.remindAt = ra; task.reminded = false; } tm.value = ''; }
     tasks.push(task);
     DB.set('os_tasks', tasks);
     // Schedule notification if date is today
@@ -1611,6 +1618,17 @@ function dashAddTask() {
     DB.set('os_tasks', tasks);
     if (inp) inp.value = '';
     renderTasks(); updateDashWidgets();
+}
+function sosReminderTime(dateStr, timeStr) {
+    var t = String(timeStr || '').match(/^(\d{1,2}):(\d{2})$/); if (!t) return 0;
+    var d = dateStr ? new Date(dateStr + 'T' + (t[1].length < 2 ? '0' : '') + t[1] + ':' + t[2] + ':00') : new Date();
+    if (!dateStr) { d.setHours(+t[1], +t[2], 0, 0); if (d.getTime() <= Date.now()) d.setDate(d.getDate() + 1); }
+    return isNaN(d.getTime()) ? 0 : d.getTime();
+}
+function clearTaskReminder(id) {
+    var t = tasks.find(function (x) { return x.id === id; }); if (!t) return;
+    delete t.remindAt; delete t.reminded; DB.set('os_tasks', tasks); renderTasks();
+    if (window.SOSReminders) window.SOSReminders.cancel(id);
 }
 function toggleTask(id) {
     var t = tasks.find(function(x) { return x.id === id; });
@@ -1692,11 +1710,50 @@ function toggleSubtaskInput(taskId) {
     if (inp && !row.classList.contains('hidden')) inp.focus();
 }
 
+// ===== TASK LISTS =====
+// Lists are plain names in os_task_lists; each task carries listId (older tasks without one belong to the first list).
+function sosNormLists(v) {
+    var a = Array.isArray(v) ? v.map(function (x) { return typeof x === 'string' ? x : (x && x.name); }).filter(Boolean) : [];
+    var seen = {}; a = a.filter(function (n) { if (seen[n]) return false; seen[n] = 1; return true; });
+    return a.length ? a : ['Schoolwork'];
+}
+function taskListOf(t) { return (t && t.listId && taskLists.indexOf(t.listId) >= 0) ? t.listId : taskLists[0]; }
+function saveTaskLists() { DB.set('os_task_lists', taskLists); DB.set('os_active_task_list', activeTaskList); }
+function setActiveTaskList(name) { if (taskLists.indexOf(name) < 0) return; activeTaskList = name; saveTaskLists(); renderTasks(); }
+function addTaskList(name) {
+    name = String(name || '').trim().slice(0, 30); if (!name) return false;
+    if (taskLists.some(function (n) { return n.toLowerCase() === name.toLowerCase(); })) return false;
+    taskLists.push(name); activeTaskList = name; saveTaskLists(); renderTasks(); return true;
+}
+function renameTaskList(oldName, name) {
+    name = String(name || '').trim().slice(0, 30); var i = taskLists.indexOf(oldName);
+    if (i < 0 || !name || (name !== oldName && taskLists.some(function (n) { return n.toLowerCase() === name.toLowerCase(); }))) return false;
+    tasks.forEach(function (t) { if (taskListOf(t) === oldName) t.listId = name; });
+    taskLists[i] = name; if (activeTaskList === oldName) activeTaskList = name;
+    DB.set('os_tasks', tasks); saveTaskLists(); renderTasks(); return true;
+}
+function removeTaskList(name, keepTasks) {        /* used by delete and by archive */
+    var i = taskLists.indexOf(name); if (i < 0 || taskLists.length < 2) return false;
+    if (!keepTasks) tasks = tasks.filter(function (t) { return taskListOf(t) !== name; });
+    taskLists.splice(i, 1); if (activeTaskList === name) activeTaskList = taskLists[0];
+    tasks.forEach(function (t) { if (t.listId === name) delete t.listId; });
+    DB.set('os_tasks', tasks); saveTaskLists(); renderTasks(); updateDashWidgets(); return true;
+}
+function renderTaskListBar() {
+    var bar = document.getElementById('task-list-bar'); if (!bar) return;
+    var esc = function (x) { return String(x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+    bar.innerHTML = taskLists.map(function (n) {
+        var open = tasks.filter(function (t) { return taskListOf(t) === n && !t.done; }).length;
+        return '<button type="button" class="task-list-chip' + (n === activeTaskList ? ' active' : '') + '" data-list="' + esc(n) + '">' + esc(n) + '<span>' + open + '</span></button>';
+    }).join('') + '<button type="button" class="task-list-chip add" data-list-act="new" title="New list"><i class="fa-solid fa-plus"></i> New list</button>'
+        + '<button type="button" class="task-list-chip more" data-list-act="menu" title="List options" aria-label="List options"><i class="fa-solid fa-ellipsis"></i></button>';
+}
 function renderTasks() {
     var c = document.getElementById('full-task-list');
     if (!c) return;
     c.innerHTML = '';
-    var sorted = tasks.slice().sort(function(a, b) {
+    renderTaskListBar();
+    var sorted = tasks.filter(function (t) { return taskListOf(t) === activeTaskList; }).sort(function(a, b) {
         var pa = { high: 0, med: 1, low: 2 }[a.priority] || 2;
         var pb = { high: 0, med: 1, low: 2 }[b.priority] || 2;
         return pa - pb || (a.done ? 1 : 0) - (b.done ? 1 : 0);
@@ -1732,12 +1789,14 @@ function renderTasks() {
             + '<span class="text-sm ' + (t.done ? 'line-through opacity-50' : '') + ' break-words">' + t.text + '</span>'
             + subtaskInfo
             + '</div>'
-            + (t.date ? '<div class="text-[10px] text-[var(--text-muted)] mt-0.5">' + t.date + '</div>' : '')
+            + ((t.date || t.remindAt) ? '<div class="text-[10px] text-[var(--text-muted)] mt-0.5 flex items-center gap-2">' + (t.date ? '<span>' + t.date + '</span>' : '')
+               + (t.remindAt && !t.done ? '<button type="button" class="task-remind-chip' + (t.reminded ? ' fired' : '') + '" onclick="clearTaskReminder(' + t.id + ')" title="' + (t.reminded ? 'Reminder sent. Click to clear' : 'Click to remove this reminder') + '"><i class="fa-solid fa-bell"></i> ' + new Date(t.remindAt).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' }) + '</button>' : '') + '</div>' : '')
             + '</div>'
             + '<div class="flex items-center gap-1.5 flex-shrink-0">'
             + '<div class="w-1.5 h-1.5 rounded-full flex-shrink-0" style="background:' + pColor + '"></div>'
             + '<button onclick="toggleSubtaskInput(' + t.id + ')" class="text-[var(--text-muted)] hover:text-[var(--accent)] transition p-1" title="Subtasks"><i class="ph ph-list-plus text-xs"></i></button>'
             + '<button onclick="startEditTask(' + t.id + ')" class="text-[var(--text-muted)] hover:text-[var(--accent)] transition p-1" title="Edit"><i class="ph ph-pencil-simple text-xs"></i></button>'
+            + (t.done ? '<button onclick="sosArchiveTask(' + t.id + ')" class="text-[var(--text-muted)] hover:text-[var(--accent)] transition p-1" title="Archive"><i class="fa-solid fa-box-archive text-xs"></i></button>' : '')
             + '<button onclick="deleteTask(' + t.id + ')" class="text-[var(--text-muted)] hover:text-red-400 transition p-1" title="Delete"><i class="ph ph-trash text-xs"></i></button>'
             + '</div></div>'
             + subtaskList
@@ -3845,7 +3904,7 @@ var wbMmPendingColor = '#3b82f6';
 var wbMmDragging = null;  // {nodeId, offsetX, offsetY}
 
 function wbGetBg() {
-    return DB.get('os_wb_bg_' + wbActiveBoardId, '#1a1a1a');
+    return DB.get('os_wb_bg_' + wbActiveBoardId, DB.get('os_wb_default_bg', '#1a1a1a'));   /* boards without their own colour follow the default */
 }
 function wbFillBg() {
     ctx.save();
@@ -5795,3 +5854,30 @@ window._dropNoteOnGroup = function(e, groupId) {
   });
   window._sos_queue = {};
 })();
+
+
+// ===== BRIDGE for the workspace tools (archive, blur mode, reminders, Brain Dump inbox) =====
+// Module-scoped arrays are changed in place here so every renderer keeps seeing the same data.
+window.renderTasks = renderTasks; window.updateDashWidgets = updateDashWidgets;
+window.setActiveTaskList = setActiveTaskList; window.addTaskList = addTaskList; window.renameTaskList = renameTaskList;
+window.removeTaskList = removeTaskList; window.clearTaskReminder = clearTaskReminder; window.sosReminderTime = sosReminderTime;
+window.sosData = {
+    tasks: function () { return tasks; },
+    lists: function () { return taskLists.slice(); }, activeList: function () { return activeTaskList; }, listOf: taskListOf,
+    saveTasks: function () { DB.set('os_tasks', tasks); renderTasks(); updateDashWidgets(); },
+    addTaskObj: function (t) { tasks.push(t); DB.set('os_tasks', tasks); renderTasks(); updateDashWidgets(); },
+    ensureList: function (name) { name = String(name || '').trim(); if (name && taskLists.indexOf(name) < 0) { taskLists.push(name); DB.set('os_task_lists', taskLists); } return name; },
+    removeTasks: function (pred) { tasks = tasks.filter(function (t) { return !pred(t); }); DB.set('os_tasks', tasks); renderTasks(); updateDashWidgets(); },
+    notes: function () { return notes; }, activeNoteId: function () { return activeNote; },
+    saveNotes: function () { DB.set('os_notes', notes); renderNotes(); },
+    removeNote: function (id) {
+        notes = notes.filter(function (x) { return x.id !== id; });
+        if (!notes.length) notes = [{ id: Date.now(), title: 'New Note', body: '' }];
+        DB.set('os_notes', notes);
+        if (activeNote === id || !notes.some(function (n) { return n.id === activeNote; })) { activeNote = notes[0].id; loadNote(activeNote); } else renderNotes();
+    },
+    addNoteObj: function (n) { notes.unshift(n); DB.set('os_notes', notes); renderNotes(); }
+};
+
+// Inline handlers (onchange="...") can only call window functions; these two were module-private, so the Gemini key field and the sketch-layer selector never worked.
+window.setGeminiNotesApiKey = setGeminiNotesApiKey; window.setNoteSketchLayer = setNoteSketchLayer;
